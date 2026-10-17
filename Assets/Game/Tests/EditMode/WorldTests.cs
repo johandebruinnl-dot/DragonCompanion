@@ -182,6 +182,26 @@ namespace DragonCompanion.Tests
             qs.Report(ObjectiveType.CompleteRift, "any");
             Assert.AreEqual(QuestState.Active, qs.Get("r").State, "repeatable quests come back");
         }
+
+        [Test]
+        public void TrackerFollowsTheZoneYouArriveIn()
+        {
+            var home = new QuestDef { id = "home", objectives = new[] { O("Visit", "x") } };
+            var forest = new QuestDef { id = "forest", zone = "forest_isle", objectives = new[] { O("Visit", "y") } };
+            var ghost = new QuestDef { id = "ghost", zone = "ghost_isle", objectives = new[] { O("Visit", "z") } };
+            var qs = new QuestService(new[] { home, forest, ghost }, null);
+            qs.Start("home"); qs.Start("forest"); qs.Start("ghost");
+            qs.TrackedId = "forest";
+            qs.FollowZone("ghost_isle", "mother_island");
+            Assert.AreEqual("ghost", qs.TrackedId, "arriving on Ghost Isle tracks its quest");
+            qs.FollowZone("rock_isle", "mother_island");
+            Assert.AreEqual("ghost", qs.TrackedId, "no open quest there: the tracker stays put");
+            qs.FollowZone("mother_island", "mother_island");
+            Assert.AreEqual("home", qs.TrackedId, "quests without a zone belong to Mother Island");
+            qs.TrackedId = "forest";
+            qs.FollowZone("forest_isle", "mother_island");
+            Assert.AreEqual("forest", qs.TrackedId, "a quest of this zone you picked yourself stays tracked");
+        }
     }
 
     public class CombatShapeTests

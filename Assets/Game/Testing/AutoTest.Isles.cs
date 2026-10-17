@@ -117,6 +117,9 @@ namespace DragonCompanion
             Check($"[{tag}] isle builds behind the fade in under 3 s (PC)", _s.LastBuildSeconds < 3f, _s.LastBuildSeconds.ToString("0.00") + " s");
             Check($"[{tag}] discovery recorded", _s.HasDiscovered(isle.id));
             Check($"[{tag}] NavMesh covers the arrival plaza", UnityEngine.AI.NavMesh.SamplePosition(_s.CurrentIsle.Arrival, out _, 1.5f, UnityEngine.AI.NavMesh.AllAreas));
+            var tracked = _s.Quests.Tracked;
+            Check($"[{tag}] the quest tracker follows this isle's quest on arrival", tracked == null || tracked.Def.zone == isle.id ||
+                !_s.Quests.All.Any(q => q.IsOpen && q.Def.zone == isle.id), tracked != null ? tracked.Def.title : "no open quest");
             yield return Wait(1.5f);
             yield return Shot($"32_{tag}_arrival");
 
