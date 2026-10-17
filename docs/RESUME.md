@@ -25,7 +25,7 @@ Last verified on e1c8f2e:
 | isle-fire-ice | D:\ClaudeCode\MMORPG-fire-ice | **done**, 5cea63e (has e1c8f2e) | 119/119 |
 | isle-mech-lightning-air | D:\ClaudeCode\MMORPG-mech-lightning-air | **done**, d7b0acb (has fb868da) | 132/132 |
 | isle-ghost-rock | D:\ClaudeCode\MMORPG-ghost-rock | done at cf51ba7 (113/113); **owner asked for Rock stone polish, in progress** (uncommitted) | re-test owed |
-| mother-island | D:\ClaudeCode\MMORPG-mother | 270ce18 "zero-FAIL autotest, fair rift fights"; merged e1c8f2e as dcdc9c9; **final run in progress** | result owed |
+| mother-island | D:\ClaudeCode\MMORPG-mother | **done**, a253ade (has e1c8f2e); EditMode 77/77; rank-E rifts won with real skills | 176/176 |
 
 Logs and screenshots: `D:\ClaudeCode\_logs\{fireice,ghostrock,mla}` and `_logs\main_*`.
 
@@ -36,8 +36,6 @@ Logs and screenshots: `D:\ClaudeCode\_logs\{fireice,ghostrock,mla}` and `_logs\m
    - it is committed on isle-ghost-rock;
    - the Ghost+Rock autotest passes;
    - the close-up and guardian screenshots look right.
-2. **Mother Island final run** (after merging the rank doubling): pass/fail counts, the commit hash, and whether
-   rifts are still winnable at the player's rank.
 
 ## To do (in order)
 
