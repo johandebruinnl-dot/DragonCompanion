@@ -27,6 +27,17 @@ namespace DragonCompanion
         public static event Action<float> BondChanged;
         public static event Action<string, string> Banner;                 // title, subtitle
         public static event Action<Vector3, string, Color, float> FloatingText; // world pos, text, colour, scale
+        public static event Action<string> ZoneChanged;                    // zone id (after arrival)
+        public static event Action<string> ZoneDiscovered;                 // zone id (first visit)
+        public static event Action<string> AreaUnlocked;                   // "zone:area"
+        public static event Action<string, int, int> BossPhase;            // enemy id, phase index, phase count
+        public static event Action<EnemyController> BossEngaged;           // null = boss fight over
+
+        public static void RaiseZoneChanged(string zone) => ZoneChanged?.Invoke(zone);
+        public static void RaiseZoneDiscovered(string zone) => ZoneDiscovered?.Invoke(zone);
+        public static void RaiseAreaUnlocked(string id) => AreaUnlocked?.Invoke(id);
+        public static void RaiseBossPhase(string id, int phase, int count) => BossPhase?.Invoke(id, phase, count);
+        public static void RaiseBossEngaged(EnemyController e) => BossEngaged?.Invoke(e);
 
         public static void RaiseBanner(string title, string subtitle) => Banner?.Invoke(title, subtitle);
         public static void RaiseFloatingText(Vector3 pos, string text, Color color, float scale = 1f) => FloatingText?.Invoke(pos, text, color, scale);
@@ -49,6 +60,7 @@ namespace DragonCompanion
             Notice = null; ItemCollected = null; InventoryFull = null; XpGained = null; RankChanged = null;
             SameRankWin = null; CoinsChanged = null; EnemyCalmed = null; MusicStateRequested = null; UiSound = null;
             DialogueVoice = null; BondChanged = null; Banner = null; FloatingText = null;
+            ZoneChanged = null; ZoneDiscovered = null; AreaUnlocked = null; BossPhase = null; BossEngaged = null;
         }
     }
 }

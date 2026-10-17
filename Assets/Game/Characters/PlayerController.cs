@@ -74,6 +74,16 @@ namespace DragonCompanion
             if (Combatant != null) Combatant.Position = pos;
         }
 
+        Vector3 _knock;
+        float _knockT;
+
+        /// <summary>Shoves the tamer (boss knockback). The push plays out over a quarter second.</summary>
+        public void Knockback(Vector3 push)
+        {
+            _knock = push / 0.25f;
+            _knockT = 0.25f;
+        }
+
         public bool TryDodge(Vector3 direction)
         {
             if (_dodgeT > 0f || Combatant == null || Sim == null) return false;
@@ -115,6 +125,11 @@ namespace DragonCompanion
             {
                 _planar = Vector3.MoveTowards(_planar, desired, Acceleration * dt);
                 move = _planar;
+            }
+            if (_knockT > 0f)
+            {
+                _knockT -= dt;
+                move += _knock;
             }
 
             // Facing: movement direction, or the current combat target while casting/standing.

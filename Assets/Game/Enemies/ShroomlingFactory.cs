@@ -123,6 +123,8 @@ namespace DragonCompanion
             }
 
             rig.BlobShadow = DragonFactory.CreateBlobShadow(root.transform, 0.42f);
+            rig.Height = 0.95f;
+            rig.Radius = 0.42f;
             rig.Initialise();
             return rig;
         }
@@ -148,15 +150,11 @@ namespace DragonCompanion
     }
 
     /// <summary>Waddle / telegraph / hurt / calmed animation for the Shroomling (presentation only).</summary>
-    public class EnemyRig : MonoBehaviour
+    public class EnemyRig : CreatureRigBase
     {
         public Transform Model, Body, Cap, BlobShadow;
         public Transform[] Eyes, Brows, Feet;
         public GameObject Frown, Smile;
-
-        public Vector3 Velocity;
-        public float Telegraph;     // 0..1 windup progress (cap inflates)
-        public bool Calm;
 
         Vector3[] _feetRest;
         Quaternion[] _browRest;
@@ -179,10 +177,10 @@ namespace DragonCompanion
             _time = Random.value * 5f;
         }
 
-        public void PlayHurt() => _hurtT = 0f;
-        public void PlayAlert() => _alertT = 0f;
+        public override void PlayHurt() => _hurtT = 0f;
+        public override void PlayAlert() => _alertT = 0f;
 
-        public void SetCalm(bool calm)
+        public override void SetCalm(bool calm)
         {
             Calm = calm;
             Frown.SetActive(!calm);
@@ -249,6 +247,7 @@ namespace DragonCompanion
 
             // Hit flash.
             Color flash = Color.white * (hurtK * 0.8f) + new Color(1f, 0.85f, 0.4f) * (inflate * 0.25f);
+            flash += new Color(Aura.r, Aura.g, Aura.b) * Aura.a * (0.7f + 0.3f * Mathf.Sin(_time * 3f));
             foreach (var r in _renderers)
             {
                 r.GetPropertyBlock(_mpb);

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace DragonCompanion
 {
-    public enum PanelId { None, Ring, Journal, Map, Rank, Shop, Academy, Settings }
+    public enum PanelId { None, Ring, Journal, Map, Rank, Shop, Academy, Settings, Portal, Bank, Auction, Research }
 
     /// <summary>
     /// Root canvas with layered containers (world labels, HUD, panels, dialogue, touch controls, overlays).
@@ -317,10 +317,15 @@ namespace DragonCompanion
             Add<RankPanel>(PanelId.Rank, s, root, "Rank Progress", new Vector2(1060, 820), "rank");
             Add<ShopPanel>(PanelId.Shop, s, root, "Forest Shop", new Vector2(1060, 780), "Forest");
             Add<AcademyPanel>(PanelId.Academy, s, root, "Dragon Academy", new Vector2(1100, 800), "academy");
-            Add<SettingsPanel>(PanelId.Settings, s, root, "Settings", new Vector2(900, 860), "settings");
+            Add<SettingsPanel>(PanelId.Settings, s, root, "Settings", new Vector2(900, 920), "settings");
+            Add<PortalPanel>(PanelId.Portal, s, root, "Waystone Portal", new Vector2(1060, 860), "map");
+            foreach (var extra in ExtraPanels) extra(this, s, root);
         }
 
-        void Add<T>(PanelId id, GameSession s, UIRoot root, string title, Vector2 size, string icon) where T : UIPanel
+        /// <summary>Panels contributed by other packages (bank, auction board, research tree…), added at build time.</summary>
+        public static readonly List<System.Action<PanelManager, GameSession, UIRoot>> ExtraPanels = new List<System.Action<PanelManager, GameSession, UIRoot>>();
+
+        public void Add<T>(PanelId id, GameSession s, UIRoot root, string title, Vector2 size, string icon) where T : UIPanel
         {
             var go = new GameObject(id + "Panel");
             go.transform.SetParent(transform, false);

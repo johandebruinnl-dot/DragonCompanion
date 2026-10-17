@@ -80,6 +80,7 @@ Shader "DragonCompanion/Toon"
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
     TEXTURE2D(_DC_PaintTex); SAMPLER(sampler_DC_PaintTex);
     TEXTURE2D(_ScaleTex); SAMPLER(sampler_ScaleTex);
+    TEXTURE2D(_DC_FowMask); SAMPLER(sampler_DC_FowMask);
 
     // Global values set from C# (EnvironmentBuilder / OcclusionReveal).
     float4 _DC_AmbientSky;
@@ -93,6 +94,8 @@ Shader "DragonCompanion/Toon"
     float4 _DC_Reveal[8];       // xyz = character chest position, w = radius
     float _DC_RevealCount;
     float _DC_PaintOn;
+    float4 _DC_FowRect;         // xy = world min (x, z), zw = 1 / size
+    float4 _DC_FowColor;        // rgb = veil colour, a = strength (0 = no fog of war in this zone)
 
     static const float kBayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
@@ -133,8 +136,21 @@ Shader "DragonCompanion/Toon"
         return fade;
     }
 
+    // Unexplored ground on an isle sinks into a thick, softly moving veil.
+    float3 FogOfWar(float3 col, float3 positionWS)
+    {
+        if (_DC_FowColor.a < 0.001) return col;
+        float2 uv = (positionWS.xz - _DC_FowRect.xy) * _DC_FowRect.zw;
+        float seen = SAMPLE_TEXTURE2D_LOD(_DC_FowMask, sampler_DC_FowMask, uv, 0).r;
+        float n = SAMPLE_TEXTURE2D_LOD(_DC_PaintTex, sampler_DC_PaintTex, positionWS.xz * 0.021 + _Time.y * float2(0.004, 0.003), 0).r;
+        float hidden = 1.0 - smoothstep(0.25 + (n - 0.5) * 0.3, 0.8 + (n - 0.5) * 0.3, seen);
+        float3 veil = _DC_FowColor.rgb * (0.86 + 0.22 * n);
+        return lerp(col, veil, hidden * _DC_FowColor.a);
+    }
+
     float3 Atmosphere(float3 col, float3 positionWS)
     {
+        col = FogOfWar(col, positionWS);
         float3 v = positionWS - _WorldSpaceCameraPos;
         float dist = length(v);
         float3 dir = v / max(dist, 0.0001);

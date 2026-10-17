@@ -18,9 +18,12 @@ namespace DragonCompanion
         float _waveCooldown;
         Quaternion _homeRot;
 
-        public static NpcController Create(NpcDef def, Outfit outfit, Vector3 pos, float yaw)
+        public static NpcController Create(NpcDef def, Outfit outfit, Vector3 pos, float yaw, HumanoidFactory.Look look = null)
         {
-            var rig = HumanoidFactory.Create(def.displayName, outfit);
+            HumanoidFactory.PendingLook = look;
+            HumanoidRig rig;
+            try { rig = HumanoidFactory.Create(def.displayName, outfit); }
+            finally { HumanoidFactory.PendingLook = null; }
             var go = rig.gameObject;
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             var col = go.AddComponent<CapsuleCollider>();

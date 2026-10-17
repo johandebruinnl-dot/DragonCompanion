@@ -188,7 +188,7 @@ namespace DragonCompanion
         /// <summary>Huge soft cloud sprites forming the sea of clouds below the islands.</summary>
         public static void CloudLayer(Transform parent, Vector3 center, float radius, float y, int count)
         {
-            var ps = Make("CloudSea", parent, Vector3.zero, Soft(new Color(1f, 1f, 1f, 0.9f)));
+            var ps = Make("CloudSea", parent, Vector3.zero, Soft(new Color(1f, 1f, 1f, 0.9f)), false);   // local: moves with the zone decor
             ps.transform.position = new Vector3(center.x, y, center.z);
             var main = ps.main;
             main.loop = true; main.prewarm = true; main.startLifetime = 1000f; main.startSpeed = 0f;

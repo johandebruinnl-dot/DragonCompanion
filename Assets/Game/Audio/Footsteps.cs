@@ -25,13 +25,6 @@ namespace DragonCompanion
             _lastPhase = phase;
         }
 
-        static bool OnStone(Vector3 p)
-        {
-            Vector2 q = new Vector2(p.x, p.z);
-            if (q.magnitude < MotherIslandLayout.PlazaRadius) return true;
-            foreach (var road in MotherIslandLayout.CobbleRoads())
-                if (MotherIslandLayout.DistanceToPath(q, road) < 2f) return true;
-            return (q - new Vector2(MotherIslandLayout.OverlookCenter.x, MotherIslandLayout.OverlookCenter.z)).magnitude < 4.2f;
-        }
+        static bool OnStone(Vector3 p) => ZoneRegistry.At(p).OnStone(p);
     }
 }

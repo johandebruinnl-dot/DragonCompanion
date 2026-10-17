@@ -66,7 +66,7 @@ namespace DragonCompanion
         public ElementId Element => GameData.ParseElement(element);
     }
 
-    public enum AbilityKind { Melee, Projectile, AreaAtTarget, AreaAroundSelf, Heal, Shield }
+    public enum AbilityKind { Melee, Projectile, AreaAtTarget, AreaAroundSelf, Heal, Shield, Cone, Line, MultiArea, Summon, Knockback }
 
     [Serializable]
     public class AbilityDef
@@ -85,8 +85,17 @@ namespace DragonCompanion
         public float projectileSpeed;
         public string description;
         public string icon;
+        public float angle = 70f;        // Cone: full opening angle in degrees
+        public float width = 1.6f;       // Line: corridor width
+        public int count = 3;            // MultiArea: number of circles / Summon: number of adds
+        public float spread = 4f;        // MultiArea: scatter radius around the target point
+        public string summon;            // Summon: enemy id
+        public float duration = 6f;      // Shield: seconds
+        public float knockback = 4f;     // Knockback: push distance (metres)
+        public float healOnHit;          // fraction of damage dealt returned as healing (spell variants)
+        public float reflect;            // fraction of damage taken reflected while shielded (spell variants)
         public ElementId Element => GameData.ParseElement(element);
-        public AbilityKind Kind => (AbilityKind)Enum.Parse(typeof(AbilityKind), kind);
+        public AbilityKind Kind => Enum.TryParse(kind, true, out AbilityKind k) ? k : AbilityKind.Melee;
     }
 
     public enum ItemType { Material, Consumable, Food, Quest, Equipment }
@@ -105,7 +114,10 @@ namespace DragonCompanion
         public string icon;
         public int healAmount;
         public int bondAmount;
-        public ItemType Type => (ItemType)Enum.Parse(typeof(ItemType), type);
+        public string node;              // gather-node look: flower, herb, crystal, ore, mushroom, log, bloom (default crystal)
+        public string nodeColor;         // main colour of the node (hex)
+        public string nodeGlow;          // glow colour (hex, optional)
+        public ItemType Type => Enum.TryParse(type, true, out ItemType t) ? t : ItemType.Material;
     }
 
     [Serializable]
@@ -131,6 +143,17 @@ namespace DragonCompanion
         public int xpReward = 20;
         public float respawnSeconds = 25f;
         public DropDef[] drops = new DropDef[0];
+        public string model;             // [CreatureModel] id; empty = built from bodyPlan + look
+        public string bodyPlan = "Hopper"; // Hopper | Quadruped | Flyer | Brute | Crawler
+        public float size = 1f;          // overall scale (1 = about 0.9 u tall)
+        public CreatureLook look = new CreatureLook();
+        public string[] abilities = new string[0];   // extra abilities used when ready (attackAbility is the basic one)
+        public bool isBoss;
+        public BossPhaseDef[] phases = new BossPhaseDef[0];
+        public string guardianId;        // recorded when calmed (rank gate)
+        public string calmLine;          // what it says when calmed
+        public string summary;
+        public string[] tags = new string[0];
         public ElementId Element => GameData.ParseElement(element);
         public Rank Rank => GameData.ParseRank(rank);
     }
@@ -154,6 +177,7 @@ namespace DragonCompanion
         public string guardianDisplayName;
         public bool guardianAvailable;   // false until the guardian encounter exists in the build
         public string unlockText;
+        public float statMultiplier = 1f; // [PROPOSED] stats of creatures and of you + your dragon at this rank
         public Rank Rank => GameData.ParseRank(rank);
     }
 
@@ -167,16 +191,23 @@ namespace DragonCompanion
         public int xpReward;
     }
 
-    public enum ObjectiveType { Talk, Gather, Defeat, UseItem, Research, Visit }
+    public enum ObjectiveType { Talk, Gather, Defeat, UseItem, Research, Visit, DefeatAny, DefeatGuardian, Explore, Discover, Deliver, ReachRank, CompleteRift }
 
     [Serializable]
     public class QuestObjectiveDef
     {
         public string type;
-        public string target;      // npc id, item id, enemy id, research id or place id
+        // Talk: npc id · Gather/Deliver/UseItem: item id · Defeat: enemy id · DefeatAny: "any", "element:Fire",
+        // "zone:fire_isle" or "tag:x" · DefeatGuardian: guardian id · Research: research id · Visit: place id ·
+        // Explore: zone id (count = percent) or area id (count 1) · Discover: zone id · ReachRank: rank ·
+        // CompleteRift: "any" or an element.
+        public string target;
         public int count = 1;
         public string text;
-        public ObjectiveType Type => (ObjectiveType)Enum.Parse(typeof(ObjectiveType), type);
+        public string location;    // place id for the map pin ("glade", "forest_isle:heartland", ...)
+        public string npc;         // NPC that shows a "!" while this objective is open
+        public string dialogue;    // Talk: dialogue played when talking to the target (completes on end)
+        public ObjectiveType Type => Enum.TryParse(type, true, out ObjectiveType t) ? t : ObjectiveType.Visit;
     }
 
     [Serializable]
@@ -196,6 +227,14 @@ namespace DragonCompanion
         public int rewardCoins;
         public MaterialRequirement[] rewardItems = new MaterialRequirement[0];
         public int rewardBond;
+        public int rewardResearch;               // research points
+        public string[] prereqQuests = new string[0];
+        public string prereqRank;
+        public string prereqZone;                // must have discovered this zone
+        public string zone;                      // where the quest happens (journal grouping, pins)
+        public bool autoStart;                   // starts by itself once prerequisites are met (else offered by the giver)
+        public bool repeatable;
+        public bool hidden;                      // not listed until active (e.g. rift dailies)
     }
 
     [Serializable]
@@ -229,6 +268,8 @@ namespace DragonCompanion
         public string role;
         public float voicePitch = 1f;
         public string idleDialogue;
+        public string service;     // opened after the greeting: "shop:<id>", "academy", "portal", "bank", "auction"
+        public string greeting;    // dialogue played before a service opens (defaults to idleDialogue)
     }
 
     [Serializable]
@@ -292,6 +333,8 @@ namespace DragonCompanion
         public static readonly Dictionary<string, DialogueDef> Dialogues = new Dictionary<string, DialogueDef>();
         public static readonly Dictionary<string, NpcDef> Npcs = new Dictionary<string, NpcDef>();
         public static readonly Dictionary<string, ShopDef> Shops = new Dictionary<string, ShopDef>();
+        public static readonly Dictionary<string, IsleDef> Isles = new Dictionary<string, IsleDef>();
+        public static readonly List<IsleDef> IsleOrder = new List<IsleDef>();
         public static ElementMatrix Matrix = new ElementMatrix();
         public static readonly List<string> Warnings = new List<string>();
 
@@ -326,8 +369,50 @@ namespace DragonCompanion
             foreach (var d in df.dialogues) AddUnique(Dialogues, d.id, d, "dialogue");
             foreach (var n in df.npcs) AddUnique(Npcs, n.id, n, "npc");
             foreach (var s in Read<ShopsFile>("shops").shops) AddUnique(Shops, s.id, s, "shop");
+            var isleFiles = new List<IsleFile>();
+            foreach (var ta in Resources.LoadAll<TextAsset>("Data/Isles"))
+            {
+                IsleFile f = null;
+                try { f = JsonUtility.FromJson<IsleFile>(ta.text); }
+                catch (Exception e) { Warnings.Add("Isle file " + ta.name + " unreadable: " + e.Message); }
+                if (f != null) isleFiles.Add(f);
+            }
+            isleFiles.Sort((a, b) => (a.isle != null ? a.isle.slot : 99).CompareTo(b.isle != null ? b.isle.slot : 99));
+            foreach (var f in isleFiles) AddIsleFile(f);
             Validate();
             Loaded = true;
+        }
+
+        /// <summary>Merges one isle file (also used by EditMode tests with JSON text).</summary>
+        public static void AddIsleFile(IsleFile f)
+        {
+            if (f == null) return;
+            if (f.isle != null && !string.IsNullOrEmpty(f.isle.id))
+            {
+                if (Isles.ContainsKey(f.isle.id)) Warnings.Add($"Duplicate isle id '{f.isle.id}' ignored");
+                else { Isles[f.isle.id] = f.isle; IsleOrder.Add(f.isle); }
+            }
+            if (f.abilities != null) foreach (var a in f.abilities) AddUnique(Abilities, a.id, a, "ability");
+            if (f.items != null) foreach (var i in f.items) AddUnique(Items, i.id, i, "item");
+            if (f.enemies != null) foreach (var e in f.enemies) AddUnique(Enemies, e.id, e, "enemy");
+            if (f.quests != null)
+                foreach (var q in f.quests)
+                {
+                    if (string.IsNullOrEmpty(q.id) || Quests.ContainsKey(q.id)) { Warnings.Add($"Duplicate or empty quest id '{q.id}' ignored"); continue; }
+                    Quests[q.id] = q;
+                    QuestOrder.Add(q);
+                }
+            if (f.dialogues != null) foreach (var d in f.dialogues) AddUnique(Dialogues, d.id, d, "dialogue");
+            if (f.npcs != null) foreach (var n in f.npcs) AddUnique(Npcs, n.id, n, "npc");
+            if (f.shops != null) foreach (var s in f.shops) AddUnique(Shops, s.id, s, "shop");
+        }
+
+        public static IsleDef Isle(string id) => id != null && Isles.TryGetValue(id, out var d) ? d : null;
+
+        public static IsleDef IsleFor(ElementId e)
+        {
+            foreach (var i in IsleOrder) if (i.Element == e) return i;
+            return null;
         }
 
         /// <summary>Loads from provided JSON strings (used by EditMode tests without Resources).</summary>
@@ -335,6 +420,7 @@ namespace DragonCompanion
         {
             Elements.Clear(); Dragons.Clear(); Abilities.Clear(); Items.Clear(); Enemies.Clear(); Ranks.Clear();
             Research.Clear(); Quests.Clear(); QuestOrder.Clear(); Dialogues.Clear(); Npcs.Clear(); Shops.Clear();
+            Isles.Clear(); IsleOrder.Clear();
             Warnings.Clear();
             Loaded = false;
         }
@@ -369,11 +455,56 @@ namespace DragonCompanion
             {
                 if (!Abilities.ContainsKey(e.attackAbility)) Warnings.Add($"Enemy {e.id}: unknown ability {e.attackAbility}");
                 foreach (var dr in e.drops) if (!Items.ContainsKey(dr.item)) Warnings.Add($"Enemy {e.id}: unknown drop {dr.item}");
+                if (e.abilities != null) foreach (var a in e.abilities) if (!Abilities.ContainsKey(a)) Warnings.Add($"Enemy {e.id}: unknown ability {a}");
+                if (e.phases != null)
+                    foreach (var ph in e.phases)
+                    {
+                        if (ph.abilities != null) foreach (var a in ph.abilities) if (!Abilities.ContainsKey(a)) Warnings.Add($"Enemy {e.id}: phase ability {a} unknown");
+                        if (!string.IsNullOrEmpty(ph.summon) && !Enemies.ContainsKey(ph.summon)) Warnings.Add($"Enemy {e.id}: phase summon {ph.summon} unknown");
+                        if (!string.IsNullOrEmpty(ph.hazard) && !Abilities.ContainsKey(ph.hazard)) Warnings.Add($"Enemy {e.id}: phase hazard {ph.hazard} unknown");
+                    }
             }
+            foreach (var a in Abilities.Values)
+            {
+                if (!Enum.TryParse(a.kind, true, out AbilityKind _)) Warnings.Add($"Ability {a.id}: unknown kind '{a.kind}' (treated as Melee)");
+                if (!string.IsNullOrEmpty(a.summon) && !Enemies.ContainsKey(a.summon)) Warnings.Add($"Ability {a.id}: summons unknown enemy {a.summon}");
+            }
+            foreach (var q in QuestOrder)
+            {
+                if (!string.IsNullOrEmpty(q.next) && !Quests.ContainsKey(q.next)) Warnings.Add($"Quest {q.id}: next quest {q.next} unknown");
+                if (q.prereqQuests != null) foreach (var pq in q.prereqQuests) if (!Quests.ContainsKey(pq)) Warnings.Add($"Quest {q.id}: prerequisite {pq} unknown");
+                foreach (var o in q.objectives)
+                {
+                    if (!Enum.TryParse(o.type, true, out ObjectiveType _)) Warnings.Add($"Quest {q.id}: unknown objective type '{o.type}'");
+                    if ((o.Type == ObjectiveType.Gather || o.Type == ObjectiveType.Deliver || o.Type == ObjectiveType.UseItem) && !Items.ContainsKey(o.target)) Warnings.Add($"Quest {q.id}: unknown item {o.target}");
+                    if (o.Type == ObjectiveType.Defeat && !Enemies.ContainsKey(o.target)) Warnings.Add($"Quest {q.id}: unknown enemy {o.target}");
+                    if (o.Type == ObjectiveType.Talk && !Npcs.ContainsKey(o.target)) Warnings.Add($"Quest {q.id}: unknown npc {o.target}");
+                    if (!string.IsNullOrEmpty(o.dialogue) && !Dialogues.ContainsKey(o.dialogue)) Warnings.Add($"Quest {q.id}: unknown dialogue {o.dialogue}");
+                }
+                if (!string.IsNullOrEmpty(q.startDialogue) && !Dialogues.ContainsKey(q.startDialogue)) Warnings.Add($"Quest {q.id}: unknown start dialogue {q.startDialogue}");
+                if (!string.IsNullOrEmpty(q.completeDialogue) && !Dialogues.ContainsKey(q.completeDialogue)) Warnings.Add($"Quest {q.id}: unknown complete dialogue {q.completeDialogue}");
+                foreach (var r in q.rewardItems) if (!Items.ContainsKey(r.item)) Warnings.Add($"Quest {q.id}: unknown reward item {r.item}");
+            }
+            foreach (var isle in IsleOrder) ValidateIsle(isle);
             foreach (var i in Items.Values)
                 if (i.stackLimit < 1 || i.stackLimit > InventoryService.MaxStack)
                     Warnings.Add($"Item {i.id}: stack limit {i.stackLimit} clamped to 1..{InventoryService.MaxStack}");
             foreach (var w in Warnings) Debug.LogWarning("[GameData] " + w);
+        }
+
+        static void ValidateIsle(IsleDef i)
+        {
+            if (i.slot < 1 || i.slot > 20) Warnings.Add($"Isle {i.id}: slot {i.slot} outside 1..20");
+            foreach (var other in IsleOrder) if (other != i && other.slot == i.slot) Warnings.Add($"Isle {i.id}: slot {i.slot} also used by {other.id}");
+            if (i.landmasses == null || i.landmasses.Length == 0) Warnings.Add($"Isle {i.id}: no landmass");
+            foreach (var a in i.areas)
+            {
+                foreach (var sp in a.spawns) if (!Enemies.ContainsKey(sp.enemy)) Warnings.Add($"Isle {i.id}: area {a.id} spawns unknown enemy {sp.enemy}");
+                if (a.unlock != null && !string.IsNullOrEmpty(a.unlock.quest) && !Quests.ContainsKey(a.unlock.quest)) Warnings.Add($"Isle {i.id}: area {a.id} unlock quest {a.unlock.quest} unknown");
+            }
+            foreach (var g in i.gather) if (!Items.ContainsKey(g.item)) Warnings.Add($"Isle {i.id}: unknown gather item {g.item}");
+            foreach (var n in i.npcs) if (!Npcs.ContainsKey(n.npc)) Warnings.Add($"Isle {i.id}: unknown npc {n.npc}");
+            if (i.boss != null && !string.IsNullOrEmpty(i.boss.enemy) && !Enemies.ContainsKey(i.boss.enemy)) Warnings.Add($"Isle {i.id}: unknown boss {i.boss.enemy}");
         }
 
         public static ElementId ParseElement(string s)
@@ -392,6 +523,24 @@ namespace DragonCompanion
         public static AbilityDef Ability(string id) => id != null && Abilities.TryGetValue(id, out var d) ? d : null;
         public static ElementDef Element(ElementId id) => Elements.TryGetValue(id, out var d) ? d : null;
         public static RankDef RankInfo(Rank r) => Ranks.Find(x => x.Rank == r);
+
+        /// <summary>Stat multiplier for a rank ([PROPOSED] values in ranks.json; 1 when missing).</summary>
+        public static float RankMultiplier(Rank r)
+        {
+            var d = RankInfo(r);
+            return d != null && d.statMultiplier > 0f ? d.statMultiplier : 1f;
+        }
+
+        /// <summary>Health, power and defence scaled to a rank.</summary>
+        public static StatBlock Scaled(StatBlock b, Rank r)
+        {
+            float m = RankMultiplier(r);
+            return new StatBlock
+            {
+                health = Mathf.RoundToInt(b.health * m), power = Mathf.RoundToInt(b.power * m), defense = Mathf.RoundToInt(b.defense * m),
+                mana = b.mana, stamina = b.stamina, moveSpeed = b.moveSpeed
+            };
+        }
 
         public static string RankLabel(Rank r) => r == Rank.Legendary ? "Legendary" : r.ToString();
     }

@@ -142,7 +142,7 @@ namespace DragonCompanion
         GameSession _s;
         RectTransform _rt;
 
-        class Label { public RectTransform Rt; public Vector3 World; public CanvasGroup G; }
+        class Label { public RectTransform Rt; public Vector3 World; public CanvasGroup G; public string Zone; }
         class Plate { public RectTransform Rt; public Image Hp; public Text Name; public CanvasGroup G; }
         class Floater { public RectTransform Rt; public Text T; public Vector3 World; public float Age; public float Life; public Vector2 Drift; }
 
@@ -155,18 +155,34 @@ namespace DragonCompanion
         {
             _s = s;
             _rt = (RectTransform)transform;
-            foreach (var l in s.Island.Labels) AddLabel(l);
+            foreach (var l in s.Island.Labels) AddLabel(l, MotherIslandLayout.ZoneId);
             GameEvents.FloatingText += AddFloater;
+            GameEvents.ZoneChanged += OnZoneChanged;
         }
 
-        void AddLabel(WorldLabelInfo info)
+        /// <summary>Isle banners come and go with the isle; Mother Island's stay.</summary>
+        void OnZoneChanged(string zone)
+        {
+            for (int i = _labels.Count - 1; i >= 0; i--)
+                if (_labels[i].Zone != MotherIslandLayout.ZoneId) { Destroy(_labels[i].Rt.gameObject); _labels.RemoveAt(i); }
+            // Mother Island labels added after Bind (waystone, new districts).
+            foreach (var l in _s.Island.Labels)
+            {
+                bool have = false;
+                foreach (var x in _labels) if (x.Rt.name == "Label_" + l.Id) have = true;
+                if (!have) AddLabel(l, MotherIslandLayout.ZoneId);
+            }
+            if (_s.CurrentIsle != null) foreach (var l in _s.CurrentIsle.Labels) AddLabel(l, _s.CurrentIsle.Def.id);
+        }
+
+        void AddLabel(WorldLabelInfo info, string zone)
         {
             var rt = UI.Anchored("Label_" + info.Id, _rt, new Vector2(0, 0), Vector2.zero, new Vector2(330, 58));
             rt.pivot = new Vector2(0.5f, 0.5f);
             UI.Image(rt, UIStyle.PanelDark, new Color(1, 1, 1, 0.95f));
             UI.Icon(rt, "Icon", info.Icon, new Vector2(0, 0.5f), new Vector2(34, 0), 42);
             var t = UI.TextAt(rt, "Text", info.Text, 26, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(18, 0), new Vector2(260, 50), true, true);
-            _labels.Add(new Label { Rt = rt, World = info.Position, G = UI.Group(rt.gameObject) });
+            _labels.Add(new Label { Rt = rt, World = info.Position, G = UI.Group(rt.gameObject), Zone = zone });
         }
 
         Plate MakePlate(string name, bool hp, Color nameColor)
@@ -205,9 +221,12 @@ namespace DragonCompanion
             if (_s == null || !_s.Running || _s.Cam == null) return;
             float dt = Time.deltaTime;
 
+            string zoneNow = _s.ZoneId;
             foreach (var l in _labels)
             {
-                bool vis = ToCanvas(l.World, out var p, out float depth);
+                bool vis = l.Zone == zoneNow && (l.Zone == MotherIslandLayout.ZoneId || _s.Fog.IsRevealed(zoneNow, l.World.x, l.World.z)) && ToCanvas(l.World, out _, out _);
+                Vector2 p = Vector2.zero; float depth = 0f;
+                if (vis) ToCanvas(l.World, out p, out depth);
                 l.Rt.gameObject.SetActive(vis);
                 if (!vis) continue;
                 l.Rt.anchoredPosition = p;
@@ -223,27 +242,32 @@ namespace DragonCompanion
             {
                 if (e == null || e.Combatant == null) continue;
                 seen.Add(e);
+                bool strong = e.Def.Rank > _s.Progress.Rank && !e.IsBoss;
                 if (!_enemyPlates.TryGetValue(e, out var plate))
                 {
-                    plate = MakePlate($"{e.Def.displayName}  [{GameData.RankLabel(e.Def.Rank)}]", true, ColorUtil.Hex("#FFB4A8"));
+                    plate = MakePlate($"{e.Def.displayName}  [{GameData.RankLabel(e.Def.Rank)}]" + (strong ? "  <color=#FF6B6B>too strong!</color>" : ""), true, ColorUtil.Hex("#FFB4A8"));
                     _enemyPlates[e] = plate;
                 }
                 float dist = Vector3.Distance(e.transform.position, _s.Player.transform.position);
-                bool show = e.Current != EnemyController.State.Calmed && (dist < 12f || e.Engaged || _s.Target == e.Combatant);
+                bool show = !e.IsBoss && e.Current != EnemyController.State.Calmed && (dist < 12f || e.Engaged || _s.Target == e.Combatant);
                 Vector2 pos = Vector2.zero;
-                bool vis = show && ToCanvas(e.transform.position + Vector3.up * 1.25f, out pos, out _);
+                bool vis = show && ToCanvas(e.transform.position + Vector3.up * Mathf.Max(1.25f, e.Rig.Height + 0.3f), out pos, out _);
                 plate.Rt.gameObject.SetActive(vis);
                 if (!vis) continue;
                 plate.Rt.anchoredPosition = pos;
                 plate.Hp.fillAmount = Mathf.Lerp(plate.Hp.fillAmount, e.Combatant.HpFraction, 0.3f);
-                plate.Name.color = _s.Target == e.Combatant ? UIStyle.Yellow : ColorUtil.Hex("#FFB4A8");
+                plate.Name.color = _s.Target == e.Combatant ? UIStyle.Yellow : strong ? ColorUtil.Hex("#FF8A8A") : ColorUtil.Hex("#FFB4A8");
             }
             var dead = new List<EnemyController>();
             foreach (var kv in _enemyPlates) if (!seen.Contains(kv.Key)) { Destroy(kv.Value.Rt.gameObject); dead.Add(kv.Key); }
             foreach (var d in dead) _enemyPlates.Remove(d);
 
+            var goneNpcs = new List<NpcController>();
+            foreach (var kv in _npcPlates) if (kv.Key == null || !_s.Npcs.ContainsValue(kv.Key)) goneNpcs.Add(kv.Key);
+            foreach (var g in goneNpcs) { if (_npcPlates[g].Rt != null) Destroy(_npcPlates[g].Rt.gameObject); _npcPlates.Remove(g); }
             foreach (var n in _s.Npcs.Values)
             {
+                if (n == null) continue;
                 if (!_npcPlates.TryGetValue(n, out var plate))
                 {
                     plate = MakePlate(n.Def.displayName, false, UIStyle.TextLight);

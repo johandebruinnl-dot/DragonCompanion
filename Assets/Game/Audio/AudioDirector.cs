@@ -157,7 +157,7 @@ namespace DragonCompanion
             // Zone ambience: glade layer fades in near the Mossy Glade.
             float glade = 0f;
             var session = GameSession.Instance;
-            if (session != null && session.Player != null)
+            if (session != null && session.Player != null && string.IsNullOrEmpty(_zoneAmbience))
             {
                 float d = Vector3.Distance(session.Player.transform.position, MotherIslandLayout.GladeCenter);
                 glade = 1f - Mathf.Clamp01((d - 10f) / 12f);
@@ -220,6 +220,21 @@ namespace DragonCompanion
             if (Ready) { s.clip = Clip(kind == "Fountain" ? "amb_fountain" : "amb_waterfall"); s.Play(); }
         }
 
+        // ------------------------------------------------------------------ zone profiles
+
+        string _zoneAmbience, _zoneMusic;
+        string ExploreTrack => !string.IsNullOrEmpty(_zoneMusic) && Clip(_zoneMusic) != null ? _zoneMusic : "music_explore";
+
+        /// <summary>Isle ambience bed (null = Mother Island meadow + glade blend). Missing clips fall back to the meadow.</summary>
+        public void SetZoneAmbience(string clipName, string musicName = null)
+        {
+            _zoneAmbience = clipName;
+            _zoneMusic = musicName;
+            if (!Ready) return;
+            var bed = !string.IsNullOrEmpty(clipName) && Clip(clipName) != null ? Clip(clipName) : Clip("amb_meadow");
+            if (_ambMeadow.clip != bed) { _ambMeadow.clip = bed; _ambMeadow.Play(); }
+        }
+
         // ------------------------------------------------------------------ music state machine
 
         public void SetMusic(MusicState s, bool immediate = false)
@@ -228,18 +243,21 @@ namespace DragonCompanion
             _state = s;
             switch (s)
             {
-                case MusicState.Exploration: StartMusic("music_explore", immediate); break;
+                case MusicState.Exploration: StartMusic(ExploreTrack, immediate); break;
                 case MusicState.Alert:
                     PlayStinger("stinger_alert");
                     StartMusic("music_combat", false);
                     break;
                 case MusicState.Combat:
-                case MusicState.Boss:
                     if (prev != MusicState.Alert) StartMusic("music_combat", false);
+                    break;
+                case MusicState.Boss:
+                    PlayStinger("stinger_alert");
+                    StartMusic(Clip("music_boss") != null ? "music_boss" : "music_combat", false);
                     break;
                 case MusicState.Victory:
                     PlayStinger("jingle_victory");
-                    StartMusic("music_explore", false);
+                    StartMusic(ExploreTrack, false);
                     break;
             }
         }

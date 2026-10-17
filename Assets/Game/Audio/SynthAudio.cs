@@ -510,6 +510,10 @@ namespace DragonCompanion
             list.Add(Rename(Fanfare(), "quest_done"));
             { var b = Buf(0.9f); Noise(b, 0, 0.5f, 0.6f, 200f, 3000f, 0.005f, 0.4f, rng, true); for (int i = 0; i < 4; i++) Bell(b, 0.05f + i * 0.05f, Note(84 + i * 4), 0.12f, 0.5f); Normalize(b, 0.5f); list.Add(new ClipData("poof", b)); }
             { var b = Buf(0.6f); Chirp(b, 0, 0.12f, 1200f, 1900f, 0.4f); Chirp(b, 0.16f, 0.14f, 1500f, 2300f, 0.4f); Normalize(b, 0.5f); list.Add(new ClipData("shroom_alert", b)); }
+            // Portal: a rising shimmer with a soft whoosh (travel between zones).
+            { var b = Buf(1.6f); Noise(b, 0, 1.4f, 0.5f, 300f, 5000f, 0.3f, 0.8f, rng); for (int i = 0; i < 7; i++) Bell(b, 0.1f + i * 0.11f, Note(67 + i * 3), 0.18f, 0.8f); Pad(b, 0f, 1.4f, new[] { 55, 62, 67 }, 0.18f, 1200f); Normalize(b, 0.5f); list.Add(new ClipData("portal", b)); }
+            // Barrier opening / area unlocked: a bright rising arpeggio.
+            { var b = Buf(1.2f); int[] n = { 72, 76, 79, 83, 86 }; for (int i = 0; i < n.Length; i++) Bell(b, i * 0.07f, Note(n[i]), 0.25f, 0.7f); Noise(b, 0, 0.6f, 0.3f, 800f, 6000f, 0.05f, 0.5f, rng); Normalize(b, 0.5f); list.Add(new ClipData("unlock", b)); }
             list.AddRange(HatchingSfx(rng));
             return list;
         }

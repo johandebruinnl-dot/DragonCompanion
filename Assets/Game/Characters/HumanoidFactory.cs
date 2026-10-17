@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DragonCompanion
 {
-    public enum Outfit { Tamer, Mentor, Shopkeeper, Teacher }
+    public enum Outfit { Tamer, Mentor, Shopkeeper, Teacher, Guide }
 
     /// <summary>
     /// Procedural stylised humans (player tamer + NPCs). Exactly 1.6 world units tall, feet at y = 0, facing +Z.
@@ -24,10 +24,16 @@ namespace DragonCompanion
             public Color Accent = ColorUtil.Hex("#B8E986");
         }
 
+        /// <summary>One-off look for the next figure built (isle guides tinted per element); cleared after use.</summary>
+        public static Look PendingLook;
+
         public static Look LookFor(Outfit o)
         {
+            if (PendingLook != null) return PendingLook;
             switch (o)
             {
+                case Outfit.Guide:
+                    return new Look { Skin = ColorUtil.Hex("#E8B98E"), Hair = ColorUtil.Hex("#5A3A22"), Top = ColorUtil.Hex("#4E7F3A"), TopTrim = ColorUtil.Hex("#E9D9A6"), Pants = ColorUtil.Hex("#6B5236"), Boots = ColorUtil.Hex("#4A3220"), Cape = ColorUtil.Hex("#8A6A3A"), Eye = ColorUtil.Hex("#2F4A2A"), Accent = ColorUtil.Hex("#9FE07A") };
                 case Outfit.Mentor:
                     return new Look { Skin = ColorUtil.Hex("#EBC09A"), Hair = ColorUtil.Hex("#E8E4DC"), Top = ColorUtil.Hex("#2E4C8F"), TopTrim = ColorUtil.Hex("#E9C46A"), Pants = ColorUtil.Hex("#2E4C8F"), Boots = ColorUtil.Hex("#4A3426"), Cape = ColorUtil.Hex("#7C3AA6"), Eye = ColorUtil.Hex("#2B2B3A"), Accent = ColorUtil.Hex("#7FD6FF") };
                 case Outfit.Shopkeeper:
@@ -44,7 +50,7 @@ namespace DragonCompanion
         public static float CapeLength(Outfit o) => o == Outfit.Mentor ? 1.0f : 0.68f;
 
         public static Material BodyMaterial() => MaterialLibrary.Toon("human_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1f, Paint = 0.15f, OutlineTint = 0.3f, Rim = new Color(1f, 0.96f, 0.9f, 0.35f) });
-        static Material GlowMaterial(Outfit outfit, Look look) => MaterialLibrary.Emissive("human_glow_" + outfit, Color.white, look.Accent * 1.8f);
+        static Material GlowMaterial(Outfit outfit, Look look) => MaterialLibrary.Emissive("human_glow_" + outfit + "_" + ColorUtility.ToHtmlStringRGB(look.Accent), Color.white, look.Accent * 1.8f);
 
         public static HumanoidRig Create(string name, Outfit outfit)
         {
@@ -350,6 +356,14 @@ namespace DragonCompanion
                 case Outfit.Teacher:
                     hb.Ellipsoid(new Vector3(0, cy + 0.02f, -0.02f), new Vector3(0.175f, 0.15f, 0.165f), 10, 14, d => d.y > -0.45f && !(d.z > 0.55f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.45f && !(d.z > 0.55f && d.y < 0.5f) ? 1f : 0.88f);
                     hb.Ellipsoid(new Vector3(0, cy - 0.06f, -0.08f), new Vector3(0.17f, 0.1f, 0.12f), 8, 10, _ => h);
+                    break;
+                case Outfit.Guide:
+                    // Short braid and a wide-brimmed explorer's hat with a feather.
+                    hb.Ellipsoid(new Vector3(0, cy + 0.02f, -0.02f), new Vector3(0.168f, 0.14f, 0.16f), 10, 14, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? 1f : 0.9f);
+                    hb.Tube(new List<Vector3> { new Vector3(0, cy - 0.02f, -0.14f), new Vector3(0, cy - 0.12f, -0.17f), new Vector3(0, cy - 0.22f, -0.15f) }, new List<float> { 0.045f, 0.035f, 0.02f }, 6, (t, a) => h, true, false);
+                    hb.Lathe(new List<Vector2> { new Vector2(0.27f, cy + 0.09f), new Vector2(0.25f, cy + 0.11f), new Vector2(0.17f, cy + 0.12f), new Vector2(0.155f, cy + 0.2f), new Vector2(0.13f, cy + 0.26f), new Vector2(0.005f, cy + 0.27f) },
+                        16, (t, u) => t < 0.35f ? look.Cape.Darken(0.1f) : (t < 0.5f ? look.TopTrim : look.Cape));
+                    hb.Ellipsoid(new Vector3(0.12f, cy + 0.2f, -0.06f), new Vector3(0.02f, 0.09f, 0.03f), 4, 6, _ => look.Accent);
                     break;
             }
         }

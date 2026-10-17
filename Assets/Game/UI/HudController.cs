@@ -83,6 +83,11 @@ namespace DragonCompanion
         Minimap _minimap;
         RectTransform _questArrow;
 
+        RectTransform _bossFrame;
+        Text _bossName, _bossPhase;
+        Image _bossHp, _bossShield;
+        EnemyController _boss;
+
         public void Build(GameSession s, UIRoot root)
         {
             _s = s;
@@ -207,6 +212,16 @@ namespace DragonCompanion
             _dragonCam = PortraitCamera.Create("DragonPortraitCam", 13, 24f);
             _dragonPortrait.texture = _dragonCam.Texture;
 
+            // ---------------------------------------------------------------- guardian bar (top centre)
+            _bossFrame = UI.Anchored("BossBar", rt, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(760, 92));
+            UI.Image(_bossFrame, UIStyle.PanelDark, new Color(1, 1, 1, 0.92f));
+            _bossName = UI.TextAt(_bossFrame, "Name", "", 28, UIStyle.Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(700, 36), true, true);
+            _bossHp = UI.Bar(_bossFrame, "HP", new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(680, 26), UIStyle.Health, out _, 0);
+            _bossShield = UI.Bar(_bossFrame, "Shield", new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(680, 10), new Color(0.55f, 0.85f, 1f), out _, 0);
+            _bossPhase = UI.TextAt(_bossFrame, "Phase", "", 18, UIStyle.TextLight, TextAnchor.MiddleRight, new Vector2(1, 1), new Vector2(-70, -22), new Vector2(120, 30), false, true);
+            _bossFrame.gameObject.SetActive(false);
+            GameEvents.BossEngaged += e => _boss = e;
+
             GameEvents.MusicStateRequested += m =>
             {
                 if (_s.Settings == null || !_s.Settings.subtitles) return;
@@ -281,6 +296,7 @@ namespace DragonCompanion
             _coins.text = _s.Coins.ToString();
 
             UpdateQuest();
+            UpdateBoss();
             UpdateSlots();
             UpdatePrompt();
             UpdateTarget();
@@ -288,6 +304,22 @@ namespace DragonCompanion
 
             if (_captionT > 0f) { _captionT -= Time.deltaTime; UI.SetAlpha(_caption, Mathf.Clamp01(_captionT)); }
             else _caption.text = "";
+        }
+
+        void UpdateBoss()
+        {
+            bool show = _boss != null && _boss.Combatant != null && _boss.Current != EnemyController.State.Calmed;
+            _bossFrame.gameObject.SetActive(show);
+            if (!show) return;
+            var c = _boss.Combatant;
+            _bossName.text = _boss.Def.displayName + "  <size=20>[Guardian · rank " + GameData.RankLabel(_boss.Def.Rank) + "]</size>";
+            _bossHp.fillAmount = Mathf.Lerp(_bossHp.fillAmount, c.HpFraction, 0.2f);
+            _bossShield.fillAmount = c.ShieldHp > 0 ? Mathf.Clamp01(c.ShieldHp / (float)Mathf.Max(1, c.MaxHp) * 3f) : 0f;
+            int ph = _boss.Boss != null ? _boss.Boss.Phase : 0;
+            int pc = _boss.Boss != null ? Mathf.Max(1, _boss.Boss.PhaseCount) : 1;
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < pc; i++) sb.Append(i <= ph ? "● " : "○ ");
+            _bossPhase.text = sb.ToString();
         }
 
         static void SetBar(Image fill, Text label, float v, float max)
@@ -316,7 +348,8 @@ namespace DragonCompanion
                     var o = q.Def.objectives[i];
                     bool done = q.Counts[i] >= o.count;
                     sb.Append(done ? "<color=#9BEA8A>• " : "• ").Append(o.text);
-                    if (o.count > 1) sb.Append($"  {q.Counts[i]}/{o.count}");
+                    if (o.Type == ObjectiveType.Explore && o.count > 1) sb.Append($"  {q.Counts[i]}%/{o.count}%");
+                    else if (o.count > 1) sb.Append($"  {q.Counts[i]}/{o.count}");
                     if (done) sb.Append("</color>");
                     sb.Append('\n');
                 }
@@ -415,6 +448,7 @@ namespace DragonCompanion
         RectTransform _pin;
         int _frame;
         public float OrthoSize = 26f;
+        RawImage _fog;
 
         public void Build(GameSession s, RectTransform parent, Vector2 anchor, Vector2 pos, float size)
         {
@@ -435,10 +469,13 @@ namespace DragonCompanion
             _cam.orthographicSize = OrthoSize;
             _cam.transform.rotation = Quaternion.Euler(90, 0, 0);
             _cam.targetTexture = _rt;
-            _cam.cullingMask = ~((1 << 5) | (1 << 11) | (1 << 12) | (1 << 13));
+            _cam.cullingMask = ~((1 << 5) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = ColorUtil.Hex("#6FA3E0");
             _cam.farClipPlane = 200f;
+            _fog = UI.Fill("Fog", mask).gameObject.AddComponent<RawImage>();
+            _fog.raycastTarget = false;
+            _fog.gameObject.SetActive(false);
             _cam.depth = -10;
             var data = _cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
@@ -483,16 +520,40 @@ namespace DragonCompanion
             _cam.enabled = _frame++ % 3 == 0;   // refresh the minimap every third frame
             _player.localRotation = Quaternion.Euler(0, 0, -_s.Player.transform.eulerAngles.y);
 
-            Place(Icon("academy", "academy", 30, Color.white), MotherIslandLayout.AcademyPos, c, true);
-            Place(Icon("shop", "Forest", 28, Color.white), MotherIslandLayout.ShopPos, c, true);
-            Place(Icon("fountain", "fountain", 26, Color.white), Vector3.zero, c, true);
-            foreach (var n in _s.Npcs.Values) Place(Icon(n, "talk", 22, Color.white), n.transform.position, c, false);
+            bool mother = _s.OnMother;
+            var a = Icon("academy", "academy", 30, Color.white); a.gameObject.SetActive(mother);
+            var sh = Icon("shop", "Forest", 28, Color.white); sh.gameObject.SetActive(mother);
+            var f = Icon("fountain", "fountain", 26, Color.white); f.gameObject.SetActive(mother);
+            var way = Icon("waystone", "map", 26, Color.white); way.gameObject.SetActive(mother);
+            if (mother)
+            {
+                Place(a, MotherIslandLayout.AcademyPos, c, true);
+                Place(sh, MotherIslandLayout.ShopPos, c, true);
+                Place(f, Vector3.zero, c, true);
+                Place(way, GameSession.WaystonePos, c, true);
+            }
+            var isle = _s.CurrentIsle;
+            var ret = Icon("return_portal", "map", 26, Color.white);
+            ret.gameObject.SetActive(isle != null);
+            if (isle != null) Place(ret, isle.ReturnPortal.Root.transform.position, c, true);
+            var fogView = _s.GetComponent<FogOfWarPresenter>();
+            bool fog = isle != null && fogView != null && fogView.Grid != null;
+            _fog.gameObject.SetActive(fog);
+            if (fog)
+            {
+                _fog.texture = fogView.MapOverlay;
+                var g = fogView.Grid;
+                float w = g.W * g.Cell, h = g.H * g.Cell;
+                _fog.uvRect = new Rect((c.x - OrthoSize - g.MinX) / w, (c.z - OrthoSize - g.MinZ) / h, OrthoSize * 2f / w, OrthoSize * 2f / h);
+                _fog.rectTransform.SetSiblingIndex(1);
+            }
+            foreach (var n in _s.Npcs.Values) if (n != null) Place(Icon(n, "talk", 22, Color.white), n.transform.position, c, false);
             if (_s.Dragon != null) Place(Icon("dragon", "dragon", 22, Color.white), _s.Dragon.transform.position, c, false);
             var stale = new List<object>();
-            foreach (var kv in _icons) if (kv.Key is EnemyController ec && ec == null) stale.Add(kv.Key);
+            foreach (var kv in _icons) if ((kv.Key is EnemyController ec && ec == null) || (kv.Key is NpcController nc && nc == null)) stale.Add(kv.Key);
             foreach (var k in stale) { if (_icons[k] != null) Destroy(_icons[k].gameObject); _icons.Remove(k); }
             foreach (var e in _s.Enemies)
-                if (e != null) Place(Icon(e, "mushroom", 20, Color.white), e.transform.position, c, false);
+                if (e != null) Place(Icon(e, e.IsBoss ? "quest" : "mushroom", e.IsBoss ? 30 : 20, e.Def.Rank > _s.Progress.Rank && !e.IsBoss ? new Color(1f, 0.55f, 0.55f) : Color.white), e.transform.position, c, false);
             var q = _s.QuestTargetPosition();
             _pin.gameObject.SetActive(q.HasValue);
             if (q.HasValue) Place(_pin, q.Value, c, true);

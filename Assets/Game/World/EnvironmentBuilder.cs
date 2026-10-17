@@ -16,62 +16,40 @@ namespace DragonCompanion
         /// <summary>Background blur; CameraRig keeps its start just beyond whatever the camera is framing.</summary>
         public static DepthOfField Dof { get; private set; }
 
+        /// <summary>Clouds, distant isles and sky pillars: moved to whichever zone the player is in.</summary>
+        public static Transform Decor { get; private set; }
+        static readonly Dictionary<ElementId, GameObject> DistantIsleObjects = new Dictionary<ElementId, GameObject>();
+        static Material _skyMat;
+        static bool _mobile;
+
         public static void Build(Transform parent, bool mobile)
         {
+            _mobile = mobile;
             var root = new GameObject("Environment").transform;
             root.SetParent(parent, false);
 
             // ---------------------------------------------------------------- sun & ambient
-            // Late-morning "golden" key light from the east-south-east: side light models forms (shadows fall west).
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(root, false);
-            sunGo.transform.rotation = Quaternion.Euler(40f, -62f, 0f);
             Sun = sunGo.AddComponent<Light>();
             Sun.type = LightType.Directional;
-            Sun.color = ColorUtil.Hex("#FFE9C9");
-            Sun.intensity = 1.5f;
             Sun.shadows = LightShadows.Soft;
             Sun.shadowStrength = 0.82f;
             Sun.shadowBias = 0.04f;
             Sun.shadowNormalBias = 0.4f;
             RenderSettings.sun = Sun;
-
-            Color sky = ColorUtil.Hex("#9DC2FF"), ground = ColorUtil.Hex("#8E9E62");
-            Color horizon = ColorUtil.Hex("#A9D3FF"), haze = ColorUtil.Hex("#A6C8EE");
-            Shader.SetGlobalColor("_DC_AmbientSky", sky.linear);
-            Shader.SetGlobalColor("_DC_AmbientGround", ground.linear);
             Shader.SetGlobalVector("_DC_WindParams", new Vector4(1f, 0.35f, 1.1f, 0f));
-            Shader.SetGlobalVector("_DC_Terminator", (Vector4)ColorUtil.Hex("#FF9A55").linear.WithAlpha(0.22f));
-            Shader.SetGlobalVector("_DC_FogColor", (Vector4)haze.linear);
-            Shader.SetGlobalVector("_DC_FogSun", (Vector4)ColorUtil.Hex("#FFD9A8").linear.WithAlpha(0.65f));
-            // density, start distance, max amount, height falloff (thicker haze below the island top).
-            Shader.SetGlobalVector("_DC_FogParams", new Vector4(mobile ? 0.0036f : 0.0042f, 20f, 0.94f, 0.06f));
-            Shader.SetGlobalVector("_DC_FogHeight", new Vector4(-4f, 1.5f, 0f, 0f));
             Shader.SetGlobalTexture("_DC_PaintTex", TextureFactory.PaintNoise());
             Shader.SetGlobalFloat("_DC_PaintOn", 1f);
             Shader.SetGlobalFloat("_DC_RevealCount", 0f);
+            Shader.SetGlobalVector("_DC_FowColor", Vector4.zero);
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = sky;
-            RenderSettings.ambientEquatorColor = ColorUtil.Hex("#D3DDE6");
-            RenderSettings.ambientGroundColor = ground;
-
-            var skyMat = MaterialLibrary.Sky();
-            skyMat.SetVector("_SunDir", -sunGo.transform.forward);
-            skyMat.SetColor("_ZenithColor", ColorUtil.Hex("#2F72DA"));
-            skyMat.SetColor("_HorizonColor", horizon);
-            skyMat.SetColor("_HorizonWarm", ColorUtil.Hex("#FFD7A6").WithAlpha(0.75f));
-            skyMat.SetColor("_GroundColor", ColorUtil.Hex("#7FAEE6"));
-            skyMat.SetColor("_SunColor", ColorUtil.Hex("#FFE9C2"));
-            skyMat.SetColor("_CloudColor", ColorUtil.Hex("#FFFDF8"));
-            skyMat.SetColor("_CloudShade", ColorUtil.Hex("#A9BDE6"));
-            skyMat.SetFloat("_CloudCover", 0.46f);
-            RenderSettings.skybox = skyMat;
-
-            // Unity fog is only used by the water / particle shaders; Toon uses its own atmosphere (above).
+            _skyMat = MaterialLibrary.Sky();
+            RenderSettings.skybox = _skyMat;
+            // Unity fog is only used by the water / particle shaders; Toon uses its own atmosphere (Apply).
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0048f;
-            RenderSettings.fogColor = haze;
+            Apply(AtmosphereProfile.MotherIsland);
 
             // ---------------------------------------------------------------- post-processing
             var volGo = new GameObject("PostProcess");
@@ -120,10 +98,55 @@ namespace DragonCompanion
             PostVolume.sharedProfile = profile;
 
             // ---------------------------------------------------------------- clouds & distant isles
-            VfxFactory.CloudLayer(root, Vector3.zero, 260f, -46f, mobile ? 90 : 170);
-            VfxFactory.CloudLayer(root, Vector3.zero, 150f, -30f, mobile ? 30 : 60);
-            BuildDistantIsles(root);
-            BuildSkyPillars(root, mobile ? 8 : 16);
+            Decor = new GameObject("Decor").transform;
+            Decor.SetParent(root, false);
+            VfxFactory.CloudLayer(Decor, Vector3.zero, 260f, -46f, mobile ? 90 : 170);
+            VfxFactory.CloudLayer(Decor, Vector3.zero, 150f, -30f, mobile ? 30 : 60);
+            BuildDistantIsles(Decor);
+            BuildSkyPillars(Decor, mobile ? 8 : 16);
+        }
+
+        /// <summary>Sets sun, ambient light, sky colours and the painted haze from a zone's profile.</summary>
+        public static void Apply(AtmosphereProfile a)
+        {
+            if (Sun != null)
+            {
+                Sun.transform.rotation = Quaternion.Euler(a.SunPitch, a.SunYaw, 0f);
+                Sun.color = a.Sun;
+                Sun.intensity = a.SunIntensity;
+            }
+            Shader.SetGlobalColor("_DC_AmbientSky", a.AmbientSky.linear);
+            Shader.SetGlobalColor("_DC_AmbientGround", a.AmbientGround.linear);
+            Shader.SetGlobalVector("_DC_Terminator", (Vector4)a.Terminator.linear);
+            Shader.SetGlobalVector("_DC_FogColor", (Vector4)a.Haze.linear);
+            Shader.SetGlobalVector("_DC_FogSun", (Vector4)a.FogSun.linear);
+            // density, start distance, max amount, height falloff (thicker haze below the island top).
+            Shader.SetGlobalVector("_DC_FogParams", new Vector4(a.FogDensity * (_mobile ? 0.86f : 1f), 20f, 0.94f, 0.06f));
+            Shader.SetGlobalVector("_DC_FogHeight", new Vector4(a.FogHeight, 1.5f, 0f, 0f));
+            RenderSettings.ambientSkyColor = a.AmbientSky;
+            RenderSettings.ambientEquatorColor = a.AmbientEquator;
+            RenderSettings.ambientGroundColor = a.AmbientGround;
+            RenderSettings.fogDensity = a.FogDensity * 1.15f;
+            RenderSettings.fogColor = a.Haze;
+            if (_skyMat != null)
+            {
+                if (Sun != null) _skyMat.SetVector("_SunDir", -Sun.transform.forward);
+                _skyMat.SetColor("_ZenithColor", a.SkyZenith);
+                _skyMat.SetColor("_HorizonColor", a.SkyHorizon);
+                _skyMat.SetColor("_HorizonWarm", a.SkyWarm);
+                _skyMat.SetColor("_GroundColor", a.SkyGround);
+                _skyMat.SetColor("_SunColor", a.SunDisc);
+                _skyMat.SetColor("_CloudColor", a.Cloud);
+                _skyMat.SetColor("_CloudShade", a.CloudShade);
+                _skyMat.SetFloat("_CloudCover", a.CloudCover);
+            }
+        }
+
+        /// <summary>Re-centres the clouds and distant scenery on a zone; the isle you stand on is hidden from the ring.</summary>
+        public static void MoveDecor(Vector3 origin, ElementId? hideIsle)
+        {
+            if (Decor != null) Decor.position = new Vector3(origin.x, 0f, origin.z);
+            foreach (var kv in DistantIsleObjects) if (kv.Value != null) kv.Value.SetActive(!hideIsle.HasValue || kv.Key != hideIsle.Value);
         }
 
         static readonly (ElementId el, float angleDeg, float dist, float height, float size)[] Isles =
@@ -142,12 +165,14 @@ namespace DragonCompanion
         {
             var root = new GameObject("DistantIsles").transform;
             root.SetParent(parent, false);
+            DistantIsleObjects.Clear();
             foreach (var isle in Isles)
             {
                 float a = isle.angleDeg * Mathf.Deg2Rad;
                 Vector3 pos = new Vector3(Mathf.Cos(a) * isle.dist, isle.height, Mathf.Sin(a) * isle.dist);
                 var go = BuildIsle(root, isle.el, isle.size);
-                go.transform.position = pos;
+                go.transform.localPosition = pos;
+                DistantIsleObjects[isle.el] = go;
                 go.transform.rotation = Quaternion.LookRotation(-new Vector3(pos.x, 0, pos.z).normalized);
                 var bob = go.AddComponent<FloatingBob>();
                 bob.Amplitude = 0.8f;
@@ -212,7 +237,7 @@ namespace DragonCompanion
                 mb.FlatShade();
                 var go = new GameObject("SkyPillar");
                 go.transform.SetParent(root, false);
-                go.transform.position = new Vector3(Mathf.Cos(a) * dist, baseY, Mathf.Sin(a) * dist);
+                go.transform.localPosition = new Vector3(Mathf.Cos(a) * dist, baseY, Mathf.Sin(a) * dist);
                 go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("SkyPillar");
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;

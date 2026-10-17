@@ -168,40 +168,63 @@ namespace DragonCompanion
 
     public class JournalPanel : UIPanel
     {
-        Text _list, _detail;
+        RectTransform _list;
+        Text _detail;
         int _lastHash;
 
         protected override void Build(RectTransform root)
         {
-            var left = UI.Anchored("List", root, new Vector2(0, 1), new Vector2(250, -400), new Vector2(420, 620));
-            UI.Image(left, UIStyle.Slot, Color.white);
-            _list = UI.TextAt(left, "Text", "", 23, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380, 580));
+            _list = UI.Anchored("List", root, new Vector2(0, 1), new Vector2(250, -400), new Vector2(420, 620));
+            UI.Image(_list, UIStyle.Slot, Color.white);
             var right = UI.Anchored("Detail", root, new Vector2(1, 1), new Vector2(-320, -400), new Vector2(580, 620));
             UI.Image(right, UIStyle.Slot, Color.white);
             _detail = UI.TextAt(right, "Text", "", 24, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(530, 580));
         }
 
+        public override void OnOpen() => _lastHash = 0;
+
         public override void Refresh()
         {
-            var sb = new StringBuilder();
             int hash = 17;
+            var t = Session.Quests.Tracked;
+            hash = hash * 31 + (t != null ? t.Def.id.GetHashCode() : 0);
             foreach (var q in Session.Quests.All)
             {
                 hash = hash * 31 + (int)q.State;
                 foreach (var c in q.Counts) hash = hash * 31 + c;
-                if (q.State == QuestState.Locked) continue;
-                string badge = q.State == QuestState.Completed ? "<color=#4E8F35>[Done]</color>" : q.State == QuestState.ReadyToTurnIn ? "<color=#C8641E>[Return]</color>" : "<color=#2E5E9A>[Active]</color>";
-                sb.Append(badge).Append("  <b>").Append(q.Def.title).Append("</b>\n<size=18>").Append(q.Def.category).Append("</size>\n\n");
             }
             if (hash == _lastHash) return;
             _lastHash = hash;
-            _list.text = sb.Length > 0 ? sb.ToString() : "No quests yet. Talk to Master Rowan at the fountain!";
 
-            var t = Session.Quests.Tracked;
+            foreach (Transform c in _list) Destroy(c.gameObject);
+            int row = 0;
+            // Open quests first (click to track), then quests on offer, then a few finished ones.
+            foreach (var pass in new[] { 0, 1, 2 })
+                foreach (var q in Session.Quests.All)
+                {
+                    bool show = pass == 0 ? q.IsOpen : pass == 1 ? q.State == QuestState.Available && !q.Def.hidden : q.State == QuestState.Completed && !q.Def.repeatable;
+                    if (!show || row >= 9) continue;
+                    var r = UI.Anchored("Quest", _list, new Vector2(0.5f, 1), new Vector2(0, -38 - row * 66), new Vector2(392, 60));
+                    bool tracked = t == q;
+                    UI.Image(r, UIStyle.Slot, tracked ? new Color(1f, 0.93f, 0.7f) : new Color(1, 1, 1, 0.75f));
+                    string badge = q.State == QuestState.Completed ? "<color=#4E8F35>Done</color>" : q.State == QuestState.ReadyToTurnIn ? "<color=#C8641E>Return</color>" : q.State == QuestState.Available ? "<color=#B8861E>New!</color>" : "<color=#2E5E9A>Active</color>";
+                    UI.TextAt(r, "T", $"<b>{q.Def.title}</b>\n<size=16>{badge} · {q.Def.category}</size>", 20, UIStyle.TextDark, TextAnchor.MiddleLeft, new Vector2(0.5f, 0.5f), new Vector2(6, 0), new Vector2(370, 56));
+                    if (q.IsOpen)
+                    {
+                        string id = q.Def.id;
+                        var b = r.gameObject.AddComponent<Button>();
+                        b.onClick.AddListener(() => { Session.Quests.TrackedId = id; _lastHash = 0; GameEvents.RaiseUiSound("target"); });
+                    }
+                    row++;
+                }
+            if (row == 0) UI.TextAt(_list, "Empty", "No quests yet. Talk to Master Rowan at the fountain!", 22, UIStyle.TextMuted, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380, 120));
+
             var d = new StringBuilder();
             if (t == null)
             {
-                d.Append("<b>All current quests complete!</b>\n\nThe bridge to Forest Isle and its guardian arrive in the next milestone. Keep calming Shroomlings and gathering materials to prepare for rank E.");
+                bool offers = false;
+                foreach (var q in Session.Quests.All) if (q.State == QuestState.Available && !q.Def.hidden) offers = true;
+                d.Append(offers ? "<b>New quests are waiting!</b>\n\nLook for a yellow <b>!</b> above someone's head." : "<b>All current quests complete!</b>\n\nCalm creatures and gather materials to prepare for your next rank.");
             }
             else
             {
@@ -210,7 +233,8 @@ namespace DragonCompanion
                 {
                     var o = t.Def.objectives[i];
                     bool done = t.Counts[i] >= o.count;
-                    d.Append(done ? "<color=#4E8F35>• " : "• ").Append(o.text).Append($"  ({t.Counts[i]}/{o.count})").Append(done ? " - done</color>" : "").Append('\n');
+                    string unit = o.Type == ObjectiveType.Explore && o.count > 1 ? "%" : "";
+                    d.Append(done ? "<color=#4E8F35>• " : "• ").Append(o.text).Append($"  ({t.Counts[i]}{unit}/{o.count}{unit})").Append(done ? " - done</color>" : "").Append('\n');
                 }
                 if (t.State == QuestState.ReadyToTurnIn)
                 {
@@ -222,6 +246,8 @@ namespace DragonCompanion
                 if (t.Def.rewardCoins > 0) d.Append("• ").Append(t.Def.rewardCoins).Append(" Coins\n");
                 foreach (var r in t.Def.rewardItems) d.Append("• ").Append(r.count).Append("x ").Append(GameData.Item(r.item)?.displayName ?? r.item).Append('\n');
                 if (t.Def.rewardBond > 0) d.Append("• Bond +").Append(t.Def.rewardBond).Append('\n');
+                if (t.Def.rewardResearch > 0) d.Append("• ").Append(t.Def.rewardResearch).Append(" Research Points\n");
+                d.Append("\n<size=18><i>Click a quest on the left to track it.</i></size>");
             }
             _detail.text = d.ToString();
         }
@@ -231,13 +257,15 @@ namespace DragonCompanion
 
     public class MapPanel : UIPanel
     {
-        RawImage _image;
+        RawImage _image, _fog;
         RenderTexture _rt;
         Camera _cam;
         RectTransform _area, _player, _pin;
+        Text _legend, _title;
         readonly List<(RectTransform rt, Vector3 world)> _markers = new List<(RectTransform, Vector3)>();
-        const float Ortho = 46f;
-        static readonly Vector3 Center = new Vector3(-5f, 0f, 3f);
+        float _ortho = 46f;
+        Vector3 _center = new Vector3(-5f, 0f, 3f);
+        string _zone;
 
         protected override void Build(RectTransform root)
         {
@@ -245,75 +273,184 @@ namespace DragonCompanion
             UI.Image(_area, UIStyle.Slot, Color.white);
             _image = UI.Fill("Map", _area, 10).gameObject.AddComponent<RawImage>();
             _image.raycastTarget = false;
+            _fog = UI.Fill("Fog", _area, 10).gameObject.AddComponent<RawImage>();
+            _fog.raycastTarget = false;
             _rt = new RenderTexture(1024, 1024, 24) { name = "MapRT", antiAliasing = 2 };
             _image.texture = _rt;
             var go = new GameObject("MapCamera");
             _cam = go.AddComponent<Camera>();
             _cam.orthographic = true;
-            _cam.orthographicSize = Ortho;
-            _cam.transform.SetPositionAndRotation(Center + Vector3.up * 150f, Quaternion.Euler(90, 0, 0));
             _cam.targetTexture = _rt;
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = ColorUtil.Hex("#6FA3E0");
-            _cam.cullingMask = ~((1 << 5) | (1 << 11) | (1 << 12) | (1 << 13));
+            _cam.cullingMask = ~((1 << 5) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 15));
             _cam.farClipPlane = 260f;
             var data = _cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = false;
             data.renderShadows = true;
             _cam.enabled = false;
 
-            foreach (var m in MotherIslandLayout.MapMarkers)
-            {
-                var rt = UI.Anchored("Marker_" + m.id, _area, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230, 40));
-                UI.Image(rt, UIStyle.Pill, new Color(1, 1, 1, 0.92f));
-                UI.Text(rt, "T", m.label, 19, UIStyle.TextLight, TextAnchor.MiddleCenter, true, true);
-                _markers.Add((rt, m.pos));
-            }
             _player = UI.Anchored("Player", _area, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40));
             UI.Image(_player, TextureFactory.GetCachedSprite("ui_arrow") ?? IconLibrary.Get("player"), Color.white, false);
             _pin = UI.Anchored("Pin", _area, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40));
             UI.Image(_pin, IconLibrary.Get("pin"), Color.white, false).preserveAspect = true;
 
-            // Legend / discoveries.
             var legend = UI.Anchored("Legend", root, new Vector2(1, 1), new Vector2(-225, -470), new Vector2(400, 760));
             UI.Image(legend, UIStyle.Slot, Color.white);
-            var sb = new StringBuilder();
-            sb.Append("<b><size=26>Mother Island</size></b>\n<i>Heart of the Lost Isles</i>\n\n");
-            sb.Append("<b>Places</b>\n• Fountain Plaza (safe spawn)\n• Dragon Academy\n• Forest Shop\n• Mossy Glade (beginner patch)\n• Sky Overlook\n• Notice Board\n\n");
-            sb.Append("<b>Dragon's Head Isles</b>\n");
-            sb.Append("• Forest Isle — <color=#2E7A2A>first expedition (rank F)</color>\n   <size=17>Bridge opens in a future update</size>\n");
-            sb.Append("• ??? — <color=#8A7660>undiscovered</color>\n• ??? — <color=#8A7660>undiscovered</color>\n• ??? — <color=#8A7660>undiscovered</color>\n");
-            sb.Append("• ??? — <color=#8A7660>undiscovered</color>\n• ??? — <color=#8A7660>undiscovered</color>\n• ??? — <color=#8A7660>undiscovered</color>\n• ??? — <color=#8A7660>undiscovered</color>\n\n");
-            sb.Append("<size=18><color=#C8322B>Red pin</color> = current quest\n<color=#B8861E>Arrow</color> = you</size>");
-            UI.TextAt(legend, "Text", sb.ToString(), 21, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 720));
+            _legend = UI.TextAt(legend, "Text", "", 21, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 720));
         }
 
         int _renderFrames;
 
         public override void OnOpen()
         {
+            if (_zone != Session.ZoneId) Rebuild();
+            _cam.orthographicSize = _ortho;
+            _cam.transform.SetPositionAndRotation(_center + Vector3.up * 150f, Quaternion.Euler(90, 0, 0));
             // Let the map camera render for a couple of frames, then switch it off again.
             _cam.enabled = true;
             _renderFrames = 3;
         }
 
+        void Rebuild()
+        {
+            _zone = Session.ZoneId;
+            var header = Root.Find("Header/Title")?.GetComponent<Text>();
+            if (header != null) header.text = Session.CurrentIsle != null ? Session.CurrentIsle.Def.displayName : "Mother Island";
+            foreach (var m in _markers) if (m.rt != null) Destroy(m.rt.gameObject);
+            _markers.Clear();
+            var sb = new StringBuilder();
+            var isle = Session.CurrentIsle;
+            if (isle == null)
+            {
+                _center = new Vector3(-5f, 0f, 3f);
+                _ortho = 46f;
+                foreach (var m in MotherIslandLayout.MapMarkers) AddMarker(m.label, m.pos);
+                AddMarker("Waystone Portal", GameSession.WaystonePos);
+                sb.Append("<b><size=26>Mother Island</size></b>\n<i>Heart of the Lost Isles</i>\n\n");
+                sb.Append("<b>Places</b>\n• Fountain Plaza (safe spawn)\n• Dragon Academy\n• Forest Shop\n• Mossy Glade (beginner patch)\n• Sky Overlook\n• Notice Board\n• Waystone Portal\n\n");
+                sb.Append("<b>Dragon's Head Isles</b>\n");
+                foreach (var def in GameData.IsleOrder)
+                {
+                    bool known = Session.HasDiscovered(def.id);
+                    var block = Session.Zones.CanTravel(def.id, Session.Progress.Rank, q => Session.Quests.Get(q)?.State == QuestState.Completed);
+                    string state = known ? "<color=#2E7A2A>discovered</color>" : block == TravelBlock.None ? "<color=#2E5E9A>portal awake</color>" : "<color=#8A7660>rank " + def.minRank + "</color>";
+                    sb.Append("• ").Append(known || block == TravelBlock.None ? def.displayName : "???").Append(" — ").Append(state).Append('\n');
+                }
+            }
+            else
+            {
+                var b = isle.Shape.LocalBounds();
+                _center = isle.Shape.Origin + new Vector3((b.x + b.z) * 0.5f, 0, (b.y + b.w) * 0.5f);
+                _ortho = Mathf.Max(b.z - b.x, b.w - b.y) * 0.56f;
+                AddMarker("Portal home", isle.ReturnPortal.Root.transform.position);
+                foreach (var p in isle.Def.points) if (!string.IsNullOrEmpty(p.label)) AddMarker(p.label, isle.Shape.LocalToWorld(p.x, p.z));
+                foreach (var a in isle.Def.areas) AddMarker(a.displayName, isle.Shape.LocalToWorld(a.x, a.z), true);
+                sb.Append("<b><size=26>").Append(isle.Def.displayName).Append("</size></b>\n<i>").Append(isle.Def.subtitle).Append("</i>\n");
+                sb.Append("Rank band ").Append(isle.Def.rankBand).Append("\n\n<b>Areas</b>\n");
+                foreach (var a in isle.Def.areas)
+                {
+                    bool open = Session.IsAreaUnlocked(a);
+                    sb.Append("• ").Append(a.displayName).Append("  <size=17>rank ").Append(a.rank).Append("</size> ").Append(open ? "" : "<color=#8A5A30>(closed)</color>").Append('\n');
+                }
+                sb.Append("\nExplored: <b>").Append(Mathf.FloorToInt(Session.Fog.ExploredFraction(isle.Def.id) * 100f)).Append("%</b>\n");
+            }
+            sb.Append("\n<size=18><color=#C8322B>Red pin</color> = current quest\n<color=#B8861E>Arrow</color> = you</size>");
+            _legend.text = sb.ToString();
+            _player.SetAsLastSibling();
+            _pin.SetAsLastSibling();
+        }
+
+        void AddMarker(string label, Vector3 world, bool area = false)
+        {
+            var rt = UI.Anchored("Marker", _area, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(area ? 210 : 230, area ? 34 : 40));
+            UI.Image(rt, UIStyle.Pill, area ? new Color(0.85f, 0.95f, 0.85f, 0.85f) : new Color(1, 1, 1, 0.92f));
+            UI.Text(rt, "T", label, area ? 17 : 19, UIStyle.TextLight, TextAnchor.MiddleCenter, true, true);
+            _markers.Add((rt, world));
+        }
+
         Vector2 ToMap(Vector3 w)
         {
             float half = (_area.rect.width - 20f) * 0.5f;
-            return new Vector2(w.x - Center.x, w.z - Center.z) / Ortho * half;
+            return new Vector2(w.x - _center.x, w.z - _center.z) / _ortho * half;
         }
 
         public override void Refresh()
         {
             if (_renderFrames > 0 && --_renderFrames == 0) _cam.enabled = false;
             if (Session.Player == null) return;
-            foreach (var m in _markers) m.rt.anchoredPosition = ToMap(m.world) + new Vector2(0, 26);
+            var fogView = Session.GetComponent<FogOfWarPresenter>();
+            bool fog = Session.CurrentIsle != null && fogView != null && fogView.Grid != null;
+            _fog.gameObject.SetActive(fog);
+            if (fog)
+            {
+                var g = fogView.Grid;
+                float w = g.W * g.Cell, h = g.H * g.Cell;
+                _fog.texture = fogView.MapOverlay;
+                _fog.uvRect = new Rect((_center.x - _ortho - g.MinX) / w, (_center.z - _ortho - g.MinZ) / h, _ortho * 2f / w, _ortho * 2f / h);
+            }
+            foreach (var m in _markers)
+            {
+                // Map markers appear only once their spot has been explored.
+                bool seen = !fog || Session.Fog.IsRevealed(Session.ZoneId, m.world.x, m.world.z);
+                m.rt.gameObject.SetActive(seen);
+                m.rt.anchoredPosition = ToMap(m.world) + new Vector2(0, 26);
+            }
             _player.anchoredPosition = ToMap(Session.Player.transform.position);
             _player.localRotation = Quaternion.Euler(0, 0, -Session.Player.transform.eulerAngles.y);
             var q = Session.QuestTargetPosition();
             _pin.gameObject.SetActive(q.HasValue);
             if (q.HasValue) _pin.anchoredPosition = ToMap(q.Value) + new Vector2(0, 18 + Mathf.Sin(Time.unscaledTime * 4f) * 5f);
             _player.SetAsLastSibling();
+        }
+    }
+
+    // ====================================================================== Portal
+
+    /// <summary>The Waystone / Portal Terrace: pick an isle. Locked isles say what they need.</summary>
+    public class PortalPanel : UIPanel
+    {
+        RectTransform _list;
+        Text _note;
+        int _lastHash = -1;
+
+        protected override void Build(RectTransform root)
+        {
+            UI.TextAt(root, "Intro", "Step through to the Dragon's Head Isles. Isles wake up as you and your dragon grow.", 22, UIStyle.Brown, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(980, 30));
+            _list = UI.Anchored("List", root, new Vector2(0.5f, 1), new Vector2(0, -470), new Vector2(980, 640));
+            UI.Image(_list, UIStyle.Slot, Color.white);
+            _note = UI.TextAt(root, "Note", "", 18, UIStyle.TextMuted, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(900, 26));
+        }
+
+        public override void OnOpen() => _lastHash = -1;
+
+        public override void Refresh()
+        {
+            int hash = (int)Session.Progress.Rank * 31 + (Session.Zones.ExplorerMode ? 7 : 0) + Session.Zones.Discovered.Count * 101;
+            foreach (var q in Session.Quests.All) hash = hash * 17 + (int)q.State;
+            if (hash == _lastHash) return;
+            _lastHash = hash;
+            foreach (Transform c in _list) Destroy(c.gameObject);
+            int row = 0;
+            foreach (var def in GameData.IsleOrder)
+            {
+                var block = Session.Zones.CanTravel(def.id, Session.Progress.Rank, q => Session.Quests.Get(q)?.State == QuestState.Completed);
+                bool open = block == TravelBlock.None;
+                bool known = Session.HasDiscovered(def.id);
+                int col = row % 2, line = row / 2;
+                var r = UI.Anchored("Isle", _list, new Vector2(0.5f, 1), new Vector2(col == 0 ? -240 : 240, -64 - line * 140), new Vector2(460, 124));
+                UI.Image(r, UIStyle.Slot, open ? Color.white : new Color(0.85f, 0.85f, 0.85f, 0.9f));
+                UI.Icon(r, "Icon", def.element, new Vector2(0, 0.5f), new Vector2(54, 10), 70);
+                UI.TextAt(r, "Name", open || known ? def.displayName : "??? (" + def.element + ")", 24, UIStyle.TextDark, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(250, -28), new Vector2(300, 32), true);
+                string sub = "Rank " + def.rankBand + (known ? "  •  discovered" : "");
+                if (!open) sub = ZoneService.BlockMessage(block, def);
+                UI.TextAt(r, "Sub", sub, 17, open ? UIStyle.Brown : ColorUtil.Hex("#8A5A30"), TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(250, -72), new Vector2(300, 52));
+                string id = def.id;
+                if (open && Session.ZoneId != id)
+                    UI.Button(r, "Go", "Travel", new Vector2(1, 0.5f), new Vector2(-62, -28), new Vector2(104, 48), () => { UiRoot.Panels.CloseAll(); Session.Travel(id); }, UIStyle.ButtonGreen, 22);
+                row++;
+            }
+            _note.text = Session.Zones.ExplorerMode ? "Explorer mode (testing) is on: every isle is open." : "Isles open at their rank. Calm each isle's guardian to earn your next rank.";
         }
     }
 
@@ -407,10 +544,24 @@ namespace DragonCompanion
         int _lastHash = -1;
         ShopDef _shop;
 
+        Text _keeper, _title;
+
+        /// <summary>Which shop the panel shows (shops.json / isle files).</summary>
+        public void SetShop(string id)
+        {
+            if (!GameData.Shops.TryGetValue(id ?? "", out var shop) || shop == _shop) return;
+            _shop = shop;
+            _lastHash = -1;
+            string keeper = GameData.Npcs.TryGetValue(shop.keeper ?? "", out var n) ? n.displayName : shop.displayName;
+            _keeper.text = keeper + ": \"Welcome! Take a look around.\"";
+            var title = Root.Find("Header/Title")?.GetComponent<Text>();
+            if (title != null) title.text = shop.displayName;
+        }
+
         protected override void Build(RectTransform root)
         {
             _shop = GameData.Shops["forest_shop"];
-            UI.TextAt(root, "Keeper", "Fern: \"Welcome! Treats for your dragon, tonics for you!\"", 22, UIStyle.Brown, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(900, 30));
+            _keeper = UI.TextAt(root, "Keeper", "Fern: \"Welcome! Treats for your dragon, tonics for you!\"", 22, UIStyle.Brown, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(900, 30));
             UI.TextAt(root, "BuyTitle", "<b>Buy</b>", 28, UIStyle.TextDark, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(160, -160), new Vector2(240, 40), true);
             UI.TextAt(root, "SellTitle", "<b>Sell from your Ring</b>", 28, UIStyle.TextDark, TextAnchor.MiddleLeft, new Vector2(1, 1), new Vector2(-290, -160), new Vector2(460, 40), true);
             _buyList = UI.Anchored("Buy", root, new Vector2(0, 1), new Vector2(270, -420), new Vector2(460, 460));
@@ -530,7 +681,7 @@ namespace DragonCompanion
     public class SettingsPanel : UIPanel
     {
         readonly List<(Slider s, System.Func<float> get, System.Action<float> set)> _sliders = new List<(Slider, System.Func<float>, System.Action<float>)>();
-        Text _subs, _touch, _scale, _saveStatus;
+        Text _subs, _touch, _scale, _explorer, _saveStatus;
 
         protected override void Build(RectTransform root)
         {
@@ -554,6 +705,7 @@ namespace DragonCompanion
                 Session.Settings.showScaleChart = !Session.Settings.showScaleChart;
                 if (Session.Island.ScaleChart != null) Session.Island.ScaleChart.SetActive(Session.Settings.showScaleChart);
             });
+            _explorer = Toggle(root, ref y, () => Session.SetExplorerMode(!Session.Settings.explorerMode));
             UI.Button(root, "Save", "Save Game", new Vector2(0.5f, 0), new Vector2(-280, 70), new Vector2(250, 62), () =>
             {
                 bool ok = Session.SaveNow();
@@ -617,6 +769,7 @@ namespace DragonCompanion
             _subs.text = "Subtitles & sound captions: " + (st.subtitles ? "On" : "Off");
             _touch.text = "Touch controls: " + st.touchControls;
             _scale.text = "Scale reference chart (F1): " + (st.showScaleChart ? "Shown" : "Hidden");
+            _explorer.text = "Explorer mode (testing — opens every isle): " + (st.explorerMode ? "On" : "Off");
         }
     }
 }

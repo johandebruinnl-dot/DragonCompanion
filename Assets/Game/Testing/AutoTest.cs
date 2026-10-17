@@ -11,7 +11,7 @@ namespace DragonCompanion
     /// the InputAdapter's scripted channel and the same session API the UI uses, checks gameplay state
     /// (not just visuals), captures screenshots and writes autotest_report.json, then quits (exit code 0/1).
     /// </summary>
-    public class AutoTest : MonoBehaviour
+    public partial class AutoTest : MonoBehaviour
     {
         public bool ArtOnly;
 
@@ -103,6 +103,8 @@ namespace DragonCompanion
             yield return TurnInAndFeedTest();
             yield return CombatTest();
             yield return ResearchRankMapTest();
+            yield return IsleTests();
+            yield return ExtraSteps();
             yield return FaintTest();
             yield return SaveLoadTest();
             yield return PerformanceSample();
@@ -660,7 +662,7 @@ namespace DragonCompanion
             yield return Wait(0.4f);
             yield return FinishDialogues();
             Check("Rank panel visit completes the final tutorial quest", _s.Quests.Get("q_rank").State == QuestState.Completed);
-            Check("Promotion to E correctly blocked (guardian not built yet)", !_s.Progress.CanPromote(_s.Ring));
+            Check("Promotion to E blocked until the Elder Root Guardian is calmed", !_s.Progress.CanPromote(_s.Ring));
             _boot.Ui.Panels.Open(PanelId.Map);
             yield return Wait(1.2f);
             yield return Shot("13_map");

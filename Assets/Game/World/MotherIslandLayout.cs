@@ -29,6 +29,9 @@ namespace DragonCompanion
         public const float GladeClearing = 8.5f;
         public static readonly Vector3 OverlookCenter = new Vector3(0, 0, -23.5f);
         public static readonly Vector3 ScaleChartPos = new Vector3(-14f, 0, -12f);
+        /// <summary>[PROPOSED] Waystone portal to the isles (until the Portal Terrace district replaces it).</summary>
+        public static readonly Vector3 WaystonePos = new Vector3(13.5f, 0, -19.5f);
+        public static readonly Vector2[] WaystonePath = { new Vector2(1.8f, -15.5f), new Vector2(6.5f, -17.2f), new Vector2(10.8f, -18.6f) };
 
         public static readonly Vector2[] NorthRoad = { new Vector2(0, 8.8f), new Vector2(0, 12f), new Vector2(0, 15.6f) };
         public static readonly Vector2[] EastRoad = { new Vector2(8.3f, 3.0f), new Vector2(10.6f, 4.3f), new Vector2(12.9f, 5f) };

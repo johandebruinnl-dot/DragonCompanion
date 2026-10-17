@@ -1,0 +1,224 @@
+{
+  "_status": "Forest Isle is the reference isle for the template. Layout coordinates, area names, creature names (except the Shroomling), stats, abilities, the guide NPC, quest text, items and rewards are [PROPOSED]. The Elder Root Guardian is the F -> E rank gate from ranks.json. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "forest_isle",
+    "element": "Forest",
+    "displayName": "Forest Isle",
+    "subtitle": "Whispering woods of the Elder Root",
+    "rankBand": "F → E",
+    "minRank": "F",
+    "unlockQuest": "q_rank",
+    "slot": 1,
+    "seed": 11,
+    "size": 1.0,
+    "kit": "Forest",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.14, "depth": 34,
+        "lobes": [ { "x": 0, "z": 0, "r": 46 }, { "x": -30, "z": 22, "r": 30 }, { "x": 30, "z": 16, "r": 28 }, { "x": 8, "z": -36, "r": 27 }, { "x": -32, "z": -22, "r": 24 }, { "x": -8, "z": 40, "r": 22 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": -6, "z": 14, "radius": 30, "height": 4.5, "noise": 0.08, "seed": 3, "cliff": 1.8 },
+      { "id": "sanctum", "x": -12, "z": 26, "radius": 12, "height": 9.0, "noise": 0.06, "seed": 7, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": 15, "z0": -15, "x1": 8, "z1": -4, "width": 4.5 },
+      { "x0": 7.5, "z0": 21, "x1": -3.5, "z1": 26.5, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [],
+    "paths": [
+      { "width": 3.2, "points": [ 10, -43, 9, -32, 13, -22, 15, -15, 8, -4, 4, 6, 6, 15, 7.5, 21, -3.5, 26.5 ] },
+      { "width": 2.6, "points": [ 9, -32, -6, -30, -18, -26, -28, -22 ] },
+      { "width": 2.6, "points": [ 13, -22, 22, -10, 28, 4, 31, 11 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Mossy Outskirts", "rank": "F", "x": 4, "z": -28, "radius": 32,
+        "spawns": [
+          { "enemy": "shroomling", "count": 3, "x": -14, "z": -30, "radius": 5 },
+          { "enemy": "shroomling", "count": 2, "x": 22, "z": -30, "radius": 4 },
+          { "enemy": "thornback_boarlet", "count": 2, "x": 27, "z": -6, "radius": 5 }
+        ] },
+      { "id": "heartland", "displayName": "Whispering Heartland", "rank": "F", "x": -8, "z": 10, "radius": 24,
+        "unlock": { "quest": "fi_02_ranger", "hint": "Thick, thorny vines block the ramp. Ranger Wren knows how to coax them open." },
+        "barriers": [ { "x": 15.55, "z": -15.85, "yaw": -32.5, "width": 6.5, "style": "vines" } ],
+        "spawns": [
+          { "enemy": "thornback_boarlet", "count": 2, "x": -20, "z": 4, "radius": 5 },
+          { "enemy": "leaf_sprite", "count": 3, "x": -26, "z": 20, "radius": 5 },
+          { "enemy": "shroomling", "count": 2, "x": 4, "z": 8, "radius": 4 }
+        ] },
+      { "id": "sanctum", "displayName": "Elder Sanctum", "rank": "F", "x": -12, "z": 26, "radius": 11,
+        "unlock": { "quest": "fi_04_map", "hint": "A curtain of glowing roots seals the Sanctum. Explore the isle and bring Ranger Wren two Verdant Shards." },
+        "barriers": [ { "x": 8.4, "z": 20.5, "yaw": -63.4, "width": 6, "style": "roots" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "sunpetal", "count": 6, "area": "outskirts" },
+      { "item": "glowcap", "count": 4, "area": "outskirts" },
+      { "item": "dewleaf", "count": 4, "area": "outskirts" },
+      { "item": "heartwood", "count": 5, "area": "heartland" },
+      { "item": "verdant_shard", "count": 4, "area": "heartland" }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 10, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "great_tree", "label": "The Great Tree", "icon": "leaf", "x": -24, "z": 10 },
+      { "id": "whisper_pond", "label": "Whisper Pond", "icon": "leaf", "x": 32, "z": 14 },
+      { "id": "old_stump", "label": "Old Stump", "icon": "leaf", "x": -30, "z": -22 }
+    ],
+    "npcs": [ { "npc": "ranger_wren", "outfit": "Guide", "x": 15.5, "z": -45.5, "yaw": -70 } ],
+    "boss": { "enemy": "elder_root_guardian", "x": -12, "z": 26, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFE4B8", "sunIntensity": 1.45, "sunPitch": 38, "sunYaw": -55,
+      "ambientSky": "#9CC9E8", "ambientEquator": "#CFE0D4", "ambientGround": "#6E8F4E",
+      "terminator": "#FF9A55", "haze": "#A9CFD6", "fogSun": "#FFE0B0", "fogDensity": 0.0052,
+      "skyZenith": "#2F78C8", "skyHorizon": "#B4DCEB", "skyWarm": "#FFE0B0", "skyGround": "#82B4D8",
+      "cloud": "#FFFDF2", "cloudShade": "#A8C4D8", "cloudCover": 0.5, "veil": "#D5E4D0"
+    },
+    "audio": { "ambience": "amb_glade", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "thornback_boarlet", "displayName": "Thornback Boarlet", "element": "Forest", "rank": "F",
+      "summary": "A stubby little boar with a back full of soft green thorns. Charges when it's grumpy.",
+      "bodyPlan": "Quadruped", "size": 1.15,
+      "look": { "primary": "#8C6A4A", "secondary": "#5E4632", "belly": "#D8BFA0", "accent": "#4F8A34", "eye": "#2B2B3A",
+                "features": [ "tusks", "thorns", "roundEars", "shortSnout" ], "bodyLength": 1.05, "bodyWidth": 1.2, "headSize": 1.05, "legLength": 0.8, "tailLength": 0.5, "earSize": 0.9 },
+      "stats": { "health": 70, "power": 9, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 3.0 },
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "boar_bump", "abilities": [ "tusk_charge" ],
+      "xpReward": 30, "respawnSeconds": 25,
+      "drops": [ { "item": "dewleaf", "chance": 0.4, "min": 1, "max": 1 }, { "item": "heartwood", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "leaf_sprite", "displayName": "Leaf Sprite", "element": "Forest", "rank": "F",
+      "summary": "A giggly flutter of leaves that throws seed darts and patches up its friends.",
+      "bodyPlan": "Flyer", "size": 0.95,
+      "look": { "primary": "#9BE07A", "secondary": "#4FB04A", "belly": "#F4FFD9", "accent": "#FFD7E6", "eye": "#2B4A2A", "glow": "#B8FF9A",
+                "features": [ "leafWings", "leafCrown" ], "headSize": 1.1 },
+      "stats": { "health": 45, "power": 9, "defense": 2, "mana": 0, "stamina": 100, "moveSpeed": 3.2 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "leaf_dart", "abilities": [ "sprite_mend" ],
+      "xpReward": 30, "respawnSeconds": 25,
+      "drops": [ { "item": "sunpetal", "chance": 0.4, "min": 1, "max": 1 }, { "item": "verdant_shard", "chance": 0.15, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "elder_root_guardian", "displayName": "Elder Root Guardian", "element": "Forest", "rank": "F",
+      "summary": "The ancient keeper of Forest Isle. Its roots reach every tree on the isle.",
+      "bodyPlan": "Brute", "size": 2.6, "isBoss": true, "guardianId": "elder_root_guardian",
+      "calmLine": "smiles sleepily and lets its roots rest. Forest Isle is calm again!",
+      "look": { "primary": "#7A5A3C", "secondary": "#4E3A28", "belly": "#9C7B52", "accent": "#6FB043", "eye": "#FFE38A", "glow": "#FFE38A",
+                "features": [ "bark", "mossy", "antlers", "rootFeet", "glowEyes" ], "bodyWidth": 1.15, "headSize": 1.0, "legLength": 1.0 },
+      "stats": { "health": 650, "power": 12, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.2 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "root_swipe", "abilities": [ "root_slam", "vine_lash" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "root_swipe", "root_slam", "vine_lash" ] },
+        { "hpBelow": 0.66, "abilities": [ "root_swipe", "root_slam", "vine_lash", "root_eruption" ], "summon": "shroomling", "summonCount": 2, "banner": "Little Shroomlings rush to help!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "root_swipe", "thorn_ring", "vine_lash", "root_eruption" ], "hazard": "root_eruption", "hazardEvery": 7, "banner": "The roots of the whole isle stir!", "speedMultiplier": 1.2 }
+      ],
+      "xpReward": 400, "respawnSeconds": 99999,
+      "drops": [ { "item": "heartwood", "chance": 1.0, "min": 2, "max": 3 }, { "item": "verdant_shard", "chance": 1.0, "min": 2, "max": 2 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "boar_bump", "displayName": "Bump", "element": "Forest", "kind": "Melee", "power": 8, "cooldown": 1.6, "range": 1.2, "windup": 0.45, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A grumpy headbutt." },
+    { "id": "tusk_charge", "displayName": "Thorny Charge", "element": "Forest", "kind": "Line", "power": 12, "cooldown": 7, "range": 6, "width": 1.8, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "Scrapes the ground, then charges in a straight line. Step to the side!" },
+    { "id": "leaf_dart", "displayName": "Seed Dart", "element": "Forest", "kind": "Projectile", "power": 8, "cooldown": 2.2, "range": 7, "windup": 0.5, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 10, "icon": "Forest", "description": "A spinning seed." },
+    { "id": "sprite_mend", "displayName": "Sprite Mend", "element": "Forest", "kind": "Heal", "power": 18, "cooldown": 9, "range": 0, "windup": 0.8, "radius": 6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "heal", "description": "Patches up nearby creature friends." },
+    { "id": "root_swipe", "displayName": "Root Swipe", "element": "Forest", "kind": "Melee", "power": 14, "cooldown": 1.8, "range": 2.4, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "A big woody swipe." },
+    { "id": "root_slam", "displayName": "Root Slam", "element": "Forest", "kind": "AreaAroundSelf", "power": 16, "cooldown": 6, "range": 0, "windup": 1.3, "radius": 4.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "Slams the ground; roots burst up all around it." },
+    { "id": "vine_lash", "displayName": "Vine Lash", "element": "Forest", "kind": "Line", "power": 15, "cooldown": 8, "range": 9, "width": 2.0, "windup": 1.2, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "A long vine whips across the arena." },
+    { "id": "root_eruption", "displayName": "Root Eruption", "element": "Forest", "kind": "MultiArea", "power": 13, "cooldown": 9, "range": 14, "windup": 1.4, "radius": 2.0, "count": 4, "spread": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "Roots pop up in several glowing circles." },
+    { "id": "thorn_ring", "displayName": "Thorn Ring", "element": "Forest", "kind": "Knockback", "power": 12, "cooldown": 10, "range": 0, "windup": 1.2, "radius": 5.0, "knockback": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Forest", "description": "A ring of soft thorns pushes everyone back." }
+  ],
+  "items": [
+    { "id": "heartwood", "displayName": "Heartwood Chip", "description": "A warm, sweet-smelling sliver of the Great Tree's wood.", "type": "Material", "element": "Forest", "rarity": "Uncommon", "stackLimit": 20, "value": 9, "icon": "leaf", "node": "log", "nodeColor": "#8A5A32", "nodeGlow": "#E8C080" },
+    { "id": "elder_acorn", "displayName": "Elder Acorn", "description": "A glowing acorn the Elder Root Guardian gave you as a thank-you.", "type": "Material", "element": "Forest", "rarity": "Rare", "stackLimit": 20, "value": 40, "icon": "gem" }
+  ],
+  "npcs": [
+    { "id": "ranger_wren", "displayName": "Ranger Wren", "role": "Forest Isle Guide", "voicePitch": 1.2, "idleDialogue": "wren_idle" }
+  ],
+  "quests": [
+    { "id": "fi_01_arrive", "title": "Hello, Forest Isle!", "category": "Story", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "Meet Ranger Wren by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "fi_02_ranger",
+      "prereqZone": "forest_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "ranger_wren", "count": 1, "text": "Talk to Ranger Wren", "dialogue": "wren_intro" } ],
+      "rewardXp": 30, "rewardCoins": 10, "rewardItems": [], "rewardBond": 0 },
+    { "id": "fi_02_ranger", "title": "The Ranger's Request", "category": "Story", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "Help Ranger Wren: gather Sunpetals and calm the grumpy creatures of the Mossy Outskirts.",
+      "startDialogue": "wren_request", "completeDialogue": "wren_request_done", "turnInNpc": "ranger_wren", "next": "fi_03_heart",
+      "objectives": [
+        { "type": "Gather", "target": "sunpetal", "count": 4, "text": "Gather Sunpetal Flowers", "location": "forest_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:forest_isle", "count": 4, "text": "Calm grumpy creatures on Forest Isle" } ],
+      "rewardXp": 120, "rewardCoins": 30, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fi_03_heart", "title": "Into the Heartland", "category": "Story", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "The vines have opened! Climb up to the Whispering Heartland.",
+      "startDialogue": "wren_heart", "completeDialogue": "wren_heart_done", "turnInNpc": "ranger_wren", "next": "fi_04_map",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore the Whispering Heartland", "location": "forest_isle:heartland" },
+        { "type": "Gather", "target": "heartwood", "count": 3, "text": "Collect Heartwood Chips", "location": "forest_isle:heartland" },
+        { "type": "Defeat", "target": "leaf_sprite", "count": 2, "text": "Calm Leaf Sprites" } ],
+      "rewardXp": 160, "rewardCoins": 35, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fi_04_map", "title": "Map the Wilds", "category": "Story", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "Chase away the mist by exploring Forest Isle, and bring Ranger Wren two Verdant Shards.",
+      "startDialogue": "wren_map", "completeDialogue": "wren_map_done", "turnInNpc": "ranger_wren", "next": "fi_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "forest_isle", "count": 60, "text": "Explore Forest Isle" },
+        { "type": "Deliver", "target": "verdant_shard", "count": 2, "text": "Bring Ranger Wren 2 Verdant Shards" } ],
+      "rewardXp": 150, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fi_05_guardian", "title": "The Elder Root Guardian", "category": "Story", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "The Elder Root Guardian is grumpy and tangled up. Calm it in the Elder Sanctum at the top of the isle.",
+      "startDialogue": "wren_guardian", "completeDialogue": "wren_guardian_done", "turnInNpc": "ranger_wren", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "elder_root_guardian", "count": 1, "text": "Calm the Elder Root Guardian", "location": "forest_isle:boss_arena" } ],
+      "rewardXp": 300, "rewardCoins": 80, "rewardItems": [ { "item": "elder_acorn", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "fi_s1_boarlets", "title": "Boarlet Round-up", "category": "Side", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "The Thornback Boarlets keep trampling Wren's flower beds. Calm a few of them down.",
+      "startDialogue": "wren_boarlets", "completeDialogue": "wren_boarlets_done", "turnInNpc": "ranger_wren", "next": "",
+      "prereqQuests": [ "fi_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "thornback_boarlet", "count": 3, "text": "Calm Thornback Boarlets" } ],
+      "rewardXp": 80, "rewardCoins": 25, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "fi_s2_glow", "title": "Glowing Gifts", "category": "Side", "giver": "ranger_wren", "zone": "forest_isle",
+      "summary": "Wren lights her lanterns with Glowcap Spores. Bring her five.",
+      "startDialogue": "wren_glow", "completeDialogue": "wren_glow_done", "turnInNpc": "ranger_wren", "next": "",
+      "prereqQuests": [ "fi_02_ranger" ],
+      "objectives": [ { "type": "Deliver", "target": "glowcap", "count": 5, "text": "Bring Ranger Wren 5 Glowcap Spores" } ],
+      "rewardXp": 70, "rewardCoins": 30, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "wren_intro", "lines": [
+      { "speaker": "ranger_wren", "text": "Oh! A tamer came through the portal! Welcome to Forest Isle. I'm Wren, the ranger here." },
+      { "speaker": "ranger_wren", "text": "And that must be {dragon}. Hello, little one! The trees have been whispering about you two." },
+      { "speaker": "dragon", "text": "*curious sniff*" },
+      { "speaker": "ranger_wren", "text": "See the mist over the isle? Every place you walk, it clears. Let's explore together!" } ], "choices": [] },
+    { "id": "wren_request", "lines": [
+      { "speaker": "ranger_wren", "text": "Something has made the creatures here very grumpy. Could you and {dragon} help me calm a few of them?" },
+      { "speaker": "ranger_wren", "text": "And while you're out in the Mossy Outskirts, pick me some Sunpetal Flowers. They cheer everyone up." } ], "choices": [] },
+    { "id": "wren_request_done", "lines": [
+      { "speaker": "ranger_wren", "text": "You did it! Listen... the thorny vines on the big ramp are relaxing too." },
+      { "speaker": "ranger_wren", "text": "The way up to the Whispering Heartland is open. Only true friends of the forest get that far!" } ], "choices": [] },
+    { "id": "wren_heart", "lines": [
+      { "speaker": "ranger_wren", "text": "The Heartland is the oldest part of the isle. The Great Tree grows there." },
+      { "speaker": "ranger_wren", "text": "Bring me three Heartwood Chips from the fallen branches, and say hello to the Leaf Sprites. Gently!" } ], "choices": [] },
+    { "id": "wren_heart_done", "lines": [
+      { "speaker": "ranger_wren", "text": "Heartwood! It smells like warm honey. Thank you, {player}." } ], "choices": [] },
+    { "id": "wren_map", "lines": [
+      { "speaker": "ranger_wren", "text": "Up on the very top sits the Elder Sanctum. A curtain of glowing roots keeps everyone out." },
+      { "speaker": "ranger_wren", "text": "If you explore most of the isle and bring me two Verdant Shards, I can ask the roots to let you pass." } ], "choices": [] },
+    { "id": "wren_map_done", "lines": [
+      { "speaker": "ranger_wren", "text": "The roots heard us. The Sanctum is open... and the Elder Root Guardian is waiting." } ], "choices": [] },
+    { "id": "wren_guardian", "lines": [
+      { "speaker": "ranger_wren", "text": "The Guardian protects this whole isle, but its roots are all tangled and it's very upset." },
+      { "speaker": "ranger_wren", "text": "Watch the glowing circles and lines on the ground, step out of them, and stay close to {dragon}. You can calm it!" } ], "choices": [] },
+    { "id": "wren_guardian_done", "lines": [
+      { "speaker": "ranger_wren", "text": "You calmed the Elder Root Guardian! The whole forest is humming." },
+      { "speaker": "ranger_wren", "text": "Tell Master Rowan. I bet you're ready for rank E now!" },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "wren_boarlets", "lines": [
+      { "speaker": "ranger_wren", "text": "Those Thornback Boarlets keep trampling my flowers! If they scrape the ground, step aside. They charge straight ahead." } ], "choices": [] },
+    { "id": "wren_boarlets_done", "lines": [
+      { "speaker": "ranger_wren", "text": "My flower beds are safe! Here, a few treats for {dragon}." } ], "choices": [] },
+    { "id": "wren_glow", "lines": [
+      { "speaker": "ranger_wren", "text": "Calmed Shroomlings leave Glowcap Spores behind. I use them in my lanterns. Could you bring me five?" } ], "choices": [] },
+    { "id": "wren_glow_done", "lines": [
+      { "speaker": "ranger_wren", "text": "Look how they sparkle! My lanterns will glow all night." } ], "choices": [] },
+    { "id": "wren_idle", "lines": [
+      { "speaker": "ranger_wren", "text": "Remember, the mist clears wherever you walk. Your map (M) shows what you've explored." } ], "choices": [] }
+  ],
+  "shops": []
+}

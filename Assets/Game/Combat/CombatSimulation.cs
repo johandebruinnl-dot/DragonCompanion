@@ -30,6 +30,10 @@ namespace DragonCompanion
         public float StaminaRegenPerSecond = 22f;
         public bool Exhausted;                  // dragon at 0 HP: tired, not dead
         public float RegenCarry;
+        public int ShieldHp;                    // absorbs damage first (Shield abilities, boss phases)
+        public float ShieldUntil;
+        public float ShieldReflect;             // fraction of absorbed damage sent back
+        public Vector3 Facing = Vector3.forward;
         public readonly Dictionary<string, float> CooldownEnds = new Dictionary<string, float>();
         public ActiveCast Casting;
         public Combatant LastAttacker;
@@ -44,8 +48,27 @@ namespace DragonCompanion
         public AbilityDef Ability;
         public Combatant Target;
         public Vector3 Point;
+        public Vector3 Origin;
+        public Vector3 Dir = Vector3.forward;      // cone / line direction (flat, normalised)
+        public List<Vector3> Points;               // MultiArea circles
         public float ResolveAt;
         public float StartedAt;
+    }
+
+    public enum TelegraphShape { Circle, Cone, Line }
+
+    /// <summary>A ground warning for one area of an attack (multi-area attacks raise several).</summary>
+    public struct Telegraph
+    {
+        public Combatant Caster;
+        public AbilityDef Ability;
+        public TelegraphShape Shape;
+        public Vector3 Origin;      // circle centre, or cone / line start
+        public Vector3 Dir;
+        public float Radius;        // circle radius, or cone / line length
+        public float Width;         // line width, or cone opening angle (degrees)
+        public float Duration;
+        public bool FollowCaster;
     }
 
     public class Projectile
@@ -70,6 +93,7 @@ namespace DragonCompanion
         public float Multiplier;
         public ElementId Element;
         public bool Absorbed;
+        public int Shielded;        // damage soaked by a shield
     }
 
     /// <summary>
@@ -99,6 +123,10 @@ namespace DragonCompanion
         public event Action<DamageEvent> Damaged;
         public event Action<Combatant, Combatant, int> Healed;                               // healer, target, amount
         public event Action<Combatant, Combatant> Defeated;                                  // victim, attacker
+        public event Action<Telegraph> ShapeTelegraphed;                                     // cones, lines, multi-area circles
+        public event Action<Combatant, AbilityDef> SummonRequested;                          // caster, ability (session spawns the adds)
+        public event Action<Combatant, Vector3, float> KnockedBack;                          // target, from, distance
+        public event Action<Combatant, int> ShieldRaised;                                    // caster, shield hp
 
         public IReadOnlyList<Combatant> Combatants => _combatants;
         public IReadOnlyList<Projectile> Projectiles => _projectiles;
@@ -154,7 +182,8 @@ namespace DragonCompanion
             if (caster.Stamina < a.staminaCost) return CastResult.NoStamina;
 
             var kind = a.Kind;
-            bool needsTarget = kind == AbilityKind.Melee || kind == AbilityKind.Projectile || (kind == AbilityKind.AreaAtTarget && !point.HasValue);
+            bool aimed = kind == AbilityKind.AreaAtTarget || kind == AbilityKind.Cone || kind == AbilityKind.Line || kind == AbilityKind.MultiArea;
+            bool needsTarget = kind == AbilityKind.Melee || kind == AbilityKind.Projectile || (aimed && !point.HasValue);
             if (needsTarget)
             {
                 if (target == null || !target.Alive || !Hostile(caster, target)) return CastResult.InvalidTarget;
@@ -168,13 +197,46 @@ namespace DragonCompanion
             var cast = new ActiveCast
             {
                 Ability = a, Target = target, StartedAt = Time, ResolveAt = Time + a.windup,
-                Point = point ?? (target != null ? target.Position : caster.Position)
+                Point = point ?? (target != null ? target.Position : caster.Position),
+                Origin = caster.Position
             };
+            Vector3 aim = cast.Point - caster.Position; aim.y = 0f;
+            cast.Dir = aim.sqrMagnitude > 0.0001f ? aim.normalized : (caster.Facing.sqrMagnitude > 0.0001f ? caster.Facing.normalized : Vector3.forward);
+            caster.Facing = cast.Dir;
             caster.Casting = cast;
-            if (kind != AbilityKind.Heal) MarkCombat(caster);
+            if (kind != AbilityKind.Heal && kind != AbilityKind.Shield) MarkCombat(caster);
             CastStarted?.Invoke(caster, cast);
-            if (kind == AbilityKind.AreaAroundSelf) TelegraphStarted?.Invoke(caster, a, caster.Position, a.radius, a.windup);
-            else if (kind == AbilityKind.AreaAtTarget) TelegraphStarted?.Invoke(caster, a, cast.Point, a.radius, a.windup);
+            switch (kind)
+            {
+                case AbilityKind.AreaAroundSelf:
+                case AbilityKind.Knockback:
+                    TelegraphStarted?.Invoke(caster, a, caster.Position, a.radius, a.windup);
+                    break;
+                case AbilityKind.AreaAtTarget:
+                    TelegraphStarted?.Invoke(caster, a, cast.Point, a.radius, a.windup);
+                    break;
+                case AbilityKind.Cone:
+                    ShapeTelegraphed?.Invoke(new Telegraph { Caster = caster, Ability = a, Shape = TelegraphShape.Cone, Origin = caster.Position, Dir = cast.Dir, Radius = a.range, Width = a.angle, Duration = a.windup });
+                    break;
+                case AbilityKind.Line:
+                    ShapeTelegraphed?.Invoke(new Telegraph { Caster = caster, Ability = a, Shape = TelegraphShape.Line, Origin = caster.Position, Dir = cast.Dir, Radius = a.range, Width = a.width, Duration = a.windup });
+                    break;
+                case AbilityKind.MultiArea:
+                    cast.Points = new List<Vector3>();
+                    for (int i = 0; i < Mathf.Max(1, a.count); i++)
+                    {
+                        Vector3 p = cast.Point;
+                        if (i > 0)
+                        {
+                            float ang = (float)_rng.NextDouble() * Mathf.PI * 2f;
+                            float r = Mathf.Sqrt((float)_rng.NextDouble()) * a.spread;
+                            p += new Vector3(Mathf.Cos(ang) * r, 0f, Mathf.Sin(ang) * r);
+                        }
+                        cast.Points.Add(p);
+                        ShapeTelegraphed?.Invoke(new Telegraph { Caster = caster, Ability = a, Shape = TelegraphShape.Circle, Origin = p, Radius = a.radius, Duration = a.windup });
+                    }
+                    break;
+            }
             return CastResult.Ok;
         }
 
@@ -252,6 +314,57 @@ namespace DragonCompanion
                     }
                     break;
                 case AbilityKind.Shield:
+                    caster.ShieldHp = Mathf.Max(caster.ShieldHp, Mathf.RoundToInt(a.power * caster.Power / 10f));
+                    caster.ShieldUntil = Time + Mathf.Max(0.5f, a.duration);
+                    caster.ShieldReflect = a.reflect;
+                    ShieldRaised?.Invoke(caster, caster.ShieldHp);
+                    break;
+                case AbilityKind.Cone:
+                {
+                    float cos = Mathf.Cos(a.angle * 0.5f * Mathf.Deg2Rad);
+                    foreach (var t in _combatants.ToArray())
+                    {
+                        if (!t.Alive || !Hostile(caster, t)) continue;
+                        Vector3 d = t.Position - caster.Position; d.y = 0f;
+                        float dist = d.magnitude;
+                        if (dist > a.range + t.Radius) continue;
+                        if (dist > 0.3f && Vector3.Dot(d / dist, cast.Dir) < cos) continue;
+                        ApplyDamage(caster, t, a);
+                    }
+                    break;
+                }
+                case AbilityKind.Line:
+                    foreach (var t in _combatants.ToArray())
+                    {
+                        if (!t.Alive || !Hostile(caster, t)) continue;
+                        Vector3 d = t.Position - cast.Origin; d.y = 0f;
+                        float along = Vector3.Dot(d, cast.Dir);
+                        if (along < -t.Radius || along > a.range + t.Radius) continue;
+                        float side = (d - cast.Dir * along).magnitude;
+                        if (side <= a.width * 0.5f + t.Radius * 0.5f) ApplyDamage(caster, t, a);
+                    }
+                    break;
+                case AbilityKind.MultiArea:
+                    var hit = new HashSet<Combatant>();
+                    if (cast.Points != null)
+                        foreach (var p in cast.Points)
+                            foreach (var t in _combatants.ToArray())
+                            {
+                                if (!t.Alive || !Hostile(caster, t) || hit.Contains(t)) continue;
+                                if (FlatDistance(t.Position, p) <= a.radius + t.Radius * 0.5f) { hit.Add(t); ApplyDamage(caster, t, a); }
+                            }
+                    break;
+                case AbilityKind.Summon:
+                    SummonRequested?.Invoke(caster, a);
+                    break;
+                case AbilityKind.Knockback:
+                    foreach (var t in _combatants.ToArray())
+                    {
+                        if (!t.Alive || !Hostile(caster, t)) continue;
+                        if (FlatDistance(t.Position, caster.Position) > a.radius + t.Radius * 0.5f) continue;
+                        ApplyDamage(caster, t, a);
+                        KnockedBack?.Invoke(t, caster.Position, a.knockback);
+                    }
                     break;
             }
         }
@@ -322,9 +435,24 @@ namespace DragonCompanion
                 return;
             }
             int dmg = ComputeDamage(attacker, target, a, scale, out float mult);
+            int absorbed = 0;
+            if (target.ShieldHp > 0 && Time < target.ShieldUntil)
+            {
+                absorbed = Mathf.Min(target.ShieldHp, dmg);
+                target.ShieldHp -= absorbed;
+                dmg -= absorbed;
+                if (target.ShieldReflect > 0f && attacker != null && attacker.Alive && absorbed > 0)
+                {
+                    int back = Mathf.Max(1, Mathf.RoundToInt(absorbed * target.ShieldReflect));
+                    attacker.Hp = Mathf.Max(1, attacker.Hp - back);
+                    Damaged?.Invoke(new DamageEvent { Attacker = target, Target = attacker, Ability = a, Amount = back, Multiplier = 1f, Element = target.Element });
+                }
+            }
+            else if (target.ShieldHp > 0) target.ShieldHp = 0;
             target.Hp = Mathf.Max(0, target.Hp - dmg);
             target.LastAttacker = attacker;
-            Damaged?.Invoke(new DamageEvent { Attacker = attacker, Target = target, Ability = a, Amount = dmg, Multiplier = mult, Element = ResolveElement(a, attacker) });
+            Damaged?.Invoke(new DamageEvent { Attacker = attacker, Target = target, Ability = a, Amount = dmg, Multiplier = mult, Element = ResolveElement(a, attacker), Absorbed = dmg == 0 && absorbed > 0, Shielded = absorbed });
+            if (a.healOnHit > 0f && attacker != null && attacker.Alive && dmg > 0) Heal(attacker, attacker, Mathf.Max(1, Mathf.RoundToInt(dmg * a.healOnHit)));
             if (target.Hp <= 0)
             {
                 target.Casting = null;
@@ -351,6 +479,7 @@ namespace DragonCompanion
             c.Stamina = c.MaxStamina;
             c.Casting = null;
             c.LastAttacker = null;
+            c.ShieldHp = 0;
         }
 
         public void MarkCombat(Combatant c) { if (c != null) c.LastCombatTime = Time; }

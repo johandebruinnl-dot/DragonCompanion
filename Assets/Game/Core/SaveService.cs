@@ -13,7 +13,7 @@ namespace DragonCompanion
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
         public string savedAtUtc;
@@ -39,6 +39,20 @@ namespace DragonCompanion
         public List<string> unlockedPortals = new List<string>();
         public List<string> sanctuaryDecor = new List<string>();
         public float playTimeSeconds;
+
+        // ---- v3: world expansion
+        public List<FogSave> fog = new List<FogSave>();
+        public string trackedQuest;
+        public int researchPoints;
+        public List<string> dragonPaths = new List<string>();     // committed dragon research paths (max 2)
+        public List<string> tamerPaths = new List<string>();      // committed tamer paths (max 2)
+        public List<string> researchNodes = new List<string>();   // learned path milestones and studies
+        public List<string> spellVariants = new List<string>();   // "abilityId=variantId"
+        public int evolutionStage;                                // 0 = hatchling
+        public int respecs;
+        public int riftsCompleted;
+        public List<string> riftHistory = new List<string>();     // "element:type:result" (latest first, capped)
+        public int bankPages = 1;
     }
 
     [Serializable]
@@ -53,6 +67,7 @@ namespace DragonCompanion
         public string touchControls = "Auto";   // Auto | On | Off
         public bool showScaleChart = false;
         public float cameraZoom = 14f;
+        public bool explorerMode = false;       // testing: every isle and area open
     }
 
     /// <summary>Atomic JSON save/load with a backup copy and forward migration.</summary>
@@ -125,6 +140,23 @@ namespace DragonCompanion
                 if (d.unlockedPortals == null) d.unlockedPortals = new List<string>();
                 if (d.sanctuaryDecor == null) d.sanctuaryDecor = new List<string>();
             }
+            if (d.version < 3)
+            {
+                // v2 had no fog, research paths, evolution, rifts or bank pages.
+                d.fog = new List<FogSave>();
+                d.researchPoints = Math.Max(0, d.xp / 150);
+                d.bankPages = 1;
+            }
+            if (d.fog == null) d.fog = new List<FogSave>();
+            if (d.dragonPaths == null) d.dragonPaths = new List<string>();
+            if (d.tamerPaths == null) d.tamerPaths = new List<string>();
+            if (d.researchNodes == null) d.researchNodes = new List<string>();
+            if (d.spellVariants == null) d.spellVariants = new List<string>();
+            if (d.riftHistory == null) d.riftHistory = new List<string>();
+            if (d.discoveredIslands == null || d.discoveredIslands.Count == 0) d.discoveredIslands = new List<string> { "mother_island" };
+            if (d.unlockedPortals == null) d.unlockedPortals = new List<string>();
+            if (d.bankPages < 1) d.bankPages = 1;
+            if (string.IsNullOrEmpty(d.zone)) d.zone = "mother_island";
             if (d.research == null) d.research = new List<string>();
             if (d.guardians == null) d.guardians = new List<string>();
             if (d.quests == null) d.quests = new List<QuestSave>();

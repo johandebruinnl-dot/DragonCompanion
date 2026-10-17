@@ -97,11 +97,7 @@ namespace DragonCompanion
                     sparkle = new Color(0.55f, 0.95f, 1f);
                     break;
                 default:
-                    PropFactory.Spawn("Rock", PropFactory.Rock(9, ColorUtil.Hex("#9E9585"), true), MaterialLibrary.Toon("rock", default), new Vector3(0, -0.1f, 0), Quaternion.identity, Vector3.one * 0.9f, visual);
-                    PropFactory.Spawn("Crystals", PropFactory.CrystalCluster(1, ColorUtil.Hex("#3FBF6A"), ColorUtil.Hex("#C8FFD6")),
-                        MaterialLibrary.Toon("shard_crystal", new MaterialLibrary.ToonOptions { Color = Color.white, Emission = ColorUtil.Hex("#2FA866") * 0.7f, Outline = 0.7f, Rim = new Color(0.8f, 1f, 0.8f, 0.6f) }),
-                        new Vector3(0.1f, 0.3f, 0), Quaternion.identity, Vector3.one, visual);
-                    sparkle = new Color(0.5f, 1f, 0.6f);
+                    sparkle = GatherVisuals.Build(GameData.Item(itemId), visual);
                     break;
             }
             node.Sparkle = VfxFactory.GatherSparkle(go.transform, sparkle);

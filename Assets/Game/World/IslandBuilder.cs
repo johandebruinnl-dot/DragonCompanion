@@ -83,7 +83,10 @@ namespace DragonCompanion
             }
         }
 
-        public static bool InsideIsland(Vector3 p, float margin = 0f)
+        /// <summary>Inside the zone that owns this position (Mother Island or an elemental isle).</summary>
+        public static bool InsideIsland(Vector3 p, float margin = 0f) => ZoneRegistry.At(p).Inside(p, margin);
+
+        public static bool InsideMother(Vector3 p, float margin = 0f)
         {
             float th = Mathf.Atan2(p.z, p.x);
             return new Vector2(p.x, p.z).magnitude < OutlineRadius(th) - margin;
@@ -100,13 +103,18 @@ namespace DragonCompanion
             w = Mathf.Max(w, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 14f, (p - V2(MotherIslandLayout.GladeCenter)).magnitude)));
             w = Mathf.Max(w, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5.5f, 8.5f, (p - V2(MotherIslandLayout.OverlookCenter)).magnitude)));
             w = Mathf.Max(w, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4f, 7f, (p - V2(MotherIslandLayout.ScaleChartPos)).magnitude)));
+            w = Mathf.Max(w, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, 8f, (p - V2(MotherIslandLayout.WaystonePos)).magnitude)));
+            w = Mathf.Max(w, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 5f, MotherIslandLayout.DistanceToPath(p, MotherIslandLayout.WaystonePath))));
             return Mathf.Clamp01(w);
         }
 
         static Vector2 V2(Vector3 v) => new Vector2(v.x, v.z);
 
-        /// <summary>Gameplay ground height at a position (matches the terrain mesh/collider).</summary>
-        public static float Height(float x, float z)
+        /// <summary>Gameplay ground height at a position in whichever zone owns it (matches the terrain collider).</summary>
+        public static float Height(float x, float z) => ZoneRegistry.At(x, z).Height(x, z);
+
+        /// <summary>Mother Island's own height field.</summary>
+        public static float MotherHeight(float x, float z)
         {
             Vector2 p = new Vector2(x, z);
             float n = (Noise.Fbm2(x * 0.045f + 7f, z * 0.045f + 3f, 4, 2f) - 0.5f) * 1.6f;
@@ -137,6 +145,8 @@ namespace DragonCompanion
             if ((p - V2(MotherIslandLayout.GladeCenter)).magnitude < MotherIslandLayout.GladeClearing + margin) return true;
             if ((p - V2(MotherIslandLayout.OverlookCenter)).magnitude < 5f + margin) return true;
             if ((p - V2(MotherIslandLayout.ScaleChartPos)).magnitude < 4.5f + margin) return true;
+            if ((p - V2(MotherIslandLayout.WaystonePos)).magnitude < 5.5f + margin) return true;
+            if (MotherIslandLayout.DistanceToPath(p, MotherIslandLayout.WaystonePath) < 1.8f + margin) return true;
             if ((p - V2(MotherIslandLayout.FernPos)).magnitude < 1.5f + margin) return true;
             if ((p - V2(MotherIslandLayout.LumiPos)).magnitude < 1.5f + margin) return true;
             return false;
@@ -437,6 +447,12 @@ namespace DragonCompanion
 
             var dirt = new MeshBuilder();
             Ribbon(dirt, MotherIslandLayout.WestPath, 2.8f, 0.03f, ColorUtil.Hex("#D6B47E"), ColorUtil.Hex("#A99A5E"), true);
+            Ribbon(dirt, MotherIslandLayout.WaystonePath, 2.4f, 0.03f, ColorUtil.Hex("#D6B47E"), ColorUtil.Hex("#A99A5E"));
+            // Paved pad under the Waystone Portal.
+            var pad = new MeshBuilder();
+            Vector3 wc = OnGround(MotherIslandLayout.WaystonePos);
+            pad.Disc(wc + new Vector3(0, 0.06f, 0), 4.6f, 40, Color.white, true);
+            MeshObject("WaystonePad", parent, pad.ToMesh("WaystonePad"), CobbleMat, false, true);
             var dirtMat = MaterialLibrary.Toon("dirt", new MaterialLibrary.ToonOptions { Color = Color.white, Texture = TextureFactory.GroundDetail(), WorldUV = 0.2f, Outline = 0f, RampSmooth = 0.12f, Shade = new Color(0.66f, 0.68f, 0.8f) });
             MeshObject("DirtPath", parent, dirt.ToMesh("DirtPath"), dirtMat, false, true);
         }
@@ -1031,11 +1047,11 @@ namespace DragonCompanion
         Vector3 _base;
         float _phase;
 
-        void Start() { _base = transform.position; _phase = Random.value * 10f; }
+        void Start() { _base = transform.localPosition; _phase = Random.value * 10f; }
 
         void Update()
         {
-            transform.position = _base + Vector3.up * Mathf.Sin(Time.time * Speed + _phase) * Amplitude;
+            transform.localPosition = _base + Vector3.up * Mathf.Sin(Time.time * Speed + _phase) * Amplitude;
         }
     }
 }

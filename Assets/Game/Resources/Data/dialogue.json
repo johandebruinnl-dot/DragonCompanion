@@ -1,74 +1,253 @@
 {
   "_status": "All character names and dialogue are [PROPOSED] placeholder story text for ages 8-12. {player}, {dragon} and {element} are replaced at runtime.",
   "npcs": [
-    { "id": "mentor", "displayName": "Master Rowan", "role": "Dragon Academy Mentor", "voicePitch": 0.78, "idleDialogue": "mentor_idle" },
-    { "id": "fern",   "displayName": "Fern",         "role": "Forest Shopkeeper",     "voicePitch": 1.35, "idleDialogue": "fern_hello" },
-    { "id": "lumi",   "displayName": "Professor Lumi","role": "Academy Teacher",      "voicePitch": 1.1,  "idleDialogue": "lumi_hello" }
+    {
+      "id": "mentor",
+      "displayName": "Master Rowan",
+      "role": "Dragon Academy Mentor",
+      "voicePitch": 0.78,
+      "idleDialogue": "mentor_idle"
+    },
+    {
+      "id": "fern",
+      "displayName": "Fern",
+      "role": "Forest Shopkeeper",
+      "voicePitch": 1.35,
+      "idleDialogue": "fern_hello",
+      "service": "shop:forest_shop",
+      "greeting": "fern_hello"
+    },
+    {
+      "id": "lumi",
+      "displayName": "Professor Lumi",
+      "role": "Academy Teacher",
+      "voicePitch": 1.1,
+      "idleDialogue": "lumi_hello",
+      "service": "academy",
+      "greeting": "lumi_hello"
+    }
   ],
   "dialogues": [
-    { "id": "mentor_intro",
+    {
+      "id": "mentor_intro",
       "lines": [
-        { "speaker": "mentor", "text": "Welcome to Mother Island, young tamer! I'm Master Rowan, mentor at the Dragon Academy." },
-        { "speaker": "mentor", "text": "And who is this little one? {dragon}! What a fine {element} dragon you've found." },
-        { "speaker": "dragon", "text": "*happy chirp!*" },
-        { "speaker": "mentor", "text": "Every great tamer starts at rank F. Bond with {dragon}, help the islanders, and you'll grow strong together." }
+        {
+          "speaker": "mentor",
+          "text": "Welcome to Mother Island, young tamer! I'm Master Rowan, mentor at the Dragon Academy."
+        },
+        {
+          "speaker": "mentor",
+          "text": "And who is this little one? {dragon}! What a fine {element} dragon you've found."
+        },
+        {
+          "speaker": "dragon",
+          "text": "*happy chirp!*"
+        },
+        {
+          "speaker": "mentor",
+          "text": "Every great tamer starts at rank F. Bond with {dragon}, help the islanders, and you'll grow strong together."
+        }
       ],
       "choices": [
-        { "text": "I'm ready to learn!", "next": "", "action": "complete_talk" },
-        { "text": "Tell me about ranks first.", "next": "mentor_ranks", "action": "" }
-      ] },
-    { "id": "mentor_ranks",
+        {
+          "text": "I'm ready to learn!",
+          "next": "",
+          "action": "complete_talk"
+        },
+        {
+          "text": "Tell me about ranks first.",
+          "next": "mentor_ranks",
+          "action": ""
+        }
+      ]
+    },
+    {
+      "id": "mentor_ranks",
       "lines": [
-        { "speaker": "mentor", "text": "Ranks go from F all the way up to Legendary. At rank S, you'll even be able to ride and fly with {dragon}!" },
-        { "speaker": "mentor", "text": "To earn rank E you'll need experience, forest materials, a lesson at the Academy and ten wins against F-rank creatures." },
-        { "speaker": "mentor", "text": "The final test is the guardian of Forest Isle... but that adventure comes later." }
+        {
+          "speaker": "mentor",
+          "text": "Ranks go from F all the way up to Legendary. At rank S, you'll even be able to ride and fly with {dragon}!"
+        },
+        {
+          "speaker": "mentor",
+          "text": "To earn rank E you'll need experience, forest materials, a lesson at the Academy and ten wins against F-rank creatures."
+        },
+        {
+          "speaker": "mentor",
+          "text": "The final test is the guardian of Forest Isle... but that adventure comes later."
+        }
       ],
-      "choices": [ { "text": "Got it. Let's begin!", "next": "", "action": "complete_talk" } ] },
-    { "id": "mentor_petals_start",
+      "choices": [
+        {
+          "text": "Got it. Let's begin!",
+          "next": "",
+          "action": "complete_talk"
+        }
+      ]
+    },
+    {
+      "id": "mentor_petals_start",
       "lines": [
-        { "speaker": "mentor", "text": "Our fountain loves Sunpetal Flowers. Could you gather three from the Mossy Glade, west of the plaza?" },
-        { "speaker": "mentor", "text": "Walk up to a glowing flower and press E to pick it. Everything you gather goes into your Storage Ring." }
-      ], "choices": [] },
-    { "id": "mentor_petals_done",
+        {
+          "speaker": "mentor",
+          "text": "Our fountain loves Sunpetal Flowers. Could you gather three from the Mossy Glade, west of the plaza?"
+        },
+        {
+          "speaker": "mentor",
+          "text": "Walk up to a glowing flower and press E to pick it. Everything you gather goes into your Storage Ring."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_petals_done",
       "lines": [
-        { "speaker": "mentor", "text": "Wonderful! The whole plaza already feels brighter." },
-        { "speaker": "mentor", "text": "Here, take these Dragon Treats. {dragon} has been eyeing my pockets all morning!" }
-      ], "choices": [] },
-    { "id": "mentor_bond_start",
+        {
+          "speaker": "mentor",
+          "text": "Wonderful! The whole plaza already feels brighter."
+        },
+        {
+          "speaker": "mentor",
+          "text": "Here, take these Dragon Treats. {dragon} has been eyeing my pockets all morning!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_bond_start",
       "lines": [
-        { "speaker": "mentor", "text": "Go on, give {dragon} a treat! Stand close to your dragon and press F." }
-      ], "choices": [] },
-    { "id": "bond_done",
+        {
+          "speaker": "mentor",
+          "text": "Go on, give {dragon} a treat! Stand close to your dragon and press F."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "bond_done",
       "lines": [
-        { "speaker": "dragon", "text": "*crunch crunch* ...Mrrrp! *nuzzles you happily*" },
-        { "speaker": "mentor", "text": "See that sparkle? Your bond is growing stronger. Come and see me when you're ready for something braver." }
-      ], "choices": [] },
-    { "id": "mentor_shroom_start",
+        {
+          "speaker": "dragon",
+          "text": "*crunch crunch* ...Mrrrp! *nuzzles you happily*"
+        },
+        {
+          "speaker": "mentor",
+          "text": "See that sparkle? Your bond is growing stronger. Come and see me when you're ready for something braver."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_shroom_start",
       "lines": [
-        { "speaker": "mentor", "text": "Some Shroomlings in the Mossy Glade got grumpy after last night's storm. They're not bad... just very cranky!" },
-        { "speaker": "mentor", "text": "Calm three of them down with {dragon}'s help. Click a Shroomling to target it, press 1 for {dragon}'s special move and 2 for your Spark Bolt." },
-        { "speaker": "mentor", "text": "When a Shroomling puffs up, a glowing circle appears. Step out of it before it fills up!" }
-      ], "choices": [] },
-    { "id": "mentor_shroom_done",
+        {
+          "speaker": "mentor",
+          "text": "Some Shroomlings in the Mossy Glade got grumpy after last night's storm. They're not bad... just very cranky!"
+        },
+        {
+          "speaker": "mentor",
+          "text": "Calm three of them down with {dragon}'s help. Click a Shroomling to target it, press 1 for {dragon}'s special move and 2 for your Spark Bolt."
+        },
+        {
+          "speaker": "mentor",
+          "text": "When a Shroomling puffs up, a glowing circle appears. Step out of it before it fills up!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_shroom_done",
       "lines": [
-        { "speaker": "mentor", "text": "You two make a wonderful team! Here are some Healing Tonics for your adventures." },
-        { "speaker": "mentor", "text": "Next, visit Professor Lumi at the Dragon Academy, just north of the fountain. She can teach you Forest Studies." }
-      ], "choices": [] },
-    { "id": "lumi_research_done",
+        {
+          "speaker": "mentor",
+          "text": "You two make a wonderful team! Here are some Healing Tonics for your adventures."
+        },
+        {
+          "speaker": "mentor",
+          "text": "Next, visit Professor Lumi at the Dragon Academy, just north of the fountain. She can teach you Forest Studies."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "lumi_research_done",
       "lines": [
-        { "speaker": "lumi", "text": "Splendid! You've completed Forest Studies I. Look how {dragon}'s eyes sparkle with new ideas!" },
-        { "speaker": "lumi", "text": "Research is one of the keys to reaching the next rank. Press R any time to see your progress." }
-      ], "choices": [] },
-    { "id": "rank_intro_done",
+        {
+          "speaker": "lumi",
+          "text": "Splendid! You've completed Forest Studies I. Look how {dragon}'s eyes sparkle with new ideas!"
+        },
+        {
+          "speaker": "lumi",
+          "text": "Research is one of the keys to reaching the next rank. Press R any time to see your progress."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "rank_intro_done",
       "lines": [
-        { "speaker": "mentor", "text": "That's your path to rank E. Keep calming creatures, gather materials and grow your bond." },
-        { "speaker": "mentor", "text": "The bridge to Forest Isle and its guardian will open in a future adventure. Well done, {player}!" }
-      ], "choices": [] },
-    { "id": "mentor_idle",
-      "lines": [ { "speaker": "mentor", "text": "Keep it up, {player}! Your journal (J) always shows what to do next." } ], "choices": [] },
-    { "id": "fern_hello",
-      "lines": [ { "speaker": "fern", "text": "Hello hello! Fresh treats, tonics and the best prices for forest goodies on the whole island!" } ], "choices": [] },
-    { "id": "lumi_hello",
-      "lines": [ { "speaker": "lumi", "text": "Ah, a curious mind! Bring me forest materials and we'll study them together." } ], "choices": [] }
+        {
+          "speaker": "mentor",
+          "text": "That's your path to rank E. Keep calming creatures, gather materials and grow your bond."
+        },
+        {
+          "speaker": "mentor",
+          "text": "And now for the best part: the old Waystone Portal by the Sky Overlook has started to glow! Well done, {player}!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_idle",
+      "lines": [
+        {
+          "speaker": "mentor",
+          "text": "Keep it up, {player}! Your journal (J) always shows what to do next."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "fern_hello",
+      "lines": [
+        {
+          "speaker": "fern",
+          "text": "Hello hello! Fresh treats, tonics and the best prices for forest goodies on the whole island!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "lumi_hello",
+      "lines": [
+        {
+          "speaker": "lumi",
+          "text": "Ah, a curious mind! Bring me forest materials and we'll study them together."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "mentor_portal",
+      "lines": [
+        {
+          "speaker": "mentor",
+          "text": "Do you feel that tingle in the air, {player}? The Waystone Portal has woken up!"
+        },
+        {
+          "speaker": "mentor",
+          "text": "It is the stone arch just east of the Sky Overlook. Step into its glow and it will carry you to Forest Isle."
+        },
+        {
+          "speaker": "mentor",
+          "text": "A ranger named Wren lives there. She'll show you around. Stay close to {dragon}!"
+        },
+        {
+          "speaker": "dragon",
+          "text": "*excited wing flaps*"
+        }
+      ],
+      "choices": []
+    }
   ]
 }
