@@ -24,11 +24,12 @@ screenshots: `D:/ClaudeCode/_logs/ghostrock/` (auto1–auto6, studio/).
 - EditMode 45/45 (incl. GameDataLoadsWithoutWarnings) on an earlier state; not re-run since the later edits.
 - Autotest rounds 1–5: every check passes except "isle builds in under 3 s" (Rock 4.0–5.3 s, Ghost 2.1–3.7 s,
   load-dependent). Round 5 also had the Colossus not calmed in 90 s (Quake Ring pushed the player out of the
-  leash); fixed since (knockback 3, Crown r13.2, walled arena) but NOT yet verified. Round 6 (`auto6.log`) was
-  interrupted mid-run (Ghost 2.41 s, no FAILs logged before the stop).
+  leash); fixed since (knockback 3, Crown r13.2, walled arena).
+- Round 6 (`auto6.log`, before merging 4e4f8df): 94 PASS, 1 FAIL = Rock build time 4.60 s under load. Ghost
+  2.41 s; both guardians calmed (Keeper 37 s, Colossus 48 s); no runtime errors.
 
 ## Unfinished / to verify
-- Veil barrier readability (new gateway, solid ribbons, threshold line) and the walled Crown: not seen yet.
+- Veil barrier readability (new gateway, solid ribbons, threshold line) and the walled Crown: review the auto6 shots.
 - Line endings: convert my `.cs`/`.json` files to CRLF to match the repo.
 - Final screenshot review of all 32–42 shots for both isles.
 
