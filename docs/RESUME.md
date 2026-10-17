@@ -1,87 +1,76 @@
-# Resume notes (paused 2026-10-17, account usage limit)
+# Resume notes (updated 2026-10-17 evening)
 
-## Main branch: `world-expansion` (this checkout, D:\ClaudeCode\MMORPG), nothing pushed
+Desktop shortcut **Resume Dragon Companion** resumes this conversation in the Claude Code CLI. Close the desktop-app
+session first. The CLI cannot message the parallel sessions, but it can check their branches with git.
+
+## Main branch: `world-expansion` (D:\ClaudeCode\MMORPG), nothing pushed
 
 | Commit | What |
 |---|---|
-| 6a9fe3c | Hatching scene, painted art pass, synth voices, image-to-3D intake |
 | 75ac6aa | World foundation: zones, isle template, fog of war, creatures, bosses, quests, Save v3, Forest Isle |
-| 819c10c | Research, studies and evolution (paths, spell variants, life stages, Academy research tree) |
-| 4e4f8df | Parallel creature sculpting (identical output); the drop check accepts Glowcap or Dewleaf |
+| 819c10c | Research, studies and evolution |
+| 4e4f8df | Parallel creature sculpting |
+| 3f8e1da | Rank decides fights (every value doubles per rank); starter screen shows eggs |
+| fb868da | Autotest: life stage restored after higher-rank isle tests; research step works without forest_isle |
+| e1c8f2e | Quest tracker follows the isle you arrive on; egg card names fit |
 
-Last verified:
-- EditMode tests: 51/51.
-- Full autotest: 91/91 on 819c10c.
-- On 4e4f8df: 90/91. The one failure was a random drop roll that missed (Shroomlings drop Glowcap 85% of the time); the check now accepts Glowcap or Dewleaf. A full re-run is still owed.
-- Screenshots: `Logs/autotest_w5` and `Logs/autotest_w6`.
+Last verified on e1c8f2e:
+- EditMode: 53/53.
+- Autotest: 96/96. Forest Isle builds in 0.67 s and runs at 120 FPS.
 
-## Parallel sessions (own worktrees and branches, cut from 75ac6aa, nothing pushed)
+## Parallel branches (own worktrees, nothing pushed)
 
-| Session | Worktree | Branch | Resume note |
+| Branch | Worktree | State at end of day | Autotest |
 |---|---|---|---|
-| Fire + Ice isles | D:\ClaudeCode\MMORPG-fire-ice | isle-fire-ice (WIP ce68abc) | docs/isles/RESUME_fire_ice.md |
-| Ghost + Rock isles | D:\ClaudeCode\MMORPG-ghost-rock | isle-ghost-rock | docs/isles/RESUME_ghost_rock.md |
-| Mechanical + Lightning + Air | D:\ClaudeCode\MMORPG-mech-lightning-air | isle-mech-lightning-air | docs/isles/RESUME_mech_lightning_air.md |
-| Mother Island + rifts | D:\ClaudeCode\MMORPG-mother | mother-island | docs/RESUME_mother_island.md |
+| isle-fire-ice | D:\ClaudeCode\MMORPG-fire-ice | **done**, 5cea63e (has e1c8f2e) | 119/119 |
+| isle-mech-lightning-air | D:\ClaudeCode\MMORPG-mech-lightning-air | **done**, d7b0acb (has fb868da) | 132/132 |
+| isle-ghost-rock | D:\ClaudeCode\MMORPG-ghost-rock | done at cf51ba7 (113/113); **owner asked for Rock stone polish, in progress** (uncommitted) | re-test owed |
+| mother-island | D:\ClaudeCode\MMORPG-mother | 270ce18 "zero-FAIL autotest, fair rift fights"; merged e1c8f2e as dcdc9c9; **final run in progress** | result owed |
 
-## Next steps after resuming
+Logs and screenshots: `D:\ClaudeCode\_logs\{fireice,ghostrock,mla}` and `_logs\main_*`.
 
-1. Each session reads its resume note. The three isle sessions run `git merge world-expansion` to pick up the
-   sculpting speed-up (4e4f8df), then finish, build and run their own autotest (`-isles ...`).
-2. When a session reports done, review its branch (diff, test summary, screenshots).
-3. Integration, **only after the owner's OK**:
-   - merge the branches into world-expansion;
-   - run the EditMode tests and the full autotest on a quiet machine, so the isle build times are fair;
-   - take an art tour of every isle;
-   - check performance.
-4. Still open on the main branch:
-   - creature polish (the guardian and boarlet look toy-like);
-   - quest banners lag behind events;
-   - spell-variant names fit Forest only;
-   - path materials need rebalancing per element once the isle materials are merged;
-   - the boss music track (it falls back to the combat music).
+## Pending results (check first tomorrow)
 
-## Branch review notes (2026-10-17, from each session's last autotest run)
+1. **Ghost/Rock, Rock polish.** The Mountain Colossus and Crystal Golem should read as stone: grey-brown,
+   cracks, chunkier faceted shapes. Check:
+   - it is committed on isle-ghost-rock;
+   - the Ghost+Rock autotest passes;
+   - the close-up and guardian screenshots look right.
+2. **Mother Island final run** (after merging the rank doubling): pass/fail counts, the commit hash, and whether
+   rifts are still winnable at the player's rank.
 
-- Trial merges (`git merge-tree`):
-  - mother-island merges cleanly into world-expansion;
-  - the three isle branches conflict only on `Assets/Game/Enemies/Creatures.meta` (each created the folder with
-    its own GUID; keep one);
-  - Fire/Ice and Ghost/Rock made the same `AutoTest.Isles.cs` explorer-mode edit;
-  - Mech adds a shared bridge-sag fix in `IsleBuilder.cs` / `IsleShape.cs`, where deck colliders now follow the
-    planks.
-- Art:
-  - Ghost Isle mood works (lanterns, moonlit blues).
-  - The Molten Warden (lava crack) and Grand Gearkeeper (clock chest, brass bands) read well.
-  - Rock Isle's Mountain Colossus and Crystal Golem are smooth sand-coloured blobs. They need stone colour,
-    cracks and chunkier shapes (creature-polish pass).
-  - Ice is very white and low in contrast.
-- Fixed on world-expansion: the quest tracker kept showing the Forest/Mother quest on every isle.
-  `QuestService.FollowZone` now switches it to the arrival zone's open quest after travel, with an EditMode test
-  and an autotest check.
+## To do (in order)
 
-## Owner request (2026-10-17, do after the reset)
+1. **Review the mother-island branch.** It is large (~7,000 lines: districts, Bank, Auction House, 7 element
+   shops, Portal Terrace, Sanctuary, rifts). Review the diff, its EditMode tests (MotherTests.cs) and screenshots.
+2. **Merge all four branches into world-expansion.** The owner said to merge them together once all are done.
+   - Known conflict: `Assets/Game/Enemies/Creatures.meta` (add/add, different GUIDs). Keep one.
+   - Fire/Ice and Ghost/Rock made the same `AutoTest.Isles.cs` explorer-mode edit, which merges cleanly.
+   - Normalise line endings to the index before committing (`git ls-files --eol -m`).
+3. **Full verification on a quiet machine** (no other builds running, so build times and FPS are fair):
+   - EditMode tests;
+   - a full `-autotest` over all 8 isles plus Mother Island and the rifts;
+   - targets: every isle builds in under 3 s, 60+ FPS.
+4. **Art tour:** arrival, terraces, creature close-ups and the boss arena for every isle, plus the new Mother
+   Island districts and a rift.
+5. **Archive the four finished sessions** after the merge (owner OK first).
+6. **Android build compiles**: the one plan verification item not yet done.
 
-**Starter selection shows eggs, not dragons.** The starter screen should show each element's **egg** (the same
-egg as in the hatching scene, from `HatchingEgg` / `Egg.shader`), with that dragon's stats and description next to
-it. The dragon must not appear on that screen. Choosing an egg plays the existing hatching ceremony, and the
-dragon is first seen when it pops out.
+## Backlog (main branch, after the merge)
 
-Files: `UI/Screens.cs` (StarterSelectScreen), `UI/HatchingScene.cs`, `Dragons/HatchingEgg.cs`. Update the
-autotest's starter-select screenshot and checks.
-
-**Rank must decide fights.** An F-rank tamer and dragon must never beat an A-rank creature. Seen in the tests:
-- The isle autotest "helps fights along" with extra damage (`AutoTest.Isles.cs`: `Sim.ApplyDamage(..., 3f/4.5f/6f)`),
-  and explorer mode lets an F-rank team reach A-rank isles. That makes impossible wins look normal.
-- The rank stat multipliers in `ranks.json` are mild: F 1, E 1.3, D 1.65, C 2.05, B 2.5, A 3.0.
-
-Fix:
-- Use the owner's rule from the earlier project: **every pool and power value doubles each rank** (F 1×, E 2×, D 4×,
-  C 8×, B 16×, A 32×…). Apply it to HP, mana, power and defence for creatures, the tamer and the dragon.
-- Possibly add a rank-gap damage factor in `CombatSimulation.ComputeDamage`.
-- Re-check that fights between equal ranks still take about 10–20 s.
-- Autotest:
-  - add a check that an F team *cannot* calm an A creature (it loses or flees);
-  - run each isle's fights at that isle's rank (temporarily promote the test team) instead of injecting damage;
-  - keep the forced-damage helper only for phase and timing checks, clearly labelled.
-- Update the EditMode rank tests (`RankScalesStats`) and the balance notes.
+- **Potions:** they heal fixed amounts, so they are weak at high ranks after rank doubling. Add higher-tier
+  potions or heal by percentage.
+- **Spell-variant names** fit Forest only; give each element its own names (research.json, generated by the
+  scratchpad gen_research.py).
+- **Research path materials** need a per-element rebalance now that every isle has its own materials.
+- **Creature polish:**
+  - the Forest guardian and boarlet look toy-like;
+  - Ice Isle is very white and low in contrast.
+- **Quest banners** lag behind events.
+- **Boss music:** there is no own track; it falls back to the combat music.
+- **Arrival screenshots** show only the plaza paving; frame them to show a bit of the isle.
+- **Later, per plan:**
+  - research tiers C/B/A/S;
+  - caves and lifts on isles;
+  - rift types "rare mine" and puzzle ruins;
+  - online trading for the Auction House.
