@@ -98,6 +98,140 @@ namespace DragonCompanion
             }
         }
 
+        /// <summary>
+        /// A blocky, faceted stone: a low-poly rounded cube (flat shaded by the caller) that is darker underneath and
+        /// lighter on its worn top edges. With <paramref name="crack"/> set, a dark jagged crack runs across its front; it
+        /// goes into <paramref name="cracks"/>, which must not be flat shaded (the crack's tiny triangles would get
+        /// zero normals, and the NaN shading blooms into white blobs).
+        /// </summary>
+        public static void Block(MeshBuilder mb, Vector3 c, Vector3 half, Color col, int seed, Vector3 euler = default, Color? crack = null, MeshBuilder cracks = null)
+        {
+            var rng = new Rng(seed);
+            Color tint = Color.Lerp(col, col.Lighten(0.14f), rng.Value * 0.6f);
+            Vector3 jitter = new Vector3(rng.Range(-6f, 6f), rng.Range(-12f, 12f), rng.Range(-6f, 6f));
+            mb.Matrix = Matrix4x4.TRS(c, Quaternion.Euler(euler + jitter), Vector3.one);
+            mb.Ellipsoid(Vector3.zero, half, 4, 8, d => Color.Lerp(tint.Darken(0.2f), tint.Lighten(0.16f), Mathf.Clamp01(d.y * 0.7f + 0.5f)),
+                d => Mathf.Lerp(1f, 1f / Mathf.Max(0.58f, Mathf.Max(Mathf.Abs(d.x), Mathf.Max(Mathf.Abs(d.y), Mathf.Abs(d.z)))), 0.55f)
+                     * (1f + (Noise.Fbm3(d * 2.1f + Vector3.one * seed, 2, seed) - 0.5f) * 0.12f));
+            if (crack.HasValue && cracks != null)
+            {
+                cracks.Matrix = mb.Matrix;
+                // Across the front face, standing just proud of the facets so it always shows.
+                var pts = new List<Vector3>(); var rad = new List<float>();
+                // An irregular, jagged line (uneven steps that flip up and down) with one short branch.
+                float x = -0.6f * half.x, y = rng.Range(-0.25f, 0.25f) * half.y;
+                pts.Add(new Vector3(x, y, half.z * 1.05f)); rad.Add(Mathf.Min(half.x, half.y) * 0.015f);
+                int steps = rng.Range(4, 6);
+                for (int j = 1; j <= steps; j++)
+                {
+                    x += 1.2f * half.x / steps * rng.Range(0.6f, 1.4f);
+                    y = Mathf.Clamp(y + (j % 2 == 0 ? 1f : -1f) * rng.Range(0.06f, 0.32f) * half.y, -0.5f * half.y, 0.5f * half.y);
+                    pts.Add(new Vector3(Mathf.Min(x, 0.65f * half.x), y, half.z * 1.05f));
+                    rad.Add((j == steps ? 0.3f : 1f) * Mathf.Min(half.x, half.y) * 0.045f);
+                }
+                Color cc = crack.Value;
+                cracks.Tube(pts, rad, 4, (t, a) => cc, true, true);
+                Vector3 from = pts[pts.Count / 2];
+                var branch = new List<Vector3> { from, from + new Vector3(0.12f * half.x, -0.22f * half.y, 0), from + new Vector3(0.18f * half.x, -0.38f * half.y, 0) };
+                cracks.Tube(branch, new List<float> { rad[pts.Count / 2] * 0.8f, rad[pts.Count / 2] * 0.6f, rad[pts.Count / 2] * 0.25f }, 4, (t, a) => cc, true, true);
+                cracks.ResetMatrix();
+            }
+            mb.ResetMatrix();
+        }
+
+        /// <summary>
+        /// Turns a Brute into a stone creature: crisper sculpt joins (less doughy), a flatter head with stone cheeks and
+        /// a flat cap, a torso of stacked blocks over dark seams, layered shoulder boulders, angular limb plates, big
+        /// faceted fists and feet, and dark cracks across the stones. Darker underneath, lighter worn tops; the face
+        /// stays soft and friendly.
+        /// </summary>
+        public static void StoneBody(CreatureBuilder b, int seed)
+        {
+            var m = b.Sdf;
+            var l = b.Look;
+            float W = l.bodyWidth, Hs = l.headSize;
+            Vector3 bp = b.BonePos(b.Body), hp = b.HeadPos;
+            float ty = bp.y, hipY = ty - 0.3f;
+            Color stone = b.Primary, dark = b.Secondary, crack = b.Secondary.Darken(0.55f);
+            foreach (var p in m.Prims) if (p.Bone != b.Head) p.K = Mathf.Min(p.K, 0.022f);
+            foreach (var p in m.Prims)
+                if (p.Bone == b.Head && p.Kind == SdfModel.Kind.Ellipsoid && (p.A - hp).sqrMagnitude < 1e-6f)
+                {
+                    p.R = new Vector3(p.R.x * 1.08f, p.R.y * 0.86f, p.R.z);
+                    p.Min = p.A - p.R - Vector3.one * (p.K + 0.01f);
+                    p.Max = p.A + p.R + Vector3.one * (p.K + 0.01f);
+                }
+            m.PaintEllipsoid(new Vector3(0, hipY - 0.06f, 0), new Vector3(0.5f * W, 0.24f, 0.4f), stone.Darken(0.3f), 0.6f);
+            m.PaintEllipsoid(bp + new Vector3(0, 0.3f, 0), new Vector3(0.55f * W, 0.1f, 0.4f), stone.Lighten(0.14f), 0.6f);
+            // The torso under the chest blocks is dark, so the gaps between them read as deep seams.
+            m.PaintEllipsoid(bp + new Vector3(0, 0.05f, 0.22f), new Vector3(0.3f * W, 0.3f, 0.12f), dark.Darken(0.25f), 0.35f);
+            m.PaintEllipsoid(bp + new Vector3(0, 0.08f, -0.22f), new Vector3(0.32f * W, 0.3f, 0.12f), dark.Darken(0.25f), 0.35f);
+            var mat = MaterialLibrary.VertexToon(0.9f);
+            int k = seed;
+
+            // Torso: a 2 x 2 stack on the chest and belly, three on the back, a belt of small stones.
+            var torso = new MeshBuilder();
+            var torsoCracks = new MeshBuilder();
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Block(torso, new Vector3(0.13f * W * s, ty + 0.16f, 0.115f), new Vector3(0.125f * W, 0.115f, 0.1f), stone, ++k, new Vector3(-6f, 8f * s, 3f * s), s > 0 ? crack : (Color?)null, torsoCracks);
+                Block(torso, new Vector3(0.115f * W * s, ty - 0.07f, 0.16f), new Vector3(0.11f * W, 0.105f, 0.09f), stone, ++k, new Vector3(4f, -6f * s, 0), s < 0 ? crack : (Color?)null, torsoCracks);
+                Block(torso, new Vector3(0.17f * W * s, ty + 0.2f, -0.13f), new Vector3(0.14f * W, 0.12f, 0.1f), dark, ++k, new Vector3(-8f, 180f + 12f * s, 0), crack, torsoCracks);
+                Block(torso, new Vector3(0.29f * W * s, ty + 0.06f, 0.04f), new Vector3(0.08f * W, 0.11f, 0.1f), stone, ++k, new Vector3(0, 90f * s, 0));
+            }
+            Block(torso, new Vector3(0, ty - 0.03f, -0.15f), new Vector3(0.2f * W, 0.12f, 0.08f), dark, ++k, new Vector3(0, 180f, 0));
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i / 7f * Mathf.PI * 2f + 0.25f;
+                Block(torso, new Vector3(Mathf.Cos(a) * 0.25f * W, hipY + 0.1f, Mathf.Sin(a) * 0.2f), new Vector3(0.075f, 0.06f, 0.065f), dark, ++k, new Vector3(0, 90f - a * Mathf.Rad2Deg, 0));
+            }
+            torso.FlatShade();
+            b.Part(b.Body, "StoneBlocks", torso, mat);
+            b.Part(b.Body, "StoneCracks", torsoCracks, MaterialLibrary.VertexToon(0.2f), false);
+
+            // Head: a flat stone cap set back from the eyes, and stone cheeks that square off the silhouette.
+            var head = new MeshBuilder();
+            Block(head, hp + new Vector3(0, 0.1f, -0.05f) * Hs, new Vector3(0.17f, 0.06f, 0.13f) * Hs, stone, ++k);
+            for (int s = -1; s <= 1; s += 2)
+                Block(head, hp + new Vector3(0.135f * s, -0.02f, -0.03f) * Hs, new Vector3(0.045f, 0.085f, 0.1f) * Hs, stone, ++k, new Vector3(0, 90f * s, 0));
+            head.FlatShade();
+            b.Part(b.Head, "StoneHead", head, mat);
+
+            // Arms: a two-layer shoulder boulder, angular plates and a big cracked fist.
+            for (int i = 0; i < b.Arms.Count; i++)
+            {
+                int arm = b.Arms[i];
+                Vector3 sh = b.BonePos(arm);
+                float s = Mathf.Sign(sh.x);
+                Vector3 elbow = new Vector3(0.47f * W * s, ty - 0.05f, 0.03f), wrist = new Vector3(0.5f * W * s, ty - 0.26f, 0.1f);
+                var am = new MeshBuilder();
+                var amCracks = new MeshBuilder();
+                Block(am, sh + new Vector3(0.03f * s, 0.05f, 0f), new Vector3(0.17f, 0.09f, 0.16f) * W, stone, ++k, new Vector3(0, 0, -10f * s), crack, amCracks);
+                Block(am, sh + new Vector3(0.0f, 0.15f, -0.02f) * W + new Vector3(0, 0.02f, 0), new Vector3(0.12f, 0.06f, 0.11f) * W, dark, ++k, new Vector3(0, 25f * s, -14f * s));
+                Block(am, Vector3.Lerp(sh, elbow, 0.5f) + new Vector3(0.07f * s, 0, 0), new Vector3(0.06f, 0.1f, 0.085f) * W, dark, ++k, new Vector3(0, 90f * s, 0));
+                Block(am, Vector3.Lerp(elbow, wrist, 0.5f) + new Vector3(0.06f * s, 0, 0.02f), new Vector3(0.07f, 0.11f, 0.09f) * W, dark, ++k, new Vector3(0, 90f * s, 0), crack, amCracks);
+                Block(am, wrist + new Vector3(0.005f * s, -0.09f, 0.04f), new Vector3(0.135f, 0.12f, 0.135f) * W, stone, ++k, default, crack, amCracks);
+                am.FlatShade();
+                b.Part(arm, "StoneArm" + i, am, mat);
+                b.Part(arm, "StoneArmCracks" + i, amCracks, MaterialLibrary.VertexToon(0.2f), false);
+            }
+
+            // Legs: thigh and knee plates and a blocky foot.
+            for (int i = 0; i < b.Legs.Count; i++)
+            {
+                Vector3 hip = b.BonePos(b.Legs[i]);
+                float s = Mathf.Sign(hip.x);
+                var lm = new MeshBuilder();
+                var lmCracks = new MeshBuilder();
+                Block(lm, new Vector3(hip.x * 1.05f, hipY * 0.75f, 0.09f), new Vector3(0.09f, 0.075f, 0.05f) * W, dark, ++k);
+                Block(lm, new Vector3(hip.x * 1.1f, hipY * 0.42f, 0.1f), new Vector3(0.08f, 0.065f, 0.06f) * W, stone, ++k, default, crack, lmCracks);
+                Block(lm, new Vector3(0.17f * W * s, 0.075f, 0.06f), new Vector3(0.13f, 0.075f, 0.17f) * W, dark, ++k);
+                lm.FlatShade();
+                b.Part(b.Legs[i], "StoneLeg" + i, lm, mat);
+                b.Part(b.Legs[i], "StoneLegCracks" + i, lmCracks, MaterialLibrary.VertexToon(0.2f), false);
+            }
+        }
+
         /// <summary>A small five-petal flower (stem, petals, centre) standing at <paramref name="at"/>.</summary>
         public static MeshBuilder Flower(Vector3 at, float s, Color petal)
         {
@@ -194,7 +328,7 @@ namespace DragonCompanion
         }
     }
 
-    /// <summary>[PROPOSED] Crystal Golem: boulder shoulders with glowing amber crystal clusters, and a crystal on its head.</summary>
+    /// <summary>[PROPOSED] Crystal Golem: a cracked, blocky stone body with glowing amber crystals on its shoulders and its stone cap.</summary>
     [CreatureModel("crystal_golem")]
     [UnityEngine.Scripting.Preserve]
     public class CrystalGolemModel : ICreatureCustomizer
@@ -205,44 +339,23 @@ namespace DragonCompanion
             float W = b.Look.bodyWidth, Hs = b.Look.headSize;
             Vector3 hp = b.HeadPos;
             RockCreatureParts.RockFists(b);
+            RockCreatureParts.StoneBody(b, 31);
             var mat = RockCreatureParts.CrystalGlow(b.Glow);
             Color baseC = b.Accent.Darken(0.15f), tip = b.Glow.Lighten(0.5f);
-            Vector3 bp = b.BonePos(b.Body);
-            Color rock = b.Secondary.Darken(0.05f);
             for (int i = 0; i < b.Arms.Count; i++)
             {
                 int arm = b.Arms[i];
                 Vector3 sh = b.BonePos(arm);
                 float side = Mathf.Sign(sh.x);
-                // Rough rock chunks on the shoulder and the forearm.
-                var chunks = new MeshBuilder();
-                RockCreatureParts.Chunk(chunks, sh + new Vector3(0.02f * side, 0.08f, -0.01f), new Vector3(0.15f, 0.1f, 0.14f) * W, rock, 31 + i);
-                RockCreatureParts.Chunk(chunks, new Vector3(0.49f * W * side, bp.y - 0.08f, 0.05f), new Vector3(0.085f, 0.1f, 0.085f) * W, rock, 41 + i);
-                chunks.FlatShade();
-                b.Part(arm, "RockChunks" + i, chunks, MaterialLibrary.VertexToon(0.9f));
-                Vector3 at = sh + new Vector3(0.03f * side, 0.15f, -0.03f);
+                Vector3 at = sh + new Vector3(0.04f * side, 0.08f + 0.1f * W, -0.03f);
                 GhostlessGlow(b, arm, "shoulder_crystals_" + i, at, new Vector3(0.4f * side, 1f, -0.2f), 0.2f, mat, baseC, tip, 11 + i);
             }
-            var back = new MeshBuilder();
-            RockCreatureParts.Chunk(back, bp + new Vector3(0, 0.3f, -0.15f), new Vector3(0.13f, 0.1f, 0.09f), rock, 51);
-            for (int s = -1; s <= 1; s += 2)
-                RockCreatureParts.Chunk(back, bp + new Vector3(0.17f * W * s, 0.22f, -0.13f), new Vector3(0.1f, 0.09f, 0.08f), rock, 53 + s);
-            back.FlatShade();
-            b.Part(b.Body, "BackRocks", back, MaterialLibrary.VertexToon(0.9f));
-            for (int i = 0; i < b.Legs.Count; i++)
-            {
-                Vector3 hip = b.BonePos(b.Legs[i]);
-                var knee = new MeshBuilder();
-                RockCreatureParts.Chunk(knee, new Vector3(hip.x * 1.1f, hip.y * 0.5f, 0.1f), new Vector3(0.075f, 0.07f, 0.055f) * W, rock, 57 + i);
-                knee.FlatShade();
-                b.Part(b.Legs[i], "KneeRock" + i, knee, MaterialLibrary.VertexToon(0.9f));
-            }
-            GhostlessGlow(b, b.Head, "head_crystal", hp + new Vector3(0, 0.13f, -0.03f) * Hs, Vector3.up, 0.12f, mat, baseC, tip, 5);
+            GhostlessGlow(b, b.Head, "head_crystal", hp + new Vector3(0.03f, 0.15f, -0.06f) * Hs, Vector3.up, 0.12f, mat, baseC, tip, 5);
             // A little sprout of tough grass on its head.
             var tuft = new MeshBuilder();
             var rng = new Rng(3);
             for (int i = 0; i < 4; i++)
-                PropFactory.AddGrassTuft(tuft, hp + new Vector3(rng.Range(-0.05f, 0.05f), 0.13f, rng.Range(-0.09f, -0.03f)) * Hs, rng, ColorUtil.Hex("#6F8A3E"), ColorUtil.Hex("#C8D27A"), 0.3f);
+                PropFactory.AddGrassTuft(tuft, hp + new Vector3(rng.Range(-0.1f, -0.03f), 0.155f, rng.Range(-0.1f, 0f)) * Hs, rng, ColorUtil.Hex("#6F8A3E"), ColorUtil.Hex("#C8D27A"), 0.3f);
             b.Part(b.Head, "Tuft", tuft, MaterialLibrary.Toon("rock_creature_tuft", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, Wind = 1f, DoubleSided = true }), false);
         }
 
@@ -251,8 +364,8 @@ namespace DragonCompanion
     }
 
     /// <summary>
-    /// [PROPOSED] Mountain Colossus: sandstone peaks rising from its back with glowing amber crystals, boulder
-    /// pauldrons, warm strata bands and a tiny tree on one shoulder. Its rock-armour phase shows as plates that
+    /// [PROPOSED] Mountain Colossus: a cracked, blocky stone giant with banded peaks rising from its back (glowing
+    /// amber crystals on top), boulder shoulders and fists, and a tiny tree on one shoulder. Its rock-armour phase shows as plates that
     /// snap on while the phase shield holds and crumble off when it breaks (<see cref="ColossusArmour"/>).
     /// </summary>
     [CreatureModel("mountain_colossus")]
@@ -267,9 +380,7 @@ namespace DragonCompanion
             Vector3 bp = b.BonePos(b.Body);
             Color rock = b.Secondary;
             RockCreatureParts.RockFists(b);
-            // Warm strata bands across the body.
-            for (int k = 0; k < 3; k++)
-                m.PaintEllipsoid(bp + new Vector3(0, -0.08f + k * 0.11f, 0.02f), new Vector3(0.5f, 0.022f, 0.4f), b.Primary.Lighten(0.18f), 0.35f);
+            RockCreatureParts.StoneBody(b, 61);
             // Three banded sandstone peaks rise from its back, tall enough to show above its head, each tipped
             // with glowing amber crystals (rigid, flat-shaded parts read as stone better than smooth sculpt).
             Vector3 back = bp + new Vector3(0, 0.22f, -0.16f);
@@ -292,21 +403,15 @@ namespace DragonCompanion
                 Vector3 at = tips[i] - new Vector3(0, 0.05f, 0);
                 RockCreatureParts.GlowLater(b, b.Body, "peak_crystal_" + i, () => RockCreatureParts.Crystals(at, Vector3.up, i == 0 ? 0.15f : 0.1f, 3, b.Accent.Darken(0.1f), b.Glow.Lighten(0.5f), 21 + i), mat);
             }
-            // Boulder pauldrons and forearm rocks; a tiny pine and grass on the left shoulder.
+            // A tiny pine and grass on top of the left shoulder boulder.
             for (int i = 0; i < b.Arms.Count; i++)
             {
                 int arm = b.Arms[i];
                 Vector3 sh = b.BonePos(arm);
-                float side = Mathf.Sign(sh.x);
-                var chunks = new MeshBuilder();
-                RockCreatureParts.Chunk(chunks, sh + new Vector3(0.02f * side, 0.07f, 0f), new Vector3(0.17f, 0.11f, 0.16f) * W, rock, 61 + i);
-                RockCreatureParts.Chunk(chunks, new Vector3(0.49f * W * side, bp.y - 0.1f, 0.06f), new Vector3(0.09f, 0.11f, 0.09f) * W, rock, 71 + i);
-                chunks.FlatShade();
-                b.Part(arm, "Pauldron" + i, chunks, MaterialLibrary.VertexToon(0.9f));
                 if (sh.x > 0)
                 {
                     var tree = new MeshBuilder();
-                    Vector3 root = sh + new Vector3(0.02f, 0.15f, -0.03f) * W;
+                    Vector3 root = sh + new Vector3(0.02f, 0.21f * W + 0.02f, -0.02f);
                     tree.Tube(new List<Vector3> { root, root + Vector3.up * 0.05f }, new List<float> { 0.008f, 0.006f }, 4, (t, a) => ColorUtil.Hex("#6A4A34"), false, false);
                     for (int k = 0; k < 3; k++) tree.Cone(root + Vector3.up * (0.03f + k * 0.025f), 0.035f - k * 0.008f, 0.05f, 7, ColorUtil.Hex("#3E6A3A"), ColorUtil.Hex("#8CB45A"));
                     var rng = new Rng(9);
@@ -328,8 +433,8 @@ namespace DragonCompanion
                 glow.Box(new Vector3(0, 0, 0), new Vector3(size.x * 1.04f, 0.018f, size.z * 1.04f), Color.white);
                 glow.ResetMatrix();
             }
-            Slab(bp + new Vector3(0, 0.05f, 0.24f), new Vector3(0.42f * W, 0.36f, 0.08f), new Vector3(-8f, 0, 0));
-            Slab(bp + new Vector3(0, 0.12f, -0.22f), new Vector3(0.48f * W, 0.32f, 0.08f), new Vector3(10f, 0, 0));
+            Slab(bp + new Vector3(0, 0.05f, 0.26f), new Vector3(0.42f * W, 0.36f, 0.08f), new Vector3(-8f, 0, 0));
+            Slab(bp + new Vector3(0, 0.12f, -0.26f), new Vector3(0.48f * W, 0.32f, 0.08f), new Vector3(10f, 0, 0));
             for (int s = -1; s <= 1; s += 2)
             {
                 Slab(bp + new Vector3(0.3f * W * s, 0.0f, 0.03f), new Vector3(0.08f, 0.32f, 0.36f), new Vector3(0, 0, -6f * s));

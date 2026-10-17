@@ -48,15 +48,17 @@ portal you see all three cliffs and ramps stacked above each other. Each barrier
 |---|---|---|---|
 | Stone Tortoise | Quadruped `shell`, short legs + customiser: tall domed shell with pale plates, chunky legs, a Stoneflower on top | Bonk; Shell Guard (shield while hurt) | Foothills west, Mesa Heights east |
 | Pebble Armadillo | small Quadruped `shell`, `stripes` + customiser: sandy banded armour, armoured cap, pebbles on its back | Nudge; Pebble Roll (line telegraph) | Foothills south-east, Mesa 1 west; summoned by the Colossus |
-| Crystal Golem | Brute `crystals` + customiser: boulder shoulders with glowing amber crystal clusters, a head crystal and a grass tuft | Thump; Crystal Toss (circle) | by the Crystal Grotto, Mesa Heights |
+| Crystal Golem | Brute `crystals` + customiser: grey-brown stone body of stacked, cracked faceted blocks (chest, back, belt, layered shoulders, limb plates, fists, feet), a flat stone cap and cheeks, glowing amber crystals on the shoulders and cap, a grass tuft | Thump; Crystal Toss (circle) | by the Crystal Grotto, Mesa Heights |
 
 Glowing crystals are added after the rig has collected its renderers (`RockLateGlow`), so the rig's flash doesn't
 switch their glow off.
 
 ## Guardian: Mountain Colossus
 
-A Brute at 2.9× (about 3.8 m, readable from the gameplay camera): sandstone body with warm strata bands, three
-peaks on its back tipped with glowing amber crystals, boulder pauldrons and a tiny pine on its left shoulder.
+A Brute at 2.9× (about 3.8 m, readable from the gameplay camera), built like the golem from stacked, cracked,
+faceted grey-brown stone blocks over dark seams (darker underneath, lighter worn tops), with three banded peaks on
+its back tipped with glowing amber crystals, layered boulder shoulders, big stone fists and a tiny pine on its left
+shoulder. Its face stays soft and friendly. Shared builder: `RockCreatureParts.StoneBody`.
 
 1. **From 100% HP:** Big Swipe, Mountain Slam (big ring around itself), Boulder Toss (circle at range).
 2. **From 66% HP:** adds Boulder Rain (four circles) and calls two Pebble Armadillos; 10% faster.
