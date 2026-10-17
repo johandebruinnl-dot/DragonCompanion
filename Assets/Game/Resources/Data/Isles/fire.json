@@ -1,0 +1,245 @@
+{
+  "_status": "Fire Isle (slot 2). The element, the volcanic look, the creature families (ember sprites, fire lizards, volcanic beasts), the material families (ember stones, fire gems, heat-resistant ore) and the Molten Warden name come from the brief. Layout coordinates, area names, creature names, stats, abilities, guardian phases, the guide NPC (Keeper Flint), quest text, item names (Ember Flower, Fire Crystal, Obsidian Shard, Warden's Ember), rewards and the E rank band are [PROPOSED]. Barriers sit partway up their ramps (not at the foot) so they cannot be walked around. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "fire_isle",
+    "element": "Fire",
+    "displayName": "Fire Isle",
+    "subtitle": "Warm basalt steps of the Molten Warden",
+    "rankBand": "E",
+    "minRank": "E",
+    "unlockQuest": "",
+    "slot": 2,
+    "seed": 22,
+    "size": 1.0,
+    "kit": "Fire",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.13, "depth": 38,
+        "lobes": [ { "x": 0, "z": 0, "r": 46 }, { "x": 6, "z": -36, "r": 27 }, { "x": -34, "z": -14, "r": 27 }, { "x": 34, "z": -8, "r": 27 }, { "x": 30, "z": 28, "r": 24 }, { "x": -28, "z": 28, "r": 26 }, { "x": 0, "z": 44, "r": 21 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": 2, "z": 14, "radius": 28, "height": 4.5, "noise": 0.08, "seed": 4, "cliff": 1.8 },
+      { "id": "sanctum", "x": 0, "z": 24, "radius": 12, "height": 9.0, "noise": 0.06, "seed": 9, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": 16, "z0": -17, "x1": 10, "z1": -5, "width": 4.5 },
+      { "x0": -20, "z0": 21, "x1": -7.5, "z1": 24.5, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [
+      { "x": -44, "z": -8, "r": 9 },
+      { "x": 36, "z": -6, "r": 6.5 },
+      { "x": -8, "z": -3, "r": 4 }
+    ],
+    "paths": [
+      { "width": 3.2, "points": [ 6, -43, 8, -34, 13, -25, 16, -17, 10, -5, 3, 0, -6, 3, -15, 8, -21, 15, -20, 21, -7.5, 24.5 ] },
+      { "width": 2.6, "points": [ 8, -34, -4, -34, -16, -30, -26, -22, -32, -14 ] },
+      { "width": 2.6, "points": [ 13, -25, 22, -20, 28, -15, 30, -12 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Ashfall Outskirts", "rank": "E", "x": 2, "z": -30, "radius": 32,
+        "spawns": [
+          { "enemy": "ember_fox", "count": 3, "x": -14, "z": -30, "radius": 5 },
+          { "enemy": "ember_fox", "count": 2, "x": 24, "z": -24, "radius": 4 },
+          { "enemy": "ash_salamander", "count": 2, "x": -32, "z": 2, "radius": 4 }
+        ] },
+      { "id": "heartland", "displayName": "Basalt Terraces", "rank": "E", "x": 2, "z": 10, "radius": 24,
+        "unlock": { "quest": "fire_02_embers", "hint": "A curtain of falling lava blocks the ramp. Keeper Flint knows how to cool it down." },
+        "barriers": [ { "x": 13.72, "z": -12.44, "yaw": -26.6, "width": 6.6, "style": "lavafall" } ],
+        "spawns": [
+          { "enemy": "magma_beetle", "count": 3, "x": 14, "z": 22, "radius": 4 },
+          { "enemy": "ash_salamander", "count": 2, "x": -16, "z": 6, "radius": 4 },
+          { "enemy": "magma_beetle", "count": 2, "x": 18, "z": 2, "radius": 4 }
+        ] },
+      { "id": "sanctum", "displayName": "Caldera Sanctum", "rank": "E", "x": 0, "z": 24, "radius": 11,
+        "unlock": { "quest": "fire_04_obsidian", "hint": "Glowing obsidian spikes seal the Caldera. Explore the isle and bring Keeper Flint two Obsidian Shards." },
+        "barriers": [ { "x": -13.75, "z": 22.75, "yaw": 74.4, "width": 6.4, "style": "obsidian" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "ember_flower", "count": 3, "x": -20, "z": -30, "radius": 9 },
+      { "item": "ember_flower", "count": 3, "x": 22, "z": -30, "radius": 9 },
+      { "item": "ember_flower", "count": 2, "x": -34, "z": 8, "radius": 7 },
+      { "item": "fire_crystal", "count": 5, "area": "heartland" },
+      { "item": "obsidian", "count": 4, "area": "heartland" },
+      { "item": "obsidian", "count": 2, "x": 40, "z": 8, "radius": 6 }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 6, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "dragon_head", "label": "Dragon Head Rock", "icon": "Fire", "x": -44, "z": -8 },
+      { "id": "ember_spring", "label": "Ember Spring", "icon": "Fire", "x": 36, "z": -6 },
+      { "id": "lava_falls", "label": "Lava Falls", "icon": "Fire", "x": 24, "z": 39 },
+      { "id": "fire_shrine", "label": "Ember Shrine", "icon": "star", "x": -8, "z": -3 }
+    ],
+    "npcs": [ { "npc": "keeper_flint", "outfit": "Guide", "x": 11.5, "z": -45.5, "yaw": -70, "top": "#B8432E", "trim": "#F2C27C", "hair": "#3A2418", "accent": "#FF9A3A" } ],
+    "boss": { "enemy": "molten_warden", "x": 0, "z": 24, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFD8A8", "sunIntensity": 1.5, "sunPitch": 40, "sunYaw": -48,
+      "ambientSky": "#D9B4A0", "ambientEquator": "#E6BE9E", "ambientGround": "#6E4A3A",
+      "terminator": "#FF7A3A", "haze": "#D8A285", "fogSun": "#FFB884", "fogDensity": 0.0042,
+      "skyZenith": "#7A5A90", "skyHorizon": "#FFBE8C", "skyWarm": "#FFCC92", "skyGround": "#CC8670",
+      "cloud": "#FFE8D6", "cloudShade": "#C48A80", "cloudCover": 0.5, "veil": "#CDB1A4"
+    },
+    "audio": { "ambience": "amb_glade", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "ember_fox", "displayName": "Ember Fox", "element": "Fire", "rank": "E",
+      "summary": "A fluffy orange fox with a tail that flickers like a candle. It flicks embers when it's cross.",
+      "bodyPlan": "Quadruped", "size": 0.95,
+      "look": { "primary": "#F28A3A", "secondary": "#B8502A", "belly": "#FFE6C4", "accent": "#FFD25A", "eye": "#3A1E10",
+                "features": [ "fluffyTail", "flame", "longSnout" ], "bodyLength": 0.95, "bodyWidth": 0.9, "headSize": 1.22, "legLength": 0.9, "tailLength": 1.45, "earSize": 1.35 },
+      "stats": { "health": 60, "power": 9, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 3.4 },
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "fox_nip", "abilities": [ "ember_flick" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "ember_flower", "chance": 0.45, "min": 1, "max": 1 }, { "item": "fire_crystal", "chance": 0.1, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "ash_salamander", "displayName": "Ash Salamander", "element": "Fire", "rank": "E",
+      "summary": "A long, low lizard with sooty scales and warm glowing spots. Puffs smoky breath when grumpy.",
+      "bodyPlan": "Quadruped", "size": 1.05,
+      "look": { "primary": "#6E5048", "secondary": "#FF8A3D", "belly": "#F6C8A0", "accent": "#FFB347", "eye": "#2A1A14", "pattern": "spots",
+                "features": [ "scales", "longSnout", "noEars" ], "bodyLength": 1.4, "bodyWidth": 0.95, "headSize": 1.05, "legLength": 0.45, "tailLength": 1.6, "earSize": 1.0 },
+      "stats": { "health": 80, "power": 9, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.6 },
+      "aggroRadius": 6.0, "leashRadius": 13.0, "attackAbility": "salamander_swish", "abilities": [ "warm_breath" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "obsidian", "chance": 0.3, "min": 1, "max": 1 }, { "item": "fire_crystal", "chance": 0.15, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "magma_beetle", "displayName": "Magma Beetle", "element": "Fire", "rank": "E",
+      "summary": "A round little beetle with a warm shell and glowing crystals on its back. Rolls like a pebble.",
+      "bodyPlan": "Crawler", "size": 0.95,
+      "look": { "primary": "#7A3E30", "secondary": "#4A2E2C", "belly": "#E8A878", "accent": "#FF6A2A", "eye": "#2A1410", "glow": "#FFB43A",
+                "features": [ "shell", "crystals", "antenna" ], "bodyLength": 1.0, "bodyWidth": 1.15, "headSize": 1.25, "legLength": 0.72 },
+      "stats": { "health": 75, "power": 10, "defense": 8, "mana": 0, "stamina": 100, "moveSpeed": 2.4 },
+      "aggroRadius": 6.0, "leashRadius": 13.0, "attackAbility": "beetle_bonk", "abilities": [ "magma_roll" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "fire_crystal", "chance": 0.35, "min": 1, "max": 1 }, { "item": "obsidian", "chance": 0.25, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "molten_warden", "displayName": "Molten Warden", "element": "Fire", "rank": "E",
+      "summary": "The great basalt keeper of Fire Isle. Warm lava glows in every crack of its rocky body.",
+      "bodyPlan": "Brute", "size": 2.6, "isBoss": true, "guardianId": "molten_warden",
+      "calmLine": "lets out a long, warm sigh. Its lava cools to a gentle glow. Fire Isle is calm again!",
+      "look": { "primary": "#4E4044", "secondary": "#33292C", "belly": "#FF9A4A", "accent": "#FF7A2A", "eye": "#FFD060", "glow": "#FF8A30",
+                "features": [ "horns", "spikes", "glowEyes", "flame" ], "bodyWidth": 1.2, "headSize": 1.0, "legLength": 1.0 },
+      "stats": { "health": 700, "power": 13, "defense": 7, "mana": 0, "stamina": 100, "moveSpeed": 2.2 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "warden_smash", "abilities": [ "lava_pools" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "warden_smash", "lava_pools" ] },
+        { "hpBelow": 0.66, "abilities": [ "warden_smash", "lava_pools", "fire_breath" ], "summon": "magma_beetle", "summonCount": 2, "banner": "Magma Beetles scuttle in to help!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "warden_smash", "fire_breath", "eruption_ring", "lava_pools" ], "hazard": "lava_bubble", "hazardEvery": 7, "banner": "The whole caldera bubbles and glows!", "speedMultiplier": 1.2 }
+      ],
+      "xpReward": 500, "respawnSeconds": 99999,
+      "drops": [ { "item": "fire_crystal", "chance": 1.0, "min": 2, "max": 3 }, { "item": "obsidian", "chance": 1.0, "min": 2, "max": 2 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "fox_nip", "displayName": "Nip", "element": "Fire", "kind": "Melee", "power": 8, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
+    { "id": "ember_flick", "displayName": "Ember Flick", "element": "Fire", "kind": "Projectile", "power": 9, "cooldown": 3.5, "range": 7, "windup": 0.6, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 10, "icon": "Fire", "description": "Flicks a tiny ember from the tip of its tail." },
+    { "id": "salamander_swish", "displayName": "Tail Swish", "element": "Fire", "kind": "Melee", "power": 9, "cooldown": 1.7, "range": 1.4, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A swish of a long, warm tail." },
+    { "id": "warm_breath", "displayName": "Smoky Breath", "element": "Fire", "kind": "Cone", "power": 11, "cooldown": 7, "range": 4.5, "angle": 60, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "Puffs a cone of warm, smoky breath. Step out of the cone!" },
+    { "id": "beetle_bonk", "displayName": "Shell Bonk", "element": "Fire", "kind": "Melee", "power": 9, "cooldown": 1.8, "range": 1.2, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "Bonks you with its round shell." },
+    { "id": "magma_roll", "displayName": "Magma Roll", "element": "Fire", "kind": "Line", "power": 12, "cooldown": 8, "range": 6, "width": 1.6, "windup": 1.1, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "Tucks in and rolls straight ahead. Step to the side!" },
+    { "id": "warden_smash", "displayName": "Basalt Smash", "element": "Fire", "kind": "Melee", "power": 14, "cooldown": 1.9, "range": 2.6, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "A big rocky fist comes down." },
+    { "id": "lava_pools", "displayName": "Lava Pools", "element": "Fire", "kind": "MultiArea", "power": 13, "cooldown": 9, "range": 14, "windup": 1.4, "radius": 2.0, "count": 4, "spread": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "Warm lava bubbles up in glowing circles. Stay out of them!" },
+    { "id": "fire_breath", "displayName": "Fire Breath", "element": "Fire", "kind": "Cone", "power": 15, "cooldown": 8, "range": 7, "angle": 60, "windup": 1.3, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "A big cone of fire breath. Run beside or behind it!" },
+    { "id": "eruption_ring", "displayName": "Eruption Ring", "element": "Fire", "kind": "Knockback", "power": 12, "cooldown": 10, "range": 0, "windup": 1.2, "radius": 5.0, "knockback": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "The ground erupts all around it and pushes everyone back." },
+    { "id": "lava_bubble", "displayName": "Lava Bubbles", "element": "Fire", "kind": "MultiArea", "power": 10, "cooldown": 6, "range": 30, "windup": 1.5, "radius": 1.8, "count": 3, "spread": 3.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "Lava bubbles pop up around the caldera." }
+  ],
+  "items": [
+    { "id": "ember_flower", "displayName": "Ember Flower", "description": "A warm orange flower that glows softly, like a tiny campfire.", "type": "Material", "element": "Fire", "rarity": "Common", "stackLimit": 20, "value": 5, "icon": "flower", "node": "bloom", "nodeColor": "#FF6A2A", "nodeGlow": "#FFD25A" },
+    { "id": "fire_crystal", "displayName": "Fire Crystal", "description": "A red-gold crystal that stays warm in your hand.", "type": "Material", "element": "Fire", "rarity": "Uncommon", "stackLimit": 20, "value": 10, "icon": "gem", "node": "crystal", "nodeColor": "#FF5A2A", "nodeGlow": "#FFC04A" },
+    { "id": "obsidian", "displayName": "Obsidian Shard", "description": "Shiny black volcanic glass. It doesn't mind the heat at all.", "type": "Material", "element": "Fire", "rarity": "Uncommon", "stackLimit": 20, "value": 9, "icon": "Rock", "node": "ore", "nodeColor": "#3A2E48", "nodeGlow": "#FF8A4A" },
+    { "id": "warden_ember", "displayName": "Warden's Ember", "description": "A pebble of gentle, everlasting warmth. The Molten Warden gave it to you as a thank-you.", "type": "Material", "element": "Fire", "rarity": "Rare", "stackLimit": 20, "value": 40, "icon": "Fire" }
+  ],
+  "npcs": [
+    { "id": "keeper_flint", "displayName": "Keeper Flint", "role": "Fire Isle Guide", "voicePitch": 0.95, "idleDialogue": "flint_idle" }
+  ],
+  "quests": [
+    { "id": "fire_01_arrive", "title": "Hello, Fire Isle!", "category": "Story", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "Meet Keeper Flint by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "fire_02_embers",
+      "prereqZone": "fire_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "keeper_flint", "count": 1, "text": "Talk to Keeper Flint", "dialogue": "flint_intro" } ],
+      "rewardXp": 40, "rewardCoins": 15, "rewardItems": [], "rewardBond": 0 },
+    { "id": "fire_02_embers", "title": "A Warm Welcome", "category": "Story", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "Help Keeper Flint: pick Ember Flowers and calm the grumpy creatures of the Ashfall Outskirts.",
+      "startDialogue": "flint_request", "completeDialogue": "flint_request_done", "turnInNpc": "keeper_flint", "next": "fire_03_terraces",
+      "objectives": [
+        { "type": "Gather", "target": "ember_flower", "count": 4, "text": "Pick Ember Flowers", "location": "fire_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:fire_isle", "count": 4, "text": "Calm grumpy creatures on Fire Isle" } ],
+      "rewardXp": 150, "rewardCoins": 35, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fire_03_terraces", "title": "Up the Basalt Steps", "category": "Story", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "The lava curtain has cooled! Climb up to the Basalt Terraces.",
+      "startDialogue": "flint_terraces", "completeDialogue": "flint_terraces_done", "turnInNpc": "keeper_flint", "next": "fire_04_obsidian",
+      "objectives": [
+        { "type": "Visit", "target": "fire_isle:heartland", "count": 1, "text": "Explore the Basalt Terraces", "location": "fire_isle:heartland" },
+        { "type": "Gather", "target": "fire_crystal", "count": 3, "text": "Collect Fire Crystals", "location": "fire_isle:heartland" },
+        { "type": "Defeat", "target": "magma_beetle", "count": 2, "text": "Calm Magma Beetles" } ],
+      "rewardXp": 200, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fire_04_obsidian", "title": "Cool as Obsidian", "category": "Story", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "Clear the smoky mist by exploring Fire Isle, and bring Keeper Flint two Obsidian Shards.",
+      "startDialogue": "flint_obsidian", "completeDialogue": "flint_obsidian_done", "turnInNpc": "keeper_flint", "next": "fire_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "fire_isle", "count": 60, "text": "Explore Fire Isle" },
+        { "type": "Deliver", "target": "obsidian", "count": 2, "text": "Bring Keeper Flint 2 Obsidian Shards" } ],
+      "rewardXp": 180, "rewardCoins": 45, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "fire_05_guardian", "title": "The Molten Warden", "category": "Story", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "The Molten Warden is all hot and bothered. Calm it in the Caldera Sanctum at the top of the isle.",
+      "startDialogue": "flint_guardian", "completeDialogue": "flint_guardian_done", "turnInNpc": "keeper_flint", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "molten_warden", "count": 1, "text": "Calm the Molten Warden", "location": "fire_isle:boss_arena" } ],
+      "rewardXp": 400, "rewardCoins": 90, "rewardItems": [ { "item": "warden_ember", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "fire_s1_foxes", "title": "Fox Tails", "category": "Side", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "The Ember Foxes keep flicking sparks at Flint's camp. Calm a few of them down.",
+      "startDialogue": "flint_foxes", "completeDialogue": "flint_foxes_done", "turnInNpc": "keeper_flint", "next": "",
+      "prereqQuests": [ "fire_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "ember_fox", "count": 3, "text": "Calm Ember Foxes" } ],
+      "rewardXp": 90, "rewardCoins": 25, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "fire_s2_lanterns", "title": "Crystal Lanterns", "category": "Side", "giver": "keeper_flint", "zone": "fire_isle",
+      "summary": "Flint lights the isle's lanterns with Fire Crystals. Bring four.",
+      "startDialogue": "flint_lanterns", "completeDialogue": "flint_lanterns_done", "turnInNpc": "keeper_flint", "next": "",
+      "prereqQuests": [ "fire_02_embers" ],
+      "objectives": [ { "type": "Deliver", "target": "fire_crystal", "count": 4, "text": "Bring Keeper Flint 4 Fire Crystals" } ],
+      "rewardXp": 80, "rewardCoins": 35, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "flint_intro", "lines": [
+      { "speaker": "keeper_flint", "text": "Well, hello! Welcome to Fire Isle. I'm Flint, keeper of the warm rocks." },
+      { "speaker": "keeper_flint", "text": "And this is {dragon}? What a brave little friend!" },
+      { "speaker": "dragon", "text": "*happy puff of warm air*" },
+      { "speaker": "keeper_flint", "text": "The lava here is pretty, but never touch it. Stay on the paths and the dark rock, and you'll be fine." } ], "choices": [] },
+    { "id": "flint_request", "lines": [
+      { "speaker": "keeper_flint", "text": "The creatures here are all hot and grumpy today. Could you and {dragon} calm a few of them?" },
+      { "speaker": "keeper_flint", "text": "And please pick me some Ember Flowers in the Outskirts. Their glow cheers everyone up." } ], "choices": [] },
+    { "id": "flint_request_done", "lines": [
+      { "speaker": "keeper_flint", "text": "Lovely! Now watch... I'll sprinkle the flowers on the lava curtain by the big ramp." },
+      { "speaker": "keeper_flint", "text": "There! It cooled right down. The way up to the Basalt Terraces is open." } ], "choices": [] },
+    { "id": "flint_terraces", "lines": [
+      { "speaker": "keeper_flint", "text": "The Basalt Terraces are made of tall stone columns, like giant crayons." },
+      { "speaker": "keeper_flint", "text": "Find me three Fire Crystals up there, and calm two Magma Beetles. Gently!" } ], "choices": [] },
+    { "id": "flint_terraces_done", "lines": [
+      { "speaker": "keeper_flint", "text": "Fire Crystals! They feel like holding a warm cup of cocoa. Thank you, {player}." } ], "choices": [] },
+    { "id": "flint_obsidian", "lines": [
+      { "speaker": "keeper_flint", "text": "At the very top is the Caldera Sanctum. Glowing obsidian spikes block the way in." },
+      { "speaker": "keeper_flint", "text": "Explore most of the isle and bring me two Obsidian Shards. Then I can open the spikes." } ], "choices": [] },
+    { "id": "flint_obsidian_done", "lines": [
+      { "speaker": "keeper_flint", "text": "The spikes have sunk into the rock. The Caldera is open... and the Molten Warden is waiting." } ], "choices": [] },
+    { "id": "flint_guardian", "lines": [
+      { "speaker": "keeper_flint", "text": "The Molten Warden keeps this isle warm, but today it's much too hot and bothered." },
+      { "speaker": "keeper_flint", "text": "Watch for glowing circles and cones on the ground, step out of them, and stay close to {dragon}. You can calm it!" } ], "choices": [] },
+    { "id": "flint_guardian_done", "lines": [
+      { "speaker": "keeper_flint", "text": "You calmed the Molten Warden! The whole isle feels cosy again." },
+      { "speaker": "keeper_flint", "text": "Here, it left this for you. A Warden's Ember. It never goes cold." },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "flint_foxes", "lines": [
+      { "speaker": "keeper_flint", "text": "Those Ember Foxes keep flicking sparks at my camp! When their tail glows bright, step aside." } ], "choices": [] },
+    { "id": "flint_foxes_done", "lines": [
+      { "speaker": "keeper_flint", "text": "Peace and quiet at last. Here are some treats for {dragon}." } ], "choices": [] },
+    { "id": "flint_lanterns", "lines": [
+      { "speaker": "keeper_flint", "text": "I light the isle's lanterns with Fire Crystals. Could you bring me four?" } ], "choices": [] },
+    { "id": "flint_lanterns_done", "lines": [
+      { "speaker": "keeper_flint", "text": "Look at them shine! Every path on Fire Isle will glow tonight." } ], "choices": [] },
+    { "id": "flint_idle", "lines": [
+      { "speaker": "keeper_flint", "text": "Lava is for looking, not for touching! Your map (M) shows the parts of the isle you've explored." } ], "choices": [] }
+  ],
+  "shops": []
+}
