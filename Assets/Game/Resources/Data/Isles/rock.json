@@ -1,0 +1,243 @@
+{
+  "_status": "Rock Isle (slot 5). The design brief fixes the element, the stone peaks, cliffs, mineral caves and geological ruins, crystal golems, shields and positional fighting, and the guardian name Mountain Colossus (itself [PROPOSED] in the brief, sized for the playable camera). The warm sandstone-mesa look, the three height levels, layout coordinates, area names, the other creature names, stats, abilities, the guide NPC, quest text, items, rewards and the D rank band are [PROPOSED]. The Mountain Colossus is not wired into ranks.json as a rank gate yet. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "rock_isle",
+    "element": "Rock",
+    "displayName": "Rock Isle",
+    "subtitle": "Sunny mesas of the Mountain Colossus",
+    "rankBand": "D",
+    "minRank": "D",
+    "unlockQuest": "",
+    "slot": 5,
+    "seed": 53,
+    "size": 1.0,
+    "kit": "Rock",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.12, "depth": 42,
+        "lobes": [ { "x": 0, "z": 0, "r": 56 }, { "x": 0, "z": -46, "r": 22 }, { "x": -42, "z": -30, "r": 22 }, { "x": 42, "z": -28, "r": 22 }, { "x": -34, "z": 32, "r": 20 }, { "x": 34, "z": 34, "r": 18 } ] }
+    ],
+    "terraces": [
+      { "id": "lower_mesa", "x": 0, "z": 8, "radius": 39, "height": 5.0, "noise": 0.07, "seed": 4, "cliff": 2.0 },
+      { "id": "heartland", "x": 4, "z": 15, "radius": 26, "height": 10.0, "noise": 0.07, "seed": 8, "cliff": 2.0 },
+      { "id": "sanctum", "x": 10, "z": 22, "radius": 13.2, "height": 15.0, "noise": 0.05, "seed": 12, "cliff": 2.0 }
+    ],
+    "ramps": [
+      { "x0": 0, "z0": -37, "x1": 0, "z1": -22, "width": 4.6 },
+      { "x0": -18.62, "z0": -7.62, "x1": -8.02, "z1": 2.98, "width": 4.4 },
+      { "x0": 10, "z0": -0.5, "x1": 10, "z1": 13.5, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [],
+    "paths": [
+      { "width": 3.4, "points": [ 0, -42, 0, -37, 0, -22, -11, -19.5, -18.62, -7.62, -8.02, 2.98, -1, 0, 6, -3.5, 10, -0.5, 10, 13.5 ] },
+      { "width": 2.6, "points": [ -3, -43, -15, -40, -27, -36, -37, -32 ] },
+      { "width": 2.6, "points": [ 3, -43, 15, -40, 27, -36, 37, -33 ] },
+      { "width": 2.4, "points": [ 6, -3.5, 12, -2, 17, 1 ] },
+      { "width": 2.4, "points": [ 0, -22, 5.5, -21 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Sandstone Foothills", "rank": "D", "x": 2, "z": -28, "radius": 34,
+        "spawns": [
+          { "enemy": "stone_tortoise", "count": 2, "x": -34, "z": -26, "radius": 5 },
+          { "enemy": "pebble_armadillo", "count": 3, "x": 24, "z": -40, "radius": 4 },
+          { "enemy": "crystal_golem", "count": 1, "x": 42, "z": -20, "radius": 3 },
+          { "enemy": "pebble_armadillo", "count": 2, "x": -24, "z": -4, "radius": 3 }
+        ] },
+      { "id": "heartland", "displayName": "Mesa Heights", "rank": "D", "x": 0, "z": 8, "radius": 22,
+        "unlock": { "quest": "ri_02_quarry", "hint": "A pile of boulders blocks the west stairs. Mason Brix knows how to clear it." },
+        "barriers": [ { "x": -14.38, "z": -3.38, "yaw": 45.0, "width": 6.4, "style": "boulders" } ],
+        "spawns": [
+          { "enemy": "crystal_golem", "count": 2, "x": -6, "z": 7, "radius": 3 },
+          { "enemy": "stone_tortoise", "count": 2, "x": 18, "z": 4, "radius": 3 }
+        ] },
+      { "id": "sanctum", "displayName": "Colossus Crown", "rank": "D", "x": 10, "z": 22, "radius": 11,
+        "unlock": { "quest": "ri_04_crown", "hint": "Glowing rune-stones seal the last stairs. Explore the isle and bring Mason Brix three Earth Gems." },
+        "barriers": [ { "x": 10, "z": 5.1, "yaw": 0.0, "width": 6.2, "style": "rune_boulders" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "granite_ore", "count": 6, "area": "outskirts" },
+      { "item": "stoneflower", "count": 4, "area": "outskirts" },
+      { "item": "earth_gem", "count": 5, "area": "heartland" },
+      { "item": "stoneflower", "count": 3, "area": "heartland" }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 0, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "balancing_rocks", "label": "Balancing Rocks", "icon": "Rock", "x": -44, "z": -30 },
+      { "id": "crystal_grotto", "label": "Crystal Grotto", "icon": "gem", "x": 44, "z": -32 },
+      { "id": "geode_garden", "label": "Geode Garden", "icon": "gem", "x": 10, "z": -20 },
+      { "id": "old_quarry", "label": "Old Quarry", "icon": "Rock", "x": 20, "z": 4 }
+    ],
+    "npcs": [ { "npc": "mason_brix", "outfit": "Guide", "x": 5.5, "z": -45.5, "yaw": -120, "top": "#B5653A", "trim": "#F2C46B", "hair": "#5A3A24", "accent": "#3FA7A0" } ],
+    "boss": { "enemy": "mountain_colossus", "x": 10, "z": 22, "arenaRadius": 8, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFE8C2", "sunIntensity": 1.45, "sunPitch": 46, "sunYaw": -64,
+      "ambientSky": "#C9CCDC", "ambientEquator": "#E8D6BC", "ambientGround": "#C49A70",
+      "terminator": "#FF9A55", "haze": "#E6D4B6", "fogSun": "#FFDDA8", "fogDensity": 0.0032,
+      "skyZenith": "#3C7CD2", "skyHorizon": "#F0DCBC", "skyWarm": "#FFC98A", "skyGround": "#D8B890",
+      "cloud": "#FFF8EE", "cloudShade": "#D8C0A8", "cloudCover": 0.3, "veil": "#E8D8C0"
+    },
+    "audio": { "ambience": "amb_meadow", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "stone_tortoise", "displayName": "Stone Tortoise", "element": "Rock", "rank": "D",
+      "summary": "A slow, sleepy tortoise with a stone shell and a little flower growing on top. Hides in its shell when it's grumpy.",
+      "bodyPlan": "Quadruped", "size": 1.15,
+      "look": { "primary": "#A8AC7C", "secondary": "#7E7466", "belly": "#E4DABA", "accent": "#BEB098", "eye": "#2A2420",
+                "features": [ "shell", "shortSnout", "noEars", "noTail" ], "bodyLength": 1.1, "bodyWidth": 1.25, "headSize": 1.05, "legLength": 0.45 },
+      "stats": { "health": 125, "power": 10, "defense": 9, "mana": 0, "stamina": 100, "moveSpeed": 2.0 },
+      "aggroRadius": 5.5, "leashRadius": 12.0, "attackAbility": "tortoise_bonk", "abilities": [ "shell_guard" ],
+      "xpReward": 60, "respawnSeconds": 25,
+      "drops": [ { "item": "granite_ore", "chance": 0.4, "min": 1, "max": 1 }, { "item": "stoneflower", "chance": 0.25, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "pebble_armadillo", "displayName": "Pebble Armadillo", "element": "Rock", "rank": "D",
+      "summary": "A small armadillo in banded pebble armour. When it's grumpy it curls into a ball and rolls!",
+      "bodyPlan": "Quadruped", "size": 0.8,
+      "look": { "primary": "#E2B49C", "secondary": "#6A5440", "belly": "#F6E2D2", "accent": "#AE9C80", "eye": "#2A2030",
+                "features": [ "shell", "longSnout", "roundEars" ], "pattern": "stripes", "bodyLength": 1.1, "bodyWidth": 1.05, "headSize": 1.05, "legLength": 0.8, "tailLength": 0.9, "earSize": 0.95 },
+      "stats": { "health": 80, "power": 9, "defense": 7, "mana": 0, "stamina": 100, "moveSpeed": 3.2 },
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "armadillo_nudge", "abilities": [ "pebble_roll" ],
+      "xpReward": 50, "respawnSeconds": 25,
+      "drops": [ { "item": "earth_gem", "chance": 0.2, "min": 1, "max": 1 }, { "item": "granite_ore", "chance": 0.35, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "crystal_golem", "displayName": "Crystal Golem", "element": "Rock", "rank": "D",
+      "summary": "A stocky stone golem with glowing crystals on its shoulders. It tosses sparkly rocks when it's cross.",
+      "bodyPlan": "Brute", "size": 1.35,
+      "look": { "primary": "#A2A4A8", "secondary": "#7A7C82", "belly": "#CACAC6", "accent": "#F2A65A", "eye": "#2E2620", "glow": "#FFC46B",
+                "features": [ "crystals" ], "bodyWidth": 1.05, "headSize": 1.12, "legLength": 0.95 },
+      "stats": { "health": 150, "power": 12, "defense": 8, "mana": 0, "stamina": 100, "moveSpeed": 2.2 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "golem_thump", "abilities": [ "crystal_toss" ],
+      "xpReward": 70, "respawnSeconds": 30,
+      "drops": [ { "item": "earth_gem", "chance": 0.4, "min": 1, "max": 1 }, { "item": "granite_ore", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "mountain_colossus", "displayName": "Mountain Colossus", "element": "Rock", "rank": "D",
+      "summary": "The gentle giant who holds Rock Isle together. Little peaks grow on its back, and its back aches, so it's very grumpy.",
+      "bodyPlan": "Brute", "size": 2.9, "isBoss": true, "guardianId": "mountain_colossus",
+      "calmLine": "lets out a deep, rumbly yawn and settles down like a sleepy hill. Rock Isle is calm again!",
+      "look": { "primary": "#C8A478", "secondary": "#8C684A", "belly": "#E6CDA6", "accent": "#F2A65A", "eye": "#33261A", "glow": "#FFC46B",
+                "features": [], "bodyWidth": 1.3, "headSize": 0.95, "legLength": 1.1 },
+      "stats": { "health": 950, "power": 13, "defense": 8, "mana": 0, "stamina": 100, "moveSpeed": 2.0 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "colossus_swipe", "abilities": [ "mountain_slam", "boulder_toss" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_toss" ] },
+        { "hpBelow": 0.66, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_toss", "boulder_rain" ], "summon": "pebble_armadillo", "summonCount": 2, "banner": "Pebble Armadillos come rolling in to help!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_rain", "quake_ring" ], "shield": true, "shieldHp": 180, "hazard": "boulder_toss", "hazardEvery": 7, "banner": "The Colossus pulls on its rock armour! Break the armour first.", "speedMultiplier": 0.95 }
+      ],
+      "xpReward": 650, "respawnSeconds": 99999,
+      "drops": [ { "item": "earth_gem", "chance": 1.0, "min": 2, "max": 3 }, { "item": "granite_ore", "chance": 1.0, "min": 2, "max": 3 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "tortoise_bonk", "displayName": "Bonk", "element": "Rock", "kind": "Melee", "power": 8, "cooldown": 1.8, "range": 1.3, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A slow, sleepy head-bonk." },
+    { "id": "shell_guard", "displayName": "Shell Guard", "element": "Rock", "kind": "Shield", "power": 18, "cooldown": 12, "range": 0, "windup": 0.6, "radius": 0, "duration": 5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Pulls into its shell for a moment. Wait it out!" },
+    { "id": "armadillo_nudge", "displayName": "Nudge", "element": "Rock", "kind": "Melee", "power": 7, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A pointy-nosed nudge." },
+    { "id": "pebble_roll", "displayName": "Pebble Roll", "element": "Rock", "kind": "Line", "power": 12, "cooldown": 7, "range": 6.5, "width": 1.4, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Curls into a ball and rolls in a straight line. Step aside!" },
+    { "id": "golem_thump", "displayName": "Thump", "element": "Rock", "kind": "Melee", "power": 11, "cooldown": 1.9, "range": 1.6, "windup": 0.6, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "A heavy stone thump." },
+    { "id": "crystal_toss", "displayName": "Crystal Toss", "element": "Rock", "kind": "AreaAtTarget", "power": 14, "cooldown": 7.5, "range": 7, "windup": 1.2, "radius": 1.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Tosses a chunk of crystal onto a glowing circle." },
+    { "id": "colossus_swipe", "displayName": "Big Swipe", "element": "Rock", "kind": "Melee", "power": 15, "cooldown": 1.9, "range": 2.8, "windup": 0.75, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "A big, slow swipe of a stony hand." },
+    { "id": "mountain_slam", "displayName": "Mountain Slam", "element": "Rock", "kind": "AreaAroundSelf", "power": 17, "cooldown": 6.5, "range": 0, "windup": 1.4, "radius": 4.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Lifts both fists and slams the ground. Get out of the big ring!" },
+    { "id": "boulder_toss", "displayName": "Boulder Toss", "element": "Rock", "kind": "AreaAtTarget", "power": 15, "cooldown": 7, "range": 13, "windup": 1.5, "radius": 2.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Throws a big boulder onto a glowing circle." },
+    { "id": "boulder_rain", "displayName": "Boulder Rain", "element": "Rock", "kind": "MultiArea", "power": 13, "cooldown": 9, "range": 14, "windup": 1.5, "radius": 2.0, "count": 4, "spread": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Boulders tumble down onto four glowing circles." },
+    { "id": "quake_ring", "displayName": "Quake Ring", "element": "Rock", "kind": "Knockback", "power": 12, "cooldown": 10, "range": 0, "windup": 1.3, "radius": 4.8, "knockback": 3.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Rock", "description": "Stomps so hard that everyone gets pushed back." }
+  ],
+  "items": [
+    { "id": "granite_ore", "displayName": "Granite Ore", "description": "A chunk of speckled stone with shiny golden flecks inside.", "type": "Material", "element": "Rock", "rarity": "Common", "stackLimit": 20, "value": 7, "icon": "Rock", "node": "ore", "nodeColor": "#E8B44A", "nodeGlow": "#FFD27A" },
+    { "id": "earth_gem", "displayName": "Earth Gem", "description": "A warm amber gem. It feels like sunshine on a rock.", "type": "Material", "element": "Rock", "rarity": "Uncommon", "stackLimit": 20, "value": 12, "icon": "gem", "node": "crystal", "nodeColor": "#F2963E", "nodeGlow": "#FFD27A" },
+    { "id": "stoneflower", "displayName": "Stoneflower", "description": "A tough little flower that grows right out of the rock.", "type": "Material", "element": "Rock", "rarity": "Common", "stackLimit": 20, "value": 7, "icon": "flower", "node": "flower", "nodeColor": "#F28FA8", "nodeGlow": "#FFE38A" },
+    { "id": "colossus_heartstone", "displayName": "Colossus Heart-Stone", "description": "A smooth, warm stone the Mountain Colossus gave you. It feels like a tiny heartbeat.", "type": "Material", "element": "Rock", "rarity": "Rare", "stackLimit": 20, "value": 45, "icon": "gem" }
+  ],
+  "npcs": [
+    { "id": "mason_brix", "displayName": "Mason Brix", "role": "Rock Isle Guide", "voicePitch": 0.95, "idleDialogue": "brix_idle" }
+  ],
+  "quests": [
+    { "id": "ri_01_arrive", "title": "Hello, Rock Isle!", "category": "Story", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "Meet Mason Brix by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "ri_02_quarry",
+      "prereqZone": "rock_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "mason_brix", "count": 1, "text": "Talk to Mason Brix", "dialogue": "brix_intro" } ],
+      "rewardXp": 60, "rewardCoins": 20, "rewardItems": [], "rewardBond": 0 },
+    { "id": "ri_02_quarry", "title": "Rocks and Rollers", "category": "Story", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "Help Brix: collect Granite Ore to fix the old stairs and calm the grumpy creatures of the Foothills.",
+      "startDialogue": "brix_quarry", "completeDialogue": "brix_quarry_done", "turnInNpc": "mason_brix", "next": "ri_03_heights",
+      "objectives": [
+        { "type": "Gather", "target": "granite_ore", "count": 4, "text": "Collect Granite Ore", "location": "rock_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:rock_isle", "count": 4, "text": "Calm grumpy creatures on Rock Isle" } ],
+      "rewardXp": 200, "rewardCoins": 50, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ri_03_heights", "title": "Up the Mesa", "category": "Story", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "The boulders are gone! Climb up to the Mesa Heights.",
+      "startDialogue": "brix_heights", "completeDialogue": "brix_heights_done", "turnInNpc": "mason_brix", "next": "ri_04_crown",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore the Mesa Heights", "location": "rock_isle:heartland" },
+        { "type": "Gather", "target": "stoneflower", "count": 3, "text": "Pick Stoneflowers", "location": "rock_isle:heartland" },
+        { "type": "Defeat", "target": "crystal_golem", "count": 2, "text": "Calm Crystal Golems" } ],
+      "rewardXp": 240, "rewardCoins": 55, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ri_04_crown", "title": "The Colossus Crown", "category": "Story", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "Chase away the mist by exploring Rock Isle, and bring Brix three Earth Gems to wake the rune-stones.",
+      "startDialogue": "brix_crown", "completeDialogue": "brix_crown_done", "turnInNpc": "mason_brix", "next": "ri_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "rock_isle", "count": 60, "text": "Explore Rock Isle" },
+        { "type": "Deliver", "target": "earth_gem", "count": 3, "text": "Bring Brix 3 Earth Gems" } ],
+      "rewardXp": 220, "rewardCoins": 60, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ri_05_guardian", "title": "The Mountain Colossus", "category": "Story", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "The Mountain Colossus has a sore back and a very rocky mood. Calm it on the Colossus Crown at the top of the isle.",
+      "startDialogue": "brix_guardian", "completeDialogue": "brix_guardian_done", "turnInNpc": "mason_brix", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "mountain_colossus", "count": 1, "text": "Calm the Mountain Colossus", "location": "rock_isle:boss_arena" } ],
+      "rewardXp": 450, "rewardCoins": 120, "rewardItems": [ { "item": "colossus_heartstone", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "ri_s1_tortoises", "title": "Tortoise Traffic", "category": "Side", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "The Stone Tortoises keep napping in the middle of the paths. Calm a few of them so they wander off.",
+      "startDialogue": "brix_tortoises", "completeDialogue": "brix_tortoises_done", "turnInNpc": "mason_brix", "next": "",
+      "prereqQuests": [ "ri_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "stone_tortoise", "count": 3, "text": "Calm Stone Tortoises" } ],
+      "rewardXp": 120, "rewardCoins": 35, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "ri_s2_flowers", "title": "A Stoneflower Bouquet", "category": "Side", "giver": "mason_brix", "zone": "rock_isle",
+      "summary": "Brix wants to give his grandma a bouquet. Bring him five Stoneflowers.",
+      "startDialogue": "brix_flowers", "completeDialogue": "brix_flowers_done", "turnInNpc": "mason_brix", "next": "",
+      "prereqQuests": [ "ri_03_heights" ],
+      "objectives": [ { "type": "Deliver", "target": "stoneflower", "count": 5, "text": "Bring Brix 5 Stoneflowers" } ],
+      "rewardXp": 110, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "brix_intro", "lines": [
+      { "speaker": "mason_brix", "text": "Well, hello there! A tamer from Mother Island! Welcome to Rock Isle. I'm Brix, the mason." },
+      { "speaker": "mason_brix", "text": "And who's this? {dragon}! What a sturdy little friend. You two will fit right in." },
+      { "speaker": "dragon", "text": "*happy rumble*" },
+      { "speaker": "mason_brix", "text": "Rock Isle is all stairs and mesas. The mist hides the high ones until you climb them. Ready to explore?" } ], "choices": [] },
+    { "id": "brix_quarry", "lines": [
+      { "speaker": "mason_brix", "text": "The creatures down here are grumpy and rolling about everywhere. Could you and {dragon} calm a few of them?" },
+      { "speaker": "mason_brix", "text": "And please collect some Granite Ore for me. I need it to fix the old stairs." } ], "choices": [] },
+    { "id": "brix_quarry_done", "lines": [
+      { "speaker": "mason_brix", "text": "Perfect! I've cleared the boulders off the west stairs." },
+      { "speaker": "mason_brix", "text": "Up you go to the Mesa Heights. Watch out for the Crystal Golems. They toss sparkly rocks!" } ], "choices": [] },
+    { "id": "brix_heights", "lines": [
+      { "speaker": "mason_brix", "text": "The Mesa Heights are the oldest stones on the isle. Tough little Stoneflowers grow up there." },
+      { "speaker": "mason_brix", "text": "Bring me three, and calm two Crystal Golems. Gently now!" } ], "choices": [] },
+    { "id": "brix_heights_done", "lines": [
+      { "speaker": "mason_brix", "text": "Stoneflowers! They're tougher than they look. Just like you, {player}." } ], "choices": [] },
+    { "id": "brix_crown", "lines": [
+      { "speaker": "mason_brix", "text": "At the very top is the Colossus Crown. A pile of glowing rune-stones blocks the last stairs." },
+      { "speaker": "mason_brix", "text": "Explore most of the isle and bring me three Earth Gems. Their warmth wakes up the rune-stones." } ], "choices": [] },
+    { "id": "brix_crown_done", "lines": [
+      { "speaker": "mason_brix", "text": "The rune-stones are rolling aside. The Mountain Colossus is up there... and it's in a very rocky mood." } ], "choices": [] },
+    { "id": "brix_guardian", "lines": [
+      { "speaker": "mason_brix", "text": "The Colossus holds up the whole mountain, but its back aches, and that makes it grumpy." },
+      { "speaker": "mason_brix", "text": "When it lifts its fists, run out of the big ring! If it puts on rock armour, break the armour first." } ], "choices": [] },
+    { "id": "brix_guardian_done", "lines": [
+      { "speaker": "mason_brix", "text": "You calmed the Mountain Colossus! Hear that? The whole isle is humming like a happy hill." },
+      { "speaker": "mason_brix", "text": "It gave you its Heart-Stone. That's a big thank-you from a big friend." },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "brix_tortoises", "lines": [
+      { "speaker": "mason_brix", "text": "The Stone Tortoises keep napping in the middle of the paths! Could you calm three of them? If one hides in its shell, just wait a moment." } ], "choices": [] },
+    { "id": "brix_tortoises_done", "lines": [
+      { "speaker": "mason_brix", "text": "The paths are clear! Here, a few treats for {dragon}." } ], "choices": [] },
+    { "id": "brix_flowers", "lines": [
+      { "speaker": "mason_brix", "text": "My grandma loves Stoneflowers. Could you bring me five for a little bouquet?" } ], "choices": [] },
+    { "id": "brix_flowers_done", "lines": [
+      { "speaker": "mason_brix", "text": "Oh, they're perfect! She'll be so happy. Thank you!" } ], "choices": [] },
+    { "id": "brix_idle", "lines": [
+      { "speaker": "mason_brix", "text": "The mist clears wherever you walk. Your map (M) shows which mesas you've explored." } ], "choices": [] }
+  ],
+  "shops": []
+}
