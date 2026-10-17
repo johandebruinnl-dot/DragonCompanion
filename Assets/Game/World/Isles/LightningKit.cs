@@ -517,6 +517,24 @@ namespace DragonCompanion
             for (int s = -1; s <= 1; s += 2)
                 PropFactory.Spawn("Tip", Ball, TipGlow, new Vector3(s * hw, 4.25f, 0), Quaternion.identity, Vector3.one * 1.3f, parent, false);
             // Shimmering curtain of storm light (layered additive sheets).
+            // A fence of glowing zig-zag bolts: solid geometry, so the wall reads from the top-down camera too.
+            var bolts = new MeshBuilder();
+            int nb = Mathf.Max(4, Mathf.RoundToInt(b.width / 0.7f));
+            for (int i = 0; i < nb; i++)
+            {
+                float x = Mathf.Lerp(-hw + 0.6f, hw - 0.6f, i / (float)(nb - 1));
+                var pts = new List<Vector3>(); var rad = new List<float>();
+                for (int k = 0; k <= 6; k++)
+                {
+                    float y = 0.3f + k * 0.55f;
+                    pts.Add(new Vector3(x + (k % 2 == 0 ? -0.13f : 0.13f) * (k == 0 || k == 6 ? 0f : 1f), y, (k % 2 == 0 ? 0.06f : -0.06f)));
+                    rad.Add(k == 6 ? 0.02f : 0.065f);
+                }
+                bolts.Tube(pts, rad, 5, (t, u) => Color.white, true, true);
+            }
+            bolts.Tube(new List<Vector3> { new Vector3(-hw + 0.3f, 3.75f, 0), new Vector3(0, 3.95f, 0), new Vector3(hw - 0.3f, 3.75f, 0) }, new List<float> { 0.05f, 0.07f, 0.05f }, 6, (t, u) => Color.white, true, true);
+            var fence = PropFactory.Spawn("BoltFence", bolts.ToMesh("light_bolt_fence"), TipGlow, Vector3.zero, Quaternion.identity, Vector3.one, parent, false);
+            fence.AddComponent<LightningKitPulse>();
             // A soft glowing oval sheet (UVs span the whole quad so the soft-circle texture fills it), three layers deep.
             var sheet = new MeshBuilder();
             for (int k = 0; k < 3; k++)

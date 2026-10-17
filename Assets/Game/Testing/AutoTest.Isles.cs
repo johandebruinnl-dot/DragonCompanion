@@ -85,6 +85,7 @@ namespace DragonCompanion
             // Isles above rank F are reviewed in explorer mode; Forest Isle must open by the real rules.
             // Rank decides fights, so the test team visits each isle at that isle's own rank (restored afterwards).
             Rank homeRank = _s.Progress.Rank;
+            int homeStage = _s.Evolution.Stage;   // the save/load step re-advances the life stage to the isle's rank
             if (isle.MinRank > homeRank) SetTestRank(isle.MinRank);
             bool explorer = !string.IsNullOrEmpty(isle.unlockQuest) && _s.Quests.Get(isle.unlockQuest)?.State != QuestState.Completed;
             _s.SetExplorerMode(explorer);
@@ -359,7 +360,7 @@ namespace DragonCompanion
             yield return Shot($"42_{tag}_return_portal");
             _s.Travel(MotherIslandLayout.ZoneId);
             yield return WaitTravel();
-            if (_s.Progress.Rank != homeRank) SetTestRank(homeRank);
+            if (_s.Progress.Rank != homeRank) { _s.Evolution.Restore(homeStage, homeRank); SetTestRank(homeRank); }
             Check($"[{tag}] return portal brings you home and the isle is unloaded", _s.ZoneId == MotherIslandLayout.ZoneId && _s.CurrentIsle == null &&
                 !_s.Enemies.Any(x => x != null && x.ZoneId == isle.id) && ZoneRegistry.Get(isle.id) == null);
         }

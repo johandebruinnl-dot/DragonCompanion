@@ -6,6 +6,8 @@ element and the children's-mode rule.
 - **Slot:** 7, at x = 21000.
 - **Rank band:** B (minRank B). The Tempest Sovereign is recorded as a guardian (`tempest_sovereign`) but isn't a
   rank gate in `ranks.json` yet.
+- **Rank:** every area, every creature and the guardian are rank B. Rank decides fights, so creatures are
+  only beatable at rank B and up; equal-rank fights play like rank-F fights with the base stats in the file.
 - **Files:** `Resources/Data/Isles/lightning.json`, `World/Isles/LightningKit.cs`,
   `Enemies/Creatures/LightningCreatures.cs`.
 
@@ -42,8 +44,8 @@ small, friendly crackles.
   - The Rod Circle: eight rods arcing to each other round a crystal on a stone disc.
   - The Storm Pools: glowing puddles and crystals.
   - The Crystal Grove: a ring of big crystals.
-- **Barriers:** storm walls, made of two copper rod-posts, a pulsing curtain of storm light and arcs jumping between
-  the posts.
+- **Barriers:** storm walls, made of two copper rod-posts, a fence of glowing zig-zag bolts (it reads from the top-down
+  camera), a pulsing curtain of storm light and arcs jumping between the posts.
 - **Arena:** ten lightning rods with crystals that arc to their neighbours (the ramp mouth is left open), a glowing
   zig-zag ring with six little lightning bolts in the floor, and a copper railing round the throne. The railing has
   boundary colliders, so knockbacks can't push you off; the ramp mouth stays open.

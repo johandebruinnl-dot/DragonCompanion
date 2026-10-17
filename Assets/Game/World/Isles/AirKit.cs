@@ -342,7 +342,7 @@ namespace DragonCompanion
             {
                 if (!ctx.TryRandomPoint(1.7f, out var p, 1.8f)) continue;
                 float pick = rng.Value, yaw = rng.Range(0f, 360f);
-                if (pick >= 0.28f && pick < 0.64f && NearSpawn(ctx, p, 1f)) pick = 0.7f;   // only low props in creature clearings
+                if (pick < 0.64f && NearSpawn(ctx, p, 1f)) pick = 0.7f;   // only low props in creature clearings
                 if (pick < 0.28f) ctx.Prop("CloudPuff", CloudPuff(rng.Range(0, 3)), soft, p, yaw, rng.Range(0.7f, 1.4f), 0f, 0.1f);
                 else if (pick < 0.40f)
                 {
@@ -650,6 +650,23 @@ namespace DragonCompanion
             {
                 PropFactory.Spawn("Orb", Orb, OrbGlow, new Vector3(s * hw, 4.3f, 0), Quaternion.identity, Vector3.one * 1.1f, parent, false);
                 PropFactory.Spawn("Feather", FeatherMesh(1.2f), Soft, new Vector3(s * hw, 3.9f, -0.25f), Quaternion.Euler(-20f, 0, -s * 25f), Vector3.one, parent);
+            }
+            // Three striped mini-tornadoes spin in the gap (solid, so the wall reads from the top-down camera too).
+            var funnel = Cached("funnel", () =>
+            {
+                var fb = new MeshBuilder();
+                fb.Lathe(new List<Vector2> { new Vector2(0.12f, 0f), new Vector2(0.22f, 0.6f), new Vector2(0.42f, 1.6f), new Vector2(0.7f, 2.7f), new Vector2(0.95f, 3.5f), new Vector2(0.8f, 3.7f) }, 20,
+                    (t, u) => Mathf.Repeat(u * 4f + t * 1.5f, 1f) < 0.45f ? Color.white : H("#B8DCFA"));
+                return fb;
+            });
+            var funnelMat = MaterialLibrary.Toon("air_funnel", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.5f, Paint = 0.3f, Translucency = 0.4f, RampSmooth = 0.3f, DoubleSided = true, Rim = new Color(1f, 1f, 1f, 0.4f) });
+            for (int k = 0; k < 3; k++)
+            {
+                float x = (k - 1) * (hw - 0.9f) * 0.75f;
+                var go = PropFactory.Spawn("Tornado", funnel, funnelMat, new Vector3(x, 0.15f, (k - 1) * 0.1f), Quaternion.identity, Vector3.one * (k == 1 ? 1f : 0.85f), parent);
+                var spin = go.AddComponent<Spin>();
+                spin.AroundUp = true;
+                spin.Speed = k % 2 == 0 ? 220f : -260f;
             }
             // Spinning rings of wind fill the gap.
             var swirl = Cached("swirl", () =>

@@ -6,6 +6,8 @@ the children's-mode rule.
 - **Slot:** 8, at x = 24000.
 - **Rank band:** A (minRank A). The Skywatcher is recorded as a guardian (`skywatcher`) but isn't a rank gate in
   `ranks.json` yet.
+- **Rank:** every area, every creature and the guardian are rank A. Rank decides fights, so creatures are
+  only beatable at rank A and up; equal-rank fights play like rank-F fights with the base stats in the file.
 - **Files:** `Resources/Data/Isles/air.json`, `World/Isles/AirKit.cs`, `Enemies/Creatures/AirCreatures.cs`.
 
 ## Layout: four floating landmasses
@@ -52,8 +54,8 @@ paths lead over the plank bridges to the west and east isles.
   - The Sky Lily Garden: a ring wall, a fountain and decorative lilies.
   - The Great Pinwheel: a 2.4 m pinwheel on a striped pole.
   - The Feather Stones: columns with giant feathers round a floating orb.
-- **Barriers:** wind walls, made of two white pillars with glowing orbs and feathers, three spinning swirl rings and
-  wind streaks.
+- **Barriers:** wind walls, made of two white pillars with glowing orbs and feathers, three spinning striped
+  mini-tornadoes (they read from the top-down camera), spinning swirl rings and wind streaks.
 - **Arena:** ten white columns with floating orbs, feathers and chimes (the ramp mouth is left open), a wind rose laid
   into the floor, and a white stone balustrade round the perch. The balustrade has boundary colliders, because Great
   Gust (a knockback) pushed the tamer off the perch in the first test run.

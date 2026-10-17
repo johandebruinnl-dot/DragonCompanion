@@ -6,6 +6,8 @@ element and the children's-mode rule.
 - **Slot:** 6, at x = 18000.
 - **Rank band:** C (minRank C). The Grand Gearkeeper is recorded as a guardian (`grand_gearkeeper`) but isn't a rank
   gate in `ranks.json` yet; that belongs to the integration step.
+- **Rank:** every area, every creature and the guardian are rank C. Rank decides fights, so creatures are
+  only beatable at rank C and up; equal-rank fights play like rank-F fights with the base stats in the file.
 - **Files:** `Resources/Data/Isles/mechanical.json`, `World/Isles/MechanicalKit.cs`,
   `Enemies/Creatures/MechanicalCreatures.cs`.
 
