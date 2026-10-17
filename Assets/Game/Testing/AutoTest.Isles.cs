@@ -104,6 +104,9 @@ namespace DragonCompanion
                 yield return Shot("31_waystone");
             }
             bool started = _s.Travel(isle.id);
+            // Explorer mode only lets the trip through: the isle builds with its barriers closed, so the unlock
+            // stage below is tested on every isle (the barrier step turns it back on if the quest can't open one).
+            if (explorer) _s.SetExplorerMode(false);
             yield return WaitTravel();
             Check($"[{tag}] travel builds the isle and arrives", started && _s.ZoneId == isle.id && _s.CurrentIsle != null && IslandBuilder.InsideIsland(_s.Player.transform.position, 0f),
                 $"zone {_s.ZoneId}, build {_s.LastBuildSeconds:0.00}s");
@@ -271,6 +274,9 @@ namespace DragonCompanion
             // ---- height levels: plateau tops are reachable on the NavMesh from the arrival
             if (shape.Plateaus.Count > 0)
             {
+                // This checks the ramps, not the unlock stages: open every barrier that is still closed first.
+                _s.SetExplorerMode(true);
+                yield return Wait(1.5f);
                 var top = shape.Plateaus[shape.Plateaus.Count - 1];
                 Vector3 topW = shape.OnGroundLocal(top.C.x, top.C.y);
                 var path = new UnityEngine.AI.NavMeshPath();

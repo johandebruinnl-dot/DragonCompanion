@@ -1,0 +1,246 @@
+{
+  "_status": "Ice Isle (slot 3). The element, the snowfield / blue ice / crystal look, the creature families (ice wisps, snow beasts), the material families (frost petals, crystalline shards, blue gems) and the Glacial Sentinel name come from the brief. Layout coordinates, area names, creature names, stats, abilities, guardian phases, the guide NPC (Scout Juniper), quest text, item names (Frost Petal, Ice Shard, Glacial Gem, Sentinel's Snowflake), rewards and the E rank band are [PROPOSED]. Barriers sit partway up their ramps (not at the foot) so they cannot be walked around. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "ice_isle",
+    "element": "Ice",
+    "displayName": "Ice Isle",
+    "subtitle": "Sparkling snowfields of the Glacial Sentinel",
+    "rankBand": "E",
+    "minRank": "E",
+    "unlockQuest": "",
+    "slot": 3,
+    "seed": 33,
+    "size": 1.0,
+    "kit": "Ice",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.13, "depth": 34,
+        "lobes": [ { "x": 0, "z": 0, "r": 46 }, { "x": -8, "z": -36, "r": 27 }, { "x": 32, "z": -16, "r": 26 }, { "x": -34, "z": -6, "r": 27 }, { "x": -28, "z": 30, "r": 25 }, { "x": 28, "z": 30, "r": 25 }, { "x": 4, "z": 44, "r": 20 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": 0, "z": 12, "radius": 28, "height": 4.5, "noise": 0.08, "seed": 5, "cliff": 1.8 },
+      { "id": "sanctum", "x": 2, "z": 23, "radius": 12, "height": 9.0, "noise": 0.06, "seed": 8, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": -14, "z0": -19, "x1": -9, "z1": -7, "width": 4.5 },
+      { "x0": 20.5, "z0": 17.5, "x1": 8.5, "z1": 22.5, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [
+      { "x": -38, "z": -10, "r": 8 },
+      { "x": -14, "z": 18, "r": 4 },
+      { "x": 30, "z": 34, "r": 5 }
+    ],
+    "paths": [
+      { "width": 3.2, "points": [ -8, -43, -10, -34, -14, -26, -14, -19, -9, -7, -3, 0, 6, 4, 14, 8, 20, 12, 20.5, 17.5, 8.5, 22.5 ] },
+      { "width": 2.6, "points": [ -10, -34, -20, -30, -28, -22, -32, -16 ] },
+      { "width": 2.6, "points": [ -10, -34, 2, -34, 14, -29, 25, -21, 31, -16 ] },
+      { "width": 2.4, "points": [ -3, 0, -9, 8, -12, 13 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Snowdrift Outskirts", "rank": "E", "x": -4, "z": -30, "radius": 32,
+        "spawns": [
+          { "enemy": "frost_wolf_pup", "count": 3, "x": -22, "z": -30, "radius": 5 },
+          { "enemy": "snowpuff_cub", "count": 2, "x": 16, "z": -34, "radius": 4 },
+          { "enemy": "frost_wolf_pup", "count": 2, "x": -38, "z": 4, "radius": 4 }
+        ] },
+      { "id": "heartland", "displayName": "Frostpine Heartland", "rank": "E", "x": 0, "z": 8, "radius": 24,
+        "unlock": { "quest": "ice_02_frost", "hint": "A thick wall of ice blocks the ramp. Scout Juniper knows how to melt a way through." },
+        "barriers": [ { "x": -12.1, "z": -14.44, "yaw": 22.6, "width": 6.6, "style": "icewall" } ],
+        "spawns": [
+          { "enemy": "enchanted_snowman", "count": 3, "x": 14, "z": 0, "radius": 4 },
+          { "enemy": "snowpuff_cub", "count": 2, "x": -16, "z": 4, "radius": 4 },
+          { "enemy": "enchanted_snowman", "count": 2, "x": -12, "z": 28, "radius": 3 }
+        ] },
+      { "id": "sanctum", "displayName": "Glacier Sanctum", "rank": "E", "x": 2, "z": 23, "radius": 11,
+        "unlock": { "quest": "ice_04_gems", "hint": "A frozen gate of glittering ice seals the Glacier. Explore the isle and bring Scout Juniper two Glacial Gems." },
+        "barriers": [ { "x": 15.1, "z": 19.75, "yaw": -67.4, "width": 6.4, "style": "frostgate" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "frost_petal", "count": 3, "x": -22, "z": -28, "radius": 9 },
+      { "item": "frost_petal", "count": 3, "x": 18, "z": -30, "radius": 9 },
+      { "item": "frost_petal", "count": 2, "x": -36, "z": 8, "radius": 6 },
+      { "item": "ice_shard", "count": 5, "area": "heartland" },
+      { "item": "glacial_gem", "count": 4, "area": "heartland" },
+      { "item": "glacial_gem", "count": 2, "x": 40, "z": -12, "radius": 5 }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": -8, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "frozen_pond", "label": "Frozen Pond", "icon": "Ice", "x": -38, "z": -10 },
+      { "id": "crystal_hollow", "label": "Crystal Hollow", "icon": "gem", "x": 38, "z": -13 },
+      { "id": "frost_spire", "label": "Frost Spire", "icon": "Ice", "x": -14, "z": 18 },
+      { "id": "snowpuff_den", "label": "Snowpuff Den", "icon": "star", "x": 30, "z": 34 }
+    ],
+    "npcs": [ { "npc": "scout_juniper", "outfit": "Guide", "x": -2.5, "z": -45.5, "yaw": -70, "top": "#3E7FC0", "trim": "#EEF7FF", "hair": "#E8C890", "accent": "#86E0FF" } ],
+    "boss": { "enemy": "glacial_sentinel", "x": 2, "z": 23, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFF2E2", "sunIntensity": 1.25, "sunPitch": 36, "sunYaw": -58,
+      "ambientSky": "#A6CCF0", "ambientEquator": "#CCDEF0", "ambientGround": "#9EB2CC",
+      "terminator": "#FFB49A", "haze": "#BAD4EE", "fogSun": "#FFEAD6", "fogDensity": 0.0038,
+      "skyZenith": "#3E74C6", "skyHorizon": "#CDE4F8", "skyWarm": "#FFE4CC", "skyGround": "#A4C6EA",
+      "cloud": "#FFFFFF", "cloudShade": "#B6CAE6", "cloudCover": 0.55, "veil": "#DCE8F4"
+    },
+    "audio": { "ambience": "amb_meadow", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "frost_wolf_pup", "displayName": "Frost Wolf Pup", "element": "Ice", "rank": "E",
+      "summary": "A playful wolf pup with a frosty white ruff and pointy ears. It pounces at anything that moves.",
+      "bodyPlan": "Quadruped", "size": 0.9,
+      "look": { "primary": "#7C889C", "secondary": "#4E5A70", "belly": "#FFFFFF", "accent": "#8AD4FF", "eye": "#1E3A6A",
+                "features": [ "fluffyTail" ], "bodyLength": 0.92, "bodyWidth": 0.92, "headSize": 1.25, "legLength": 0.95, "tailLength": 1.25, "earSize": 1.4 },
+      "stats": { "health": 60, "power": 9, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 3.5 },
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "pup_nip", "abilities": [ "snow_pounce" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "frost_petal", "chance": 0.45, "min": 1, "max": 1 }, { "item": "ice_shard", "chance": 0.1, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "snowpuff_cub", "displayName": "Snowpuff Bear Cub", "element": "Ice", "rank": "E",
+      "summary": "A round, fluffy bear cub in a red scarf. It loves snowball fights a little too much.",
+      "bodyPlan": "Quadruped", "size": 1.0,
+      "look": { "primary": "#F6F0E6", "secondary": "#D6C8B6", "belly": "#FFFFFF", "accent": "#E8504A", "eye": "#22304A",
+                "features": [ "roundEars", "shortSnout", "fluffyTail" ], "bodyLength": 0.85, "bodyWidth": 1.35, "headSize": 1.3, "legLength": 0.6, "tailLength": 0.4, "earSize": 1.25 },
+      "stats": { "health": 85, "power": 9, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.6 },
+      "aggroRadius": 6.0, "leashRadius": 13.0, "attackAbility": "cub_swat", "abilities": [ "snowball_toss" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "ice_shard", "chance": 0.3, "min": 1, "max": 1 }, { "item": "frost_petal", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "enchanted_snowman", "displayName": "Enchanted Snowman", "element": "Ice", "rank": "E",
+      "summary": "A snowman that woke up one frosty morning. Carrot nose, coal buttons, woolly hat and a mighty throwing arm.",
+      "bodyPlan": "Brute", "size": 1.25,
+      "look": { "primary": "#FAFCFF", "secondary": "#E4EDF7", "belly": "#FFFFFF", "accent": "#FF8A2A", "eye": "#20242E",
+                "features": [ "snowCap" ], "bodyWidth": 1.15, "headSize": 1.2, "legLength": 0.55 },
+      "stats": { "health": 90, "power": 10, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.0 },
+      "aggroRadius": 6.0, "leashRadius": 12.0, "attackAbility": "snowman_bonk", "abilities": [ "snowball_volley" ],
+      "xpReward": 40, "respawnSeconds": 25,
+      "drops": [ { "item": "ice_shard", "chance": 0.35, "min": 1, "max": 1 }, { "item": "glacial_gem", "chance": 0.15, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "glacial_sentinel", "displayName": "Glacial Sentinel", "element": "Ice", "rank": "E",
+      "summary": "The ancient ice giant who guards Ice Isle. Crystal shards grow from its shoulders like a frozen crown.",
+      "bodyPlan": "Brute", "size": 2.7, "isBoss": true, "guardianId": "glacial_sentinel",
+      "calmLine": "lowers its icy arms and lets the snow settle softly. Ice Isle is calm again!",
+      "look": { "primary": "#9CCBF0", "secondary": "#5E8EC0", "belly": "#E6F6FF", "accent": "#D8F6FF", "eye": "#E8FCFF", "glow": "#86E0FF",
+                "features": [ "crystals", "glowEyes", "horns" ], "bodyWidth": 1.2, "headSize": 1.0, "legLength": 1.0 },
+      "stats": { "health": 720, "power": 13, "defense": 7, "mana": 0, "stamina": 100, "moveSpeed": 2.0 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "sentinel_slam", "abilities": [ "frost_wave" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "sentinel_slam", "frost_wave" ] },
+        { "hpBelow": 0.66, "abilities": [ "sentinel_slam", "frost_wave", "glacier_line" ], "hazard": "icicle_rain", "hazardEvery": 7, "summon": "snowpuff_cub", "summonCount": 2, "banner": "Icicles start to fall, and Snowpuff Cubs tumble in to help!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "sentinel_slam", "frost_wave", "glacier_line", "frost_stomp" ], "hazard": "icicle_rain", "hazardEvery": 6, "shield": true, "shieldHp": 150, "banner": "The Sentinel hides behind a shield of ice! Keep going to crack it!", "speedMultiplier": 1.2 }
+      ],
+      "xpReward": 500, "respawnSeconds": 99999,
+      "drops": [ { "item": "ice_shard", "chance": 1.0, "min": 2, "max": 3 }, { "item": "glacial_gem", "chance": 1.0, "min": 2, "max": 2 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "pup_nip", "displayName": "Nip", "element": "Ice", "kind": "Melee", "power": 8, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A playful nip." },
+    { "id": "snow_pounce", "displayName": "Snow Pounce", "element": "Ice", "kind": "Line", "power": 11, "cooldown": 7, "range": 5, "width": 1.5, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "Wiggles its tail, then pounces straight ahead. Step aside!" },
+    { "id": "cub_swat", "displayName": "Fluffy Swat", "element": "Ice", "kind": "Melee", "power": 9, "cooldown": 1.7, "range": 1.3, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A clumsy, fluffy swat." },
+    { "id": "snowball_toss", "displayName": "Snowball", "element": "Ice", "kind": "Projectile", "power": 9, "cooldown": 3.2, "range": 8, "windup": 0.6, "radius": 0.7, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 9, "icon": "Ice", "description": "A soft, fluffy snowball." },
+    { "id": "snowman_bonk", "displayName": "Snowy Bonk", "element": "Ice", "kind": "Melee", "power": 10, "cooldown": 1.9, "range": 1.5, "windup": 0.6, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "A bonk with a big snowy arm." },
+    { "id": "snowball_volley", "displayName": "Snowball Volley", "element": "Ice", "kind": "MultiArea", "power": 9, "cooldown": 8, "range": 10, "windup": 1.2, "radius": 1.4, "count": 3, "spread": 3, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "Throws three snowballs high in the air. Watch for the circles!" },
+    { "id": "sentinel_slam", "displayName": "Glacier Fist", "element": "Ice", "kind": "Melee", "power": 14, "cooldown": 1.9, "range": 2.6, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "A heavy, icy fist." },
+    { "id": "frost_wave", "displayName": "Frost Wave", "element": "Ice", "kind": "Cone", "power": 15, "cooldown": 8, "range": 7.5, "angle": 70, "windup": 1.3, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "A chilly wave of frost sweeps forward. Run to the side!" },
+    { "id": "glacier_line", "displayName": "Glacier Crack", "element": "Ice", "kind": "Line", "power": 14, "cooldown": 9, "range": 10, "width": 2.0, "windup": 1.2, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "A crack of ice races across the arena in a straight line." },
+    { "id": "icicle_rain", "displayName": "Icicle Rain", "element": "Ice", "kind": "MultiArea", "power": 12, "cooldown": 6, "range": 30, "windup": 1.5, "radius": 1.8, "count": 4, "spread": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "Icicles drop from the sky into glowing circles." },
+    { "id": "frost_stomp", "displayName": "Frost Stomp", "element": "Ice", "kind": "Knockback", "power": 12, "cooldown": 10, "range": 0, "windup": 1.2, "radius": 4.8, "knockback": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ice", "description": "Stomps so hard that a ring of frost pushes everyone back." }
+  ],
+  "items": [
+    { "id": "frost_petal", "displayName": "Frost Petal", "description": "A pale blue petal that stays cool, even in your pocket.", "type": "Material", "element": "Ice", "rarity": "Common", "stackLimit": 20, "value": 5, "icon": "flower", "node": "flower", "nodeColor": "#7FB8FF", "nodeGlow": "#E8FBFF" },
+    { "id": "ice_shard", "displayName": "Ice Shard", "description": "A clear sliver of ice that never melts.", "type": "Material", "element": "Ice", "rarity": "Uncommon", "stackLimit": 20, "value": 10, "icon": "Ice", "node": "crystal", "nodeColor": "#6FC6FF", "nodeGlow": "#E8FBFF" },
+    { "id": "glacial_gem", "displayName": "Glacial Gem", "description": "A deep blue gem from inside the glacier. It hums very quietly.", "type": "Material", "element": "Ice", "rarity": "Uncommon", "stackLimit": 20, "value": 11, "icon": "gem", "node": "ore", "nodeColor": "#3E7FE0", "nodeGlow": "#9FE8FF" },
+    { "id": "sentinel_snowflake", "displayName": "Sentinel's Snowflake", "description": "A crystal snowflake that will never melt. The Glacial Sentinel gave it to you as a thank-you.", "type": "Material", "element": "Ice", "rarity": "Rare", "stackLimit": 20, "value": 40, "icon": "star" }
+  ],
+  "npcs": [
+    { "id": "scout_juniper", "displayName": "Scout Juniper", "role": "Ice Isle Guide", "voicePitch": 1.25, "idleDialogue": "juniper_idle" }
+  ],
+  "quests": [
+    { "id": "ice_01_arrive", "title": "Hello, Ice Isle!", "category": "Story", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "Meet Scout Juniper by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "ice_02_frost",
+      "prereqZone": "ice_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "scout_juniper", "count": 1, "text": "Talk to Scout Juniper", "dialogue": "juniper_intro" } ],
+      "rewardXp": 40, "rewardCoins": 15, "rewardItems": [], "rewardBond": 0 },
+    { "id": "ice_02_frost", "title": "Frosty Friends", "category": "Story", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "Help Scout Juniper: pick Frost Petals and calm the grumpy creatures of the Snowdrift Outskirts.",
+      "startDialogue": "juniper_request", "completeDialogue": "juniper_request_done", "turnInNpc": "scout_juniper", "next": "ice_03_pines",
+      "objectives": [
+        { "type": "Gather", "target": "frost_petal", "count": 4, "text": "Pick Frost Petals", "location": "ice_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:ice_isle", "count": 4, "text": "Calm grumpy creatures on Ice Isle" } ],
+      "rewardXp": 150, "rewardCoins": 35, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ice_03_pines", "title": "Into the Frostpines", "category": "Story", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "The ice wall has melted! Climb up to the Frostpine Heartland.",
+      "startDialogue": "juniper_pines", "completeDialogue": "juniper_pines_done", "turnInNpc": "scout_juniper", "next": "ice_04_gems",
+      "objectives": [
+        { "type": "Visit", "target": "ice_isle:heartland", "count": 1, "text": "Explore the Frostpine Heartland", "location": "ice_isle:heartland" },
+        { "type": "Gather", "target": "ice_shard", "count": 3, "text": "Collect Ice Shards", "location": "ice_isle:heartland" },
+        { "type": "Defeat", "target": "enchanted_snowman", "count": 2, "text": "Calm Enchanted Snowmen" } ],
+      "rewardXp": 200, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ice_04_gems", "title": "Light the Glacier", "category": "Story", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "Clear the snowy mist by exploring Ice Isle, and bring Scout Juniper two Glacial Gems.",
+      "startDialogue": "juniper_gems", "completeDialogue": "juniper_gems_done", "turnInNpc": "scout_juniper", "next": "ice_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "ice_isle", "count": 60, "text": "Explore Ice Isle" },
+        { "type": "Deliver", "target": "glacial_gem", "count": 2, "text": "Bring Scout Juniper 2 Glacial Gems" } ],
+      "rewardXp": 180, "rewardCoins": 45, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ice_05_guardian", "title": "The Glacial Sentinel", "category": "Story", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "The Glacial Sentinel has gone cold and grumpy. Calm it in the Glacier Sanctum at the top of the isle.",
+      "startDialogue": "juniper_guardian", "completeDialogue": "juniper_guardian_done", "turnInNpc": "scout_juniper", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "glacial_sentinel", "count": 1, "text": "Calm the Glacial Sentinel", "location": "ice_isle:boss_arena" } ],
+      "rewardXp": 400, "rewardCoins": 90, "rewardItems": [ { "item": "sentinel_snowflake", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "ice_s1_cubs", "title": "Snowpuff Hugs", "category": "Side", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "The Snowpuff Cubs keep knocking over Juniper's snow fort. Calm a few of them down.",
+      "startDialogue": "juniper_cubs", "completeDialogue": "juniper_cubs_done", "turnInNpc": "scout_juniper", "next": "",
+      "prereqQuests": [ "ice_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "snowpuff_cub", "count": 3, "text": "Calm Snowpuff Bear Cubs" } ],
+      "rewardXp": 90, "rewardCoins": 25, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "ice_s2_tea", "title": "Petal Tea", "category": "Side", "giver": "scout_juniper", "zone": "ice_isle",
+      "summary": "Juniper brews warm tea from Frost Petals. Bring five.",
+      "startDialogue": "juniper_tea", "completeDialogue": "juniper_tea_done", "turnInNpc": "scout_juniper", "next": "",
+      "prereqQuests": [ "ice_02_frost" ],
+      "objectives": [ { "type": "Deliver", "target": "frost_petal", "count": 5, "text": "Bring Scout Juniper 5 Frost Petals" } ],
+      "rewardXp": 80, "rewardCoins": 35, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "juniper_intro", "lines": [
+      { "speaker": "scout_juniper", "text": "Brr! Hello there! Welcome to Ice Isle. I'm Juniper, the scout who looks after the snow." },
+      { "speaker": "scout_juniper", "text": "And this must be {dragon}. Stay close to {player} and you'll both keep cosy." },
+      { "speaker": "dragon", "text": "*sniffs the snow and sneezes*" },
+      { "speaker": "scout_juniper", "text": "See the snowy mist over the isle? It clears wherever you walk. Let's explore!" } ], "choices": [] },
+    { "id": "juniper_request", "lines": [
+      { "speaker": "scout_juniper", "text": "The creatures here are all frosty and grumpy. Could you and {dragon} calm a few of them?" },
+      { "speaker": "scout_juniper", "text": "And please pick me some Frost Petals in the Outskirts. I make the warmest tea with them!" } ], "choices": [] },
+    { "id": "juniper_request_done", "lines": [
+      { "speaker": "scout_juniper", "text": "Thank you! Now watch... I'll pour warm petal tea on the ice wall by the big ramp." },
+      { "speaker": "scout_juniper", "text": "It melted right through! The way up to the Frostpine Heartland is open." } ], "choices": [] },
+    { "id": "juniper_pines", "lines": [
+      { "speaker": "scout_juniper", "text": "The Frostpine Heartland is full of snowy trees and Enchanted Snowmen." },
+      { "speaker": "scout_juniper", "text": "Find me three Ice Shards, and calm two of the snowmen. Gently, they're ticklish!" } ], "choices": [] },
+    { "id": "juniper_pines_done", "lines": [
+      { "speaker": "scout_juniper", "text": "Ice Shards! Look how they sparkle. Thank you, {player}." } ], "choices": [] },
+    { "id": "juniper_gems", "lines": [
+      { "speaker": "scout_juniper", "text": "At the very top is the Glacier Sanctum. A frozen gate keeps everyone out." },
+      { "speaker": "scout_juniper", "text": "Explore most of the isle and bring me two Glacial Gems. They can open the gate." } ], "choices": [] },
+    { "id": "juniper_gems_done", "lines": [
+      { "speaker": "scout_juniper", "text": "The gate is open... and the Glacial Sentinel is waiting up there." } ], "choices": [] },
+    { "id": "juniper_guardian", "lines": [
+      { "speaker": "scout_juniper", "text": "The Glacial Sentinel guards this isle, but it has gone cold and grumpy." },
+      { "speaker": "scout_juniper", "text": "Step out of the glowing circles, lines and cones, and stay close to {dragon}. If it hides behind an ice shield, keep going. You can crack it!" } ], "choices": [] },
+    { "id": "juniper_guardian_done", "lines": [
+      { "speaker": "scout_juniper", "text": "You calmed the Glacial Sentinel! Look how the snow sparkles now." },
+      { "speaker": "scout_juniper", "text": "It left this for you. A Sentinel's Snowflake. It will never melt." },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "juniper_cubs", "lines": [
+      { "speaker": "scout_juniper", "text": "The Snowpuff Cubs keep knocking over my snow fort! They throw snowballs, so watch out." } ], "choices": [] },
+    { "id": "juniper_cubs_done", "lines": [
+      { "speaker": "scout_juniper", "text": "My fort is safe! Here are some treats for {dragon}." } ], "choices": [] },
+    { "id": "juniper_tea", "lines": [
+      { "speaker": "scout_juniper", "text": "Could you bring me five Frost Petals? I'll brew a big pot of tea for everyone." } ], "choices": [] },
+    { "id": "juniper_tea_done", "lines": [
+      { "speaker": "scout_juniper", "text": "Mmm, smell that! Warm tea for the whole isle." } ], "choices": [] },
+    { "id": "juniper_idle", "lines": [
+      { "speaker": "scout_juniper", "text": "Snow crunches, ice sparkles! Your map (M) shows the parts of the isle you've explored." } ], "choices": [] }
+  ],
+  "shops": []
+}
