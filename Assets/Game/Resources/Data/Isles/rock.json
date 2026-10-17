@@ -125,7 +125,7 @@
       "phases": [
         { "hpBelow": 1.0, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_toss" ] },
         { "hpBelow": 0.66, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_toss", "boulder_rain" ], "summon": "pebble_armadillo", "summonCount": 2, "banner": "Pebble Armadillos come rolling in to help!", "speedMultiplier": 1.1 },
-        { "hpBelow": 0.33, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_rain", "quake_ring" ], "shield": true, "shieldHp": 180, "hazard": "boulder_toss", "hazardEvery": 7, "banner": "The Colossus pulls on its rock armour! Break the armour first.", "speedMultiplier": 0.95 }
+        { "hpBelow": 0.33, "abilities": [ "colossus_swipe", "mountain_slam", "boulder_rain", "quake_ring" ], "shield": true, "shieldHp": 300, "hazard": "boulder_toss", "hazardEvery": 7, "banner": "The Colossus pulls on its rock armour! Break the armour first.", "speedMultiplier": 0.95 }
       ],
       "xpReward": 650, "respawnSeconds": 99999,
       "drops": [ { "item": "earth_gem", "chance": 1.0, "min": 2, "max": 3 }, { "item": "granite_ore", "chance": 1.0, "min": 2, "max": 3 } ]

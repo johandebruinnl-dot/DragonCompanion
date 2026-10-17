@@ -92,6 +92,12 @@ plaza rim.
 Spirit Bloom (bloom node), Shadow Quartz (crystal node), Wisp Essence (moonshroom node; also dropped by Lantern
 Wisps). The guardian quest gives a Moon Lantern.
 
+## Checks
+
+Autotest (`-isles ghost_isle,rock_isle`, team at rank D): every Ghost Isle check passes. First visit builds in
+1.5 s with the parallel creature sculpting, while other sessions load the machine. The Veil Keeper goes through all three
+phases and is calmed in about 20 s of test time.
+
 ## To deepen later
 
 - Wire `veil_keeper` into `ranks.json` as the D → C gate (shared file).

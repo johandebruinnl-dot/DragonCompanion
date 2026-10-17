@@ -60,7 +60,7 @@ peaks on its back tipped with glowing amber crystals, boulder pauldrons and a ti
 
 1. **From 100% HP:** Big Swipe, Mountain Slam (big ring around itself), Boulder Toss (circle at range).
 2. **From 66% HP:** adds Boulder Rain (four circles) and calls two Pebble Armadillos; 10% faster.
-3. **From 33% HP:** rock armour (phase shield, 180 HP) and Quake Ring (a gentle 3 m push); Boulder Toss also lands as an
+3. **From 33% HP:** rock armour (phase shield, 300 HP) and Quake Ring (a gentle 3 m push); Boulder Toss also lands as an
    arena hazard every 7 s. `ColossusArmour` shows the armour: plates with glowing seams snap on with a dust ring
    while the shield holds and crumble off in a burst of pebbles when it breaks.
 
@@ -85,6 +85,12 @@ The guide is **Mason Brix** (outfit Guide: terracotta top, gold trim, brown hair
 
 Granite Ore (ore node with golden veins), Earth Gem (amber crystal node), Stoneflower (pink flower node). The
 guardian quest gives the Colossus Heart-Stone.
+
+## Checks
+
+Autotest (`-isles ghost_isle,rock_isle`, team at rank D): every Rock Isle check passes. First visit builds in
+1.9 s with the parallel creature sculpting (4.0–5.3 s before it), while other sessions load the machine. The Mountain
+Colossus goes through all three phases and is calmed in about 25 s of test time.
 
 ## To deepen later
 
