@@ -116,6 +116,12 @@ namespace DragonCompanion
         float _accumulator;
 
         public float OutOfCombatDelay = 4f;
+        /// <summary>
+        /// Stat multiplier per rank (ranks.json: doubles each rank). Defence is divided by the attacker's multiplier,
+        /// so equal ranks fight exactly like two rank-F combatants while a lower rank barely scratches a higher one.
+        /// Heals scale with the healer's rank. Defaults to 1 (no rank effect) for tests and tools.
+        /// </summary>
+        public Func<Rank, float> RankMultiplier = r => 1f;
 
         public event Action<Combatant, ActiveCast> CastStarted;
         public event Action<Combatant, ActiveCast> CastResolved;
@@ -283,7 +289,7 @@ namespace DragonCompanion
             CastResolved?.Invoke(caster, cast);
             if (a.healOnCast > 0)
                 foreach (var t in _combatants.ToArray())
-                    if (t.Faction == caster.Faction && (t.Hp > 0 || t.Exhausted) && FlatDistance(t.Position, caster.Position) <= 3f) Heal(caster, t, a.healOnCast);
+                    if (t.Faction == caster.Faction && (t.Hp > 0 || t.Exhausted) && FlatDistance(t.Position, caster.Position) <= 3f) Heal(caster, t, Mathf.RoundToInt(a.healOnCast * RankMultiplier(caster.Rank)));
             switch (a.Kind)
             {
                 case AbilityKind.Melee:
@@ -315,7 +321,7 @@ namespace DragonCompanion
                     {
                         if (t.Faction != caster.Faction || t.Hp <= 0 && !t.Exhausted) continue;
                         if (FlatDistance(t.Position, caster.Position) > a.radius) continue;
-                        Heal(caster, t, Mathf.RoundToInt(a.power));
+                        Heal(caster, t, Mathf.RoundToInt(a.power * RankMultiplier(caster.Rank)));
                     }
                     break;
                 case AbilityKind.Shield:
@@ -425,7 +431,8 @@ namespace DragonCompanion
             multiplier = _matrix.Get(el, target.Element);
             float variance = 0.92f + (float)_rng.NextDouble() * 0.16f;
             float raw = a.power * (attacker.Power / 10f) * multiplier * variance * scale;
-            float mitigated = raw * (100f / (100f + target.Defense * 5f));
+            float attackerRank = Mathf.Max(0.01f, RankMultiplier(attacker.Rank));
+            float mitigated = raw * (100f / (100f + target.Defense * 5f / attackerRank));
             return Mathf.Max(1, Mathf.RoundToInt(mitigated));
         }
 

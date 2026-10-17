@@ -222,7 +222,7 @@ namespace DragonCompanion
             Quests.ReadyToTurnIn += OnQuestReady;
             Quests.Completed += OnQuestCompleted;
             Quests.Offered += OnQuestOffered;
-            Sim = new CombatSimulation(GameData.Matrix, GameData.Ability, Random.Range(1, 99999));
+            Sim = new CombatSimulation(GameData.Matrix, GameData.Ability, Random.Range(1, 99999)) { RankMultiplier = GameData.RankMultiplier };
             Sim.Defeated += OnDefeated;
             Sim.SummonRequested += OnSummonAbility;
             Sim.KnockedBack += OnKnockedBack;
@@ -658,7 +658,9 @@ namespace DragonCompanion
             if (Dragon.EngageTarget == ec.Combatant) Dragon.Disengage();
             GameEvents.RaiseNotice(def.displayName.Replace("Grumpy ", "") + " calmed down!", NoticeKind.Reward);
             GameEvents.RaiseEnemyCalmed(def.id);
-            GrantXp(def.xpReward);
+            // Weaker creatures give much less XP (a quarter per rank of difference) and never count as same-rank wins.
+            int rankGap = Progress.Rank - def.Rank;
+            GrantXp(rankGap > 0 ? Mathf.Max(1, Mathf.FloorToInt(def.xpReward * Mathf.Pow(0.25f, rankGap))) : def.xpReward);
             if (Progress.RecordVictory(def.Rank))
             {
                 int req = Progress.WinsRequired;

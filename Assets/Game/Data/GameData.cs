@@ -537,14 +537,14 @@ namespace DragonCompanion
             return d != null && d.statMultiplier > 0f ? d.statMultiplier : 1f;
         }
 
-        /// <summary>Health, power and defence scaled to a rank.</summary>
+        /// <summary>Health, mana, power and defence scaled to a rank (they double each rank).</summary>
         public static StatBlock Scaled(StatBlock b, Rank r)
         {
             float m = RankMultiplier(r);
             return new StatBlock
             {
                 health = Mathf.RoundToInt(b.health * m), power = Mathf.RoundToInt(b.power * m), defense = Mathf.RoundToInt(b.defense * m),
-                mana = b.mana, stamina = b.stamina, moveSpeed = b.moveSpeed
+                mana = Mathf.RoundToInt(b.mana * m), stamina = b.stamina, moveSpeed = b.moveSpeed
             };
         }
 

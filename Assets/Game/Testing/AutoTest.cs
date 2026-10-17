@@ -79,6 +79,8 @@ namespace DragonCompanion
             yield return Wait(1.4f);
             yield return Shot("02_starter_select");
             Check("Starter select offers all eight elements", GameData.StarterElements.Length == 8 && GameData.Dragons.Count == 8);
+            Check("Starter screen shows the eight eggs, not the dragons (they appear when an egg hatches)", _boot.Starter.EggCount == 8 && _boot.Starter.DragonCount == 0,
+                $"{_boot.Starter.EggCount} eggs, {_boot.Starter.DragonCount} dragons");
 
             yield return HatchingTest();
             yield return Wait(2.5f);

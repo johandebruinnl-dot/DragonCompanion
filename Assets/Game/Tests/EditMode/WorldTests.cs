@@ -404,3 +404,37 @@ namespace DragonCompanion.Tests
         }
     }
 }
+
+namespace DragonCompanion.Tests
+{
+    public class RankBalanceTests
+    {
+        static readonly AbilityDef Bolt = new AbilityDef { id = "bolt", element = "Neutral", kind = "Projectile", power = 10, cooldown = 1, range = 10, windup = 0.1f, projectileSpeed = 20 };
+
+        [Test]
+        public void EqualRanksFightTheSameAtEveryRankButLowerRanksCannotWin()
+        {
+            GameData.Clear();
+            GameData.LoadAll();
+            var sim = new CombatSimulation(new ElementMatrix(), id => Bolt, 7) { RankMultiplier = GameData.RankMultiplier };
+            var baseStats = new StatBlock { health = 100, power = 10, defense = 5, mana = 50, stamina = 100 };
+            Combatant Make(Rank r, Faction f) => sim.Register(r.ToString(), f, ElementId.Neutral, r, GameData.Scaled(baseStats, r), null);
+            float Avg(Combatant a, Combatant t)
+            {
+                float sum = 0; for (int i = 0; i < 50; i++) sum += sim.ComputeDamage(a, t, Bolt, 1f, out _);
+                return sum / 50f;
+            }
+            var fA = Make(Rank.F, Faction.Player); var fB = Make(Rank.F, Faction.Enemy);
+            var aA = Make(Rank.A, Faction.Player); var aB = Make(Rank.A, Faction.Enemy);
+            Assert.AreEqual(GameData.Scaled(baseStats, Rank.E).health, 200, "pools double each rank");
+            // Equal ranks: hits needed to calm are the same at F and at A.
+            float hitsF = fB.MaxHp / Avg(fA, fB), hitsA = aB.MaxHp / Avg(aA, aB);
+            Assert.AreEqual(hitsF, hitsA, hitsF * 0.12f, "equal-rank fights take the same number of hits");
+            // F against A: hopeless. A against F: one or two hits.
+            float hitsUp = aB.MaxHp / Avg(fA, aB);
+            float hitsDown = fB.MaxHp / Avg(aA, fB);
+            Assert.Greater(hitsUp, hitsF * 100f, "an F team barely scratches an A creature");
+            Assert.Less(hitsDown, 1.5f, "an A creature knocks out an F tamer almost at once");
+        }
+    }
+}
