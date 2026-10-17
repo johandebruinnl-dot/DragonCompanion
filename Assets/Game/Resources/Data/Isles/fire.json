@@ -89,7 +89,7 @@
       "look": { "primary": "#F28A3A", "secondary": "#B8502A", "belly": "#FFE6C4", "accent": "#FFD25A", "eye": "#3A1E10",
                 "features": [ "fluffyTail", "flame", "longSnout" ], "bodyLength": 0.95, "bodyWidth": 0.9, "headSize": 1.22, "legLength": 0.9, "tailLength": 1.45, "earSize": 1.35 },
       "stats": { "health": 60, "power": 9, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 3.4 },
-      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "fox_nip", "abilities": [ "ember_flick" ],
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "ember_fox_nip", "abilities": [ "ember_flick" ],
       "xpReward": 40, "respawnSeconds": 25,
       "drops": [ { "item": "ember_flower", "chance": 0.45, "min": 1, "max": 1 }, { "item": "fire_crystal", "chance": 0.1, "min": 1, "max": 1 } ]
     },
@@ -134,7 +134,7 @@
     }
   ],
   "abilities": [
-    { "id": "fox_nip", "displayName": "Nip", "element": "Fire", "kind": "Melee", "power": 8, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
+    { "id": "ember_fox_nip", "displayName": "Nip", "element": "Fire", "kind": "Melee", "power": 8, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
     { "id": "ember_flick", "displayName": "Ember Flick", "element": "Fire", "kind": "Projectile", "power": 9, "cooldown": 3.5, "range": 7, "windup": 0.6, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 10, "icon": "Fire", "description": "Flicks a tiny ember from the tip of its tail." },
     { "id": "salamander_swish", "displayName": "Tail Swish", "element": "Fire", "kind": "Melee", "power": 9, "cooldown": 1.7, "range": 1.4, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A swish of a long, warm tail." },
     { "id": "warm_breath", "displayName": "Smoky Breath", "element": "Fire", "kind": "Cone", "power": 11, "cooldown": 7, "range": 4.5, "angle": 60, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Fire", "description": "Puffs a cone of warm, smoky breath. Step out of the cone!" },

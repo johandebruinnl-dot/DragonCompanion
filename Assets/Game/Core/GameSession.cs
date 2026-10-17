@@ -274,6 +274,7 @@ namespace DragonCompanion
             Bank.LoadFrom(d.bank);
             Quests.LoadFrom(d.quests);
             Quests.TrackedId = d.trackedQuest;
+            Quests.SetZone(string.IsNullOrEmpty(d.zone) ? MotherIslandLayout.ZoneId : d.zone, MotherIslandLayout.ZoneId);
             Fog.LoadFrom(d.fog);
             Zones.Restore(MotherIslandLayout.ZoneId, d.discoveredIslands, d.unlockedPortals);
 

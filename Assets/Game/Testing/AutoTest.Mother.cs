@@ -138,6 +138,13 @@ namespace DragonCompanion
             var bank = _s.Bank; var ring = _s.Ring;
             // Start from a lean Storage Ring (quest items kept) so the bank and shop checks have room.
             ring.LoadFrom(ring.ToSave().Where(x => !GameSession.CanBank(x.item)).ToList());
+            // The Mother Island chain opens after the first trip to Forest Isle. With -isles that skips it, count the trip.
+            if (!_s.HasDiscovered("forest_isle"))
+            {
+                _s.Quests.Report(ObjectiveType.Discover, "forest_isle");
+                _s.Quests.Refresh();
+                Debug.Log($"[AutoTest] forest_isle was not tested this run; first trip counted (q_portal {_s.Quests.Get("q_portal")?.State})");
+            }
             // Bank intro quest from the banker.
             var q = _s.Quests.Get("q_m_bank");
             Check("Mother Island quests open up after q_portal (bank intro offered)", q != null && (q.State == QuestState.Available || q.State == QuestState.Active), q?.State.ToString());

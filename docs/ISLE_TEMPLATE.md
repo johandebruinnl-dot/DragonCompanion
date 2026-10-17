@@ -23,6 +23,9 @@ Copy `forest.json` and change it. The schema is in `Assets/Game/Data/IsleData.cs
 - **`slot`** gives the isle's place in the world: isle *k* sits at x = 3000·k. Forest = 1, Fire = 2, Ice = 3,
   Ghost = 4, Rock = 5, Mechanical = 6, Lightning = 7, Air = 8. Slots must be unique, and the EditMode data test
   checks this.
+- **Ids are global.** Every isle file is merged into one data set, so ability, item, enemy, quest, NPC and
+  dialogue ids must be unique across all isles. Name them after their owner (`ember_fox_nip`, not `fox_nip`).
+  A duplicate is dropped with a warning, and `GameDataLoadsWithoutWarnings` fails.
 - **`minRank`** is the rank needed to travel there. **`rankBand`** is the text shown on the portal. Use the
   `[PROPOSED]` bands: Fire and Ice E, Ghost and Rock D, Mechanical C, Lightning B, Air A.
 - **Coordinates** are local metres around the isle origin: x = east, z = north.

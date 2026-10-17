@@ -97,13 +97,17 @@ namespace DragonCompanion
 
         public IEnumerable<QuestProgress> All { get { foreach (var d in _order) yield return _quests[d.id]; } }
 
-        /// <summary>The quest the HUD tracker follows: the chosen one if still open, else the first open quest.</summary>
+        /// <summary>The quest the HUD tracker follows: the chosen one if still open, else the first open quest of the
+        /// zone you are in, else the first open quest.</summary>
         public QuestProgress Tracked
         {
             get
             {
                 var t = Get(_trackedId);
                 if (t != null && t.IsOpen) return t;
+                if (_zone != null)
+                    foreach (var d in _order)
+                        if (_quests[d.id].IsOpen && ZoneOf(d) == _zone) return _quests[d.id];
                 foreach (var d in _order)
                 {
                     var q = _quests[d.id];
@@ -115,11 +119,22 @@ namespace DragonCompanion
 
         public string TrackedId { get => Tracked?.Def.id; set => _trackedId = value; }
 
+        string _zone, _homeZone;
+        string ZoneOf(QuestDef d) => string.IsNullOrEmpty(d.zone) ? _homeZone : d.zone;
+
+        /// <summary>The zone the player is in, so the tracker falls back to a quest from there (quests without a zone
+        /// belong to <paramref name="homeZoneId"/>). Keeps the tracked quest.</summary>
+        public void SetZone(string zoneId, string homeZoneId)
+        {
+            _zone = zoneId;
+            _homeZone = homeZoneId;
+        }
+
         /// <summary>After travel: when the tracked quest happens in another zone, follow the first open quest of this
-        /// zone instead (quests without a zone belong to <paramref name="homeZoneId"/>). Stays put if there is none.</summary>
+        /// zone instead. Stays put if there is none.</summary>
         public void FollowZone(string zoneId, string homeZoneId)
         {
-            string ZoneOf(QuestDef d) => string.IsNullOrEmpty(d.zone) ? homeZoneId : d.zone;
+            SetZone(zoneId, homeZoneId);
             var t = Tracked;
             if (t != null && ZoneOf(t.Def) == zoneId) return;
             foreach (var d in _order)

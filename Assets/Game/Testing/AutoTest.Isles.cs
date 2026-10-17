@@ -172,6 +172,9 @@ namespace DragonCompanion
                 yield return FinishDialogues();
                 break;
             }
+            var next = _s.Quests.Tracked;
+            Check($"[{tag}] after the guide, the tracker stays on this isle's quests", next == null || next.Def.zone == isle.id ||
+                !_s.Quests.All.Any(q => q.IsOpen && q.Def.zone == isle.id), next != null ? next.Def.title : "no open quest");
 
             // ---- calm one of each creature
             var kinds = new List<string>();

@@ -97,7 +97,7 @@
       "look": { "primary": "#DCCBF7", "secondary": "#A68ADB", "belly": "#FBF8FF", "accent": "#8FF3E6", "eye": "#33265A", "glow": "#C7A6FF",
                 "features": [ "fluffyTail" ], "bodyLength": 1.0, "bodyWidth": 0.92, "headSize": 1.12, "legLength": 1.05, "tailLength": 1.55, "earSize": 1.4 },
       "stats": { "health": 95, "power": 11, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 3.6 },
-      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "fox_nip", "abilities": [ "phantom_dash" ],
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "spectral_fox_nip", "abilities": [ "phantom_dash" ],
       "xpReward": 60, "respawnSeconds": 25,
       "drops": [ { "item": "spirit_bloom", "chance": 0.4, "min": 1, "max": 1 }, { "item": "shadow_quartz", "chance": 0.15, "min": 1, "max": 1 } ]
     },
@@ -144,7 +144,7 @@
   "abilities": [
     { "id": "wisp_spark", "displayName": "Wisp Spark", "element": "Ghost", "kind": "Projectile", "power": 8, "cooldown": 2.2, "range": 7, "windup": 0.5, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 9, "icon": "Ghost", "description": "A tiny ball of lantern light." },
     { "id": "lantern_flash", "displayName": "Lantern Flash", "element": "Ghost", "kind": "AreaAroundSelf", "power": 11, "cooldown": 7, "range": 0, "windup": 1.0, "radius": 2.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Its lantern flashes bright all around it. Step back!" },
-    { "id": "fox_nip", "displayName": "Nip", "element": "Ghost", "kind": "Melee", "power": 9, "cooldown": 1.5, "range": 1.3, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
+    { "id": "spectral_fox_nip", "displayName": "Nip", "element": "Ghost", "kind": "Melee", "power": 9, "cooldown": 1.5, "range": 1.3, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
     { "id": "phantom_dash", "displayName": "Phantom Dash", "element": "Ghost", "kind": "Line", "power": 13, "cooldown": 7, "range": 6.5, "width": 1.6, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Crouches, then zooms in a straight line. Step to the side!" },
     { "id": "bat_flap", "displayName": "Wing Flap", "element": "Ghost", "kind": "Melee", "power": 8, "cooldown": 1.6, "range": 1.4, "windup": 0.45, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A fluttery bonk with a wing." },
     { "id": "echo_squeak", "displayName": "Echo Squeak", "element": "Ghost", "kind": "Cone", "power": 12, "cooldown": 7, "range": 4.5, "angle": 60, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Squeaks a wobbly sound wave in front of it." },

@@ -202,6 +202,22 @@ namespace DragonCompanion.Tests
             qs.FollowZone("forest_isle", "mother_island");
             Assert.AreEqual("forest", qs.TrackedId, "a quest of this zone you picked yourself stays tracked");
         }
+
+        [Test]
+        public void TrackerFallsBackToAQuestOfTheZoneYouAreIn()
+        {
+            var forest = new QuestDef { id = "forest", zone = "forest_isle", objectives = new[] { O("Visit", "x") } };
+            var hello = new QuestDef { id = "hello", zone = "ghost_isle", objectives = new[] { O("Visit", "y") } };
+            var spirits = new QuestDef { id = "spirits", zone = "ghost_isle", objectives = new[] { O("Visit", "z") } };
+            var qs = new QuestService(new[] { forest, hello, spirits }, null);
+            qs.Start("forest"); qs.Start("hello"); qs.Start("spirits");
+            qs.FollowZone("ghost_isle", "mother_island");
+            Assert.AreEqual("hello", qs.TrackedId);
+            qs.Report(ObjectiveType.Visit, "y");
+            Assert.AreEqual("spirits", qs.TrackedId, "when the tracked quest is done, the next one of this isle is tracked, not Forest's");
+            qs.Report(ObjectiveType.Visit, "z");
+            Assert.AreEqual("forest", qs.TrackedId, "with nothing left on this isle, any open quest");
+        }
     }
 
     public class CombatShapeTests
