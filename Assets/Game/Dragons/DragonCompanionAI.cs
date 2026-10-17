@@ -28,6 +28,9 @@ namespace DragonCompanion
         public float FollowDistance = 1.7f;
         public float CatchUpDistance = 6f;
         public float MaxSpeed = 7.6f;
+        /// <summary>Ability the special move casts (an equipped research variant); empty = the dragon's own skill.</summary>
+        public string SkillOverride;
+        public string SkillId => string.IsNullOrEmpty(SkillOverride) ? Def.skillAbility : SkillOverride;
         public float NapAfterSeconds = 22f;
 
         /// <summary>Raised for vocal reactions: happy, attack, skill, hurt, sleepy, wake, poof.</summary>
@@ -224,7 +227,7 @@ namespace DragonCompanion
         {
             var t = EngageTarget;
             float dist = CombatSimulation.FlatDistance(transform.position, t.Position);
-            var skill = GameData.Ability(Def.skillAbility);
+            var skill = GameData.Ability(SkillId);
             var bite = GameData.Ability(Def.basicAbility);
             bool skillReady = SkillQueued && skill != null && Sim.CooldownRemaining(Combatant, skill.id) <= 0f;
             float wantRange = skillReady ? skill.range * 0.8f : bite.range + t.Radius + Combatant.Radius - 0.15f;

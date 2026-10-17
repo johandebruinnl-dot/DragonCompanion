@@ -64,15 +64,18 @@ namespace DragonCompanion
         Image[] _statFills;
         Button _choose;
         readonly List<Image> _cards = new List<Image>();
-        readonly List<DragonRig> _dragons = new List<DragonRig>();
+        readonly List<HatchingEgg> _eggs = new List<HatchingEgg>();
         GameObject _stage;
         CameraRig _cam;
         int _index = 2;
-        float _vocalCooldown;
+        float _vocalCooldown, _hop = 1f;
         public Action<ElementId> OnChosen;
         public Action OnBack;
         public bool IsOpen => _root.gameObject.activeSelf;
         public int Index => _index;
+        /// <summary>Eggs on the pedestals (the dragons stay a surprise until one hatches).</summary>
+        public int EggCount => _eggs.Count;
+        public int DragonCount => _stage != null ? _stage.GetComponentsInChildren<DragonRig>(true).Length : 0;
 
         public void Build(RectTransform parent, CameraRig cam)
         {
@@ -80,7 +83,7 @@ namespace DragonCompanion
             _root = UI.Fill("StarterSelect", parent);
             var header = UI.Anchored("Header", _root, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(900, 96));
             UI.Image(header, UIStyle.PanelDark, Color.white);
-            UI.Text(header, "T", "Choose your baby dragon", 44, UIStyle.Gold, TextAnchor.MiddleCenter, true, true);
+            UI.Text(header, "T", "Choose your dragon egg", 44, UIStyle.Gold, TextAnchor.MiddleCenter, true, true);
 
             var card = UI.Anchored("Info", _root, new Vector2(1, 0.5f), new Vector2(-300, 60), new Vector2(520, 680));
             UI.Image(card, UIStyle.PanelParchment, Color.white);
@@ -105,10 +108,16 @@ namespace DragonCompanion
                 int idx = i;
                 var b = UI.Button(row, "Card" + i, "", new Vector2(0, 0.5f), new Vector2(70 + i * 148, 0), new Vector2(134, 124), () => Select(idx), UIStyle.ButtonNavy);
                 UI.Icon(b.transform, "Icon", els[i].ToString(), new Vector2(0.5f, 0.6f), Vector2.zero, 62);
-                UI.TextAt(b.transform, "Name", GameData.Dragons[els[i]].defaultName, 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(130, 28), true, true);
+                string eggName = ElementName(els[i]) + " Egg";
+                var label = UI.TextAt(b.transform, "Name", eggName, 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(126, 26), true, true);
+                // Long names ("Mechanical Egg") shrink to fit on one line instead of wrapping out of the card.
+                label.verticalOverflow = VerticalWrapMode.Truncate;   // best fit only shrinks when the box clips
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 11;
+                label.resizeTextMaxSize = 20;
                 _cards.Add(b.GetComponent<Image>());
             }
-            UI.TextAt(_root, "Help", "A / D or arrows to browse  •  Enter to choose  •  Every dragon starts its journey on Forest Isle", 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(-260, 24), new Vector2(1200, 30), false, true);
+            UI.TextAt(_root, "Help", "A / D or arrows to browse  •  Enter to hatch  •  Every dragon starts its journey on Forest Isle", 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(-260, 24), new Vector2(1200, 30), false, true);
             _root.gameObject.SetActive(false);
         }
 
@@ -123,13 +132,15 @@ namespace DragonCompanion
         {
             _root.gameObject.SetActive(false);
             if (_stage != null) Destroy(_stage);
-            _dragons.Clear();
+            _eggs.Clear();
         }
+
+        static string ElementName(ElementId e) => e.ToString();
 
         void BuildStage()
         {
             if (_stage != null) Destroy(_stage);
-            _dragons.Clear();
+            _eggs.Clear();
             _stage = new GameObject("StarterStage");
             Vector3 c = IslandBuilder.OnGround(MotherIslandLayout.OverlookCenter);
             var pedestal = new MeshBuilder();
@@ -143,40 +154,43 @@ namespace DragonCompanion
                 float a = Mathf.Lerp(205f, 335f, i / (float)(els.Length - 1)) * Mathf.Deg2Rad;
                 Vector3 p = c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 2.7f;
                 PropFactory.Spawn("Pedestal", pedMesh, MaterialLibrary.VertexToon(0.8f), p, Quaternion.identity, Vector3.one, _stage.transform);
-                var d = DragonFactory.Create(els[i], GameData.Dragons[els[i]].defaultName);
-                d.transform.SetParent(_stage.transform, true);
-                d.transform.position = p + Vector3.up * 0.42f;
-                d.transform.rotation = Quaternion.LookRotation(new Vector3(c.x, 0, c.z + 1.5f) - new Vector3(p.x, 0, p.z));
-                VfxFactory.ElementAura(d.Model, els[i]);
-                _dragons.Add(d);
+                // The same egg the hatching scene cracks open; the dragon inside stays a surprise.
+                var egg = HatchingEgg.Create(els[i], 1000 + i * 37);
+                egg.transform.SetParent(_stage.transform, true);
+                egg.transform.position = p + Vector3.up * 0.42f;
+                egg.transform.rotation = Quaternion.LookRotation(new Vector3(c.x, 0, c.z + 1.5f) - new Vector3(p.x, 0, p.z));
+                egg.transform.localScale = Vector3.one * 1.15f;
+                VfxFactory.ElementAura(egg.transform, els[i]);
+                _eggs.Add(egg);
             }
         }
 
         public void Select(int i)
         {
-            _index = (i + _dragons.Count) % Mathf.Max(1, _dragons.Count);
+            _index = (i + _eggs.Count) % Mathf.Max(1, _eggs.Count);
             var el = GameData.StarterElements[_index];
             var def = GameData.Dragons[el];
             var skill = GameData.Ability(def.skillAbility);
             _elementIcon.sprite = IconLibrary.Get(el.ToString());
-            _name.text = def.defaultName;
-            _title.text = def.title + "  •  " + def.personality;
+            _name.text = ElementName(el) + " Dragon Egg";
+            _title.text = def.personality + " " + ElementName(el) + " dragon";
             _desc.text = def.description;
             _skill.text = "<b>Special move:</b> " + skill.displayName + "\n<size=18>" + skill.description + "</size>";
             _statFills[0].fillAmount = def.stats.health / 130f;
             _statFills[1].fillAmount = def.stats.power / 15f;
             _statFills[2].fillAmount = def.stats.defense / 10f;
             _statFills[3].fillAmount = def.stats.moveSpeed / 6f;
-            _choose.GetComponentInChildren<Text>().text = "Choose " + def.defaultName + "!";
+            _choose.GetComponentInChildren<Text>().text = "Hatch this egg!";
             for (int k = 0; k < _cards.Count; k++) _cards[k].sprite = k == _index ? UIStyle.ButtonGold : UIStyle.ButtonNavy;
-            if (_dragons.Count > _index)
+            if (_eggs.Count > _index)
             {
-                var d = _dragons[_index];
-                d.PlayHappy();
-                _cam.SetOverride(d.transform.position + Vector3.up * 0.32f + new Vector3(-0.55f, 0, 0), 3.4f, 14f, 180f);
+                var egg = _eggs[_index];
+                _hop = 0f;
+                _cam.SetOverride(egg.transform.position + Vector3.up * 0.34f + new Vector3(-0.7f, 0, 0), 4.3f, 15f, 180f);
                 if (_vocalCooldown <= 0f)
                 {
-                    GameSession.Instance?.Audio?.PlayDragonVocal("happy", el, def.voicePitch, d.transform.position);
+                    // A tiny peep from inside the shell.
+                    GameSession.Instance?.Audio?.PlayDragonVocal("happy", el, def.voicePitch * 1.25f, egg.transform.position);
                     _vocalCooldown = 0.25f;
                 }
             }
@@ -199,13 +213,21 @@ namespace DragonCompanion
         {
             if (!IsOpen) return;
             _vocalCooldown -= Time.deltaTime;
-            for (int i = 0; i < _dragons.Count; i++)
+            _hop += Time.deltaTime;
+            float t = Time.time;
+            for (int i = 0; i < _eggs.Count; i++)
             {
-                var d = _dragons[i];
-                if (d == null) continue;
-                // Look at the camera; the selected one bounces.
-                d.LookPoint = _cam.Camera.transform.position;
-                d.transform.localScale = Vector3.one * Mathf.Lerp(d.transform.localScale.x, i == _index ? 1.12f : 1f, Time.deltaTime * 6f);
+                var egg = _eggs[i];
+                if (egg == null) continue;
+                bool sel = i == _index;
+                // Every egg rocks a little; the chosen one wiggles, hops once and glows from inside.
+                float amp = sel ? 1f : 0.35f;
+                float wiggle = sel ? Mathf.Sin(t * 9f) * Mathf.Max(0f, Mathf.Sin(t * 1.3f)) * 9f : 0f;
+                egg.Pivot.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.1f + i) * 3f * amp, 0f, Mathf.Sin(t * 1.7f + i * 1.3f) * 4f * amp + wiggle);
+                float hop = sel ? Mathf.Sin(Mathf.Clamp01(_hop / 0.35f) * Mathf.PI) * 0.06f : 0f;
+                egg.Pivot.localPosition = Vector3.up * hop;
+                egg.transform.localScale = Vector3.one * Mathf.Lerp(egg.transform.localScale.x, sel ? 1.3f : 1.15f, Time.deltaTime * 6f);
+                egg.Material.SetFloat("_Glow", sel ? 0.35f + 0.15f * Mathf.Sin(t * 3f) : 0.04f);
             }
             var kb = Keyboard.current;
             if (kb == null) return;

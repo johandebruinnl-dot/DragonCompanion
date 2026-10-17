@@ -115,6 +115,17 @@ namespace DragonCompanion
 
         public string TrackedId { get => Tracked?.Def.id; set => _trackedId = value; }
 
+        /// <summary>After travel: when the tracked quest happens in another zone, follow the first open quest of this
+        /// zone instead (quests without a zone belong to <paramref name="homeZoneId"/>). Stays put if there is none.</summary>
+        public void FollowZone(string zoneId, string homeZoneId)
+        {
+            string ZoneOf(QuestDef d) => string.IsNullOrEmpty(d.zone) ? homeZoneId : d.zone;
+            var t = Tracked;
+            if (t != null && ZoneOf(t.Def) == zoneId) return;
+            foreach (var d in _order)
+                if (_quests[d.id].IsOpen && ZoneOf(d) == zoneId) { _trackedId = d.id; return; }
+        }
+
         public bool AllCompleted
         {
             get { foreach (var q in _quests.Values) if (q.State != QuestState.Completed && !q.Def.repeatable) return false; return true; }
