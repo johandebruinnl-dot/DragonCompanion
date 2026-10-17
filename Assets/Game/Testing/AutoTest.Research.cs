@@ -41,7 +41,13 @@ namespace DragonCompanion
             _boot.Ui.Panels.CloseAll();
             yield return Wait(0.4f);
 
-            // Promote to E: the Forest guardian is calmed; top up same-rank wins if the run fell short.
+            // Promote to E: the Forest guardian is calmed in the Forest Isle test. With -isles that skips it, record it here.
+            if (!_s.Progress.DefeatedGuardians.Contains("elder_root_guardian"))
+            {
+                _s.Progress.RecordGuardian("elder_root_guardian");
+                Debug.Log("[AutoTest] forest_isle was not tested this run; Elder Root Guardian recorded for the promotion check");
+            }
+            // Top up same-rank wins if the run fell short.
             while (_s.Progress.SameRankWins < _s.Progress.WinsRequired) _s.Progress.RecordVictory(_s.Progress.Rank);
             var form = _s.Dragon.GetComponent<DragonFormDriver>();
             float scale0 = form != null ? form.CurrentScale : 1f;
