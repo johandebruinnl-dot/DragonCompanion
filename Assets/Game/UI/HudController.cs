@@ -359,12 +359,12 @@ namespace DragonCompanion
 
         void UpdateSlots()
         {
-            var skill = GameData.Ability(_s.Dragon.Def.skillAbility);
+            var skill = GameData.Ability(_s.Dragon.SkillId);
             var sim = _s.Sim;
             Set(0, _s.StarterElement.ToString(), skill.displayName, sim.CooldownRemaining(_s.DragonC, skill.id) / skill.cooldown, _s.DragonC.Exhausted, "");
-            var spark = GameData.Ability("spark_bolt");
+            var spark = GameData.Ability(_s.SparkId);
             Set(1, "spark", spark.displayName, sim.CooldownRemaining(_s.PlayerC, spark.id) / spark.cooldown, _s.PlayerC.Mana < spark.manaCost, "");
-            var heal = GameData.Ability("healing_bloom");
+            var heal = GameData.Ability(_s.BloomId);
             Set(2, "heal", heal.displayName, sim.CooldownRemaining(_s.PlayerC, heal.id) / heal.cooldown, _s.PlayerC.Mana < heal.manaCost, "");
             int tonics = _s.Ring.Count("healing_tonic");
             Set(3, "potion", "Tonic", 0f, tonics == 0, tonics > 0 ? tonics.ToString() : "");

@@ -1,5 +1,5 @@
 {
-  "_status": "Rank ladder F..Legendary and the 10 same-rank wins rule are CONFIRMED. XP thresholds, materials, research and guardian names are [PROPOSED]. statMultiplier values (creature and companion stats per rank) are [PROPOSED].",
+  "_status": "Rank ladder F..Legendary and the 10 same-rank wins rule are CONFIRMED. XP thresholds, materials, research and guardian names are [PROPOSED]. statMultiplier: every pool and power value doubles each rank (owner rule); defence counts relative to the attacker's rank, so equal-rank fights feel the same at every rank but a lower rank cannot win.",
   "ranks": [
     {
       "rank": "F",
@@ -33,24 +33,28 @@
       "xpRequired": 900,
       "sameRankWins": 10,
       "materials": [],
-      "research": [],
+      "research": [
+        "dragon_lore_2"
+      ],
       "guardianId": "",
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank D",
-      "statMultiplier": 1.3
+      "statMultiplier": 2.0
     },
     {
       "rank": "D",
       "xpRequired": 2000,
       "sameRankWins": 10,
       "materials": [],
-      "research": [],
+      "research": [
+        "dragon_lore_3"
+      ],
       "guardianId": "",
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank C",
-      "statMultiplier": 1.65
+      "statMultiplier": 4.0
     },
     {
       "rank": "C",
@@ -62,7 +66,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank B",
-      "statMultiplier": 2.05
+      "statMultiplier": 8.0
     },
     {
       "rank": "B",
@@ -74,7 +78,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank A",
-      "statMultiplier": 2.5
+      "statMultiplier": 16.0
     },
     {
       "rank": "A",
@@ -86,7 +90,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank S - riding and flying unlock",
-      "statMultiplier": 3.0
+      "statMultiplier": 32.0
     },
     {
       "rank": "S",
@@ -98,7 +102,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank SS",
-      "statMultiplier": 3.6
+      "statMultiplier": 64.0
     },
     {
       "rank": "SS",
@@ -110,7 +114,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Rank SSS",
-      "statMultiplier": 4.3
+      "statMultiplier": 128.0
     },
     {
       "rank": "SSS",
@@ -122,7 +126,7 @@
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
       "unlockText": "Legendary",
-      "statMultiplier": 5.1
+      "statMultiplier": 256.0
     },
     {
       "rank": "Legendary",
@@ -134,7 +138,7 @@
       "guardianDisplayName": "",
       "guardianAvailable": false,
       "unlockText": "",
-      "statMultiplier": 6.0
+      "statMultiplier": 512.0
     }
   ],
   "research": [
@@ -156,7 +160,45 @@
           "count": 1
         }
       ],
-      "xpReward": 40
+      "xpReward": 40,
+      "minRank": "F",
+      "researchPoints": 0
+    },
+    {
+      "id": "dragon_lore_2",
+      "displayName": "Dragon Lore II",
+      "description": "How dragons grow: life stages, battle forms and choosing a path together.",
+      "cost": [
+        {
+          "item": "heartwood",
+          "count": 3
+        },
+        {
+          "item": "glowcap",
+          "count": 3
+        }
+      ],
+      "xpReward": 80,
+      "minRank": "E",
+      "researchPoints": 2
+    },
+    {
+      "id": "dragon_lore_3",
+      "displayName": "Dragon Lore III",
+      "description": "Ancient guardian wisdom from the Elder Root: mastering a path.",
+      "cost": [
+        {
+          "item": "verdant_shard",
+          "count": 4
+        },
+        {
+          "item": "elder_acorn",
+          "count": 1
+        }
+      ],
+      "xpReward": 140,
+      "minRank": "D",
+      "researchPoints": 3
     }
   ]
 }
