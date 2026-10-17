@@ -135,7 +135,9 @@ is complete (EditMode test `MotherQuestsJoinAnOldSaveAfterThePortalQuest`).
 * EditMode `Tests/EditMode/MotherTests.cs`: rift timing, randomness, difficulty, every challenge rule, rewards,
   materials, data; bank ledger (unlocked pages, merging, atomic deposit-all, prices); auction rotation; shop data;
   old-save quest pickup; outline growth; terrace heights and stairs; every rift meadow clears the shore, boundary
-  wall, roads, buildings, NPCs and busy districts (`RiftMeadowsAreOpenGround`).
+  wall, roads, buildings, NPCs and busy districts (`RiftMeadowsAreOpenGround`); with rank doubling a gauntlet is the
+  same fight at every rank, F to A: same spark bolts to calm a rift creature, same bites to knock the tamer out
+  (`RiftGauntletIsTheSameFightAtEveryRank`).
 * Autotest `Testing/AutoTest.Mother.cs` (`[AutoTestStep]`): district checks and screenshots, bank, shops, auction,
   terrace travel to Forest Isle and back, sanctuary, every meadow open at runtime (physics + NavMesh), all three
   rift challenges end to end (the gauntlet with real skills only, creatures at the tamer's rank), and rift save

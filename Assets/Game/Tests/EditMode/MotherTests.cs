@@ -480,4 +480,56 @@ namespace DragonCompanion.Tests
                 Assert.Greater((MotherIslandLayout.Meadows[i] - MotherIslandLayout.Meadows[j]).magnitude, 2f * MotherIslandLayout.MeadowRadius - 2f, "meadows overlap");
         }
     }
+
+    public class RiftRankTests
+    {
+        /// <summary>
+        /// Rank doubling (ranks.json statMultiplier): gauntlet creatures are spawned at the rift's rank, which is the
+        /// tamer's rank, so a rift is the same fight at every rank: same hits to calm a creature, same hits it needs
+        /// to knock the tamer out.
+        /// </summary>
+        [Test]
+        public void RiftGauntletIsTheSameFightAtEveryRank()
+        {
+            GameData.Clear();
+            GameData.LoadAll();
+            var sim = new CombatSimulation(new ElementMatrix(), GameData.Ability, 7) { RankMultiplier = GameData.RankMultiplier };
+            var bolt = GameData.Ability("spark_bolt");
+            Assert.IsNotNull(bolt);
+            float Avg(Combatant a, Combatant t, AbilityDef ab)
+            {
+                float sum = 0; for (int i = 0; i < 60; i++) sum += sim.ComputeDamage(a, t, ab, 1f, out _);
+                return Mathf.Max(0.01f, sum / 60f);
+            }
+            var baseDef = GameData.Enemies["shroomling"];
+            var bite = GameData.Ability(baseDef.attackAbility);
+            Assert.IsNotNull(bite, "the creature's basic attack");
+            (float calm, float faint) Fight(Rank r)
+            {
+                var def = GameSession.AtRiftRank(baseDef, r);
+                Assert.AreEqual(r, def.Rank, "cloned at the rift's rank");
+                var tamer = sim.Register("tamer", Faction.Player, ElementId.Neutral, r, GameData.Scaled(GameSession.PlayerStats, r), null);
+                var c = sim.Register(def.displayName, Faction.Enemy, def.Element, def.Rank, GameData.Scaled(def.stats, def.Rank), null, def.id);
+                return (c.MaxHp / Avg(tamer, c, bolt), tamer.MaxHp / Avg(c, tamer, bite));
+            }
+            var f = Fight(Rank.F);
+            foreach (var r in new[] { Rank.E, Rank.D, Rank.C, Rank.B, Rank.A })
+            {
+                var x = Fight(r);
+                Assert.AreEqual(f.calm, x.calm, f.calm * 0.15f, $"spark bolts to calm a rank {r} rift creature");
+                Assert.AreEqual(f.faint, x.faint, f.faint * 0.15f, $"bites to knock out a rank {r} tamer");
+                foreach (ElementId e in System.Enum.GetValues(typeof(ElementId)))
+                {
+                    if (e == ElementId.Neutral) continue;
+                    var pool = GameSession.RiftCreatures(e, r);
+                    Assert.IsNotEmpty(pool, $"a {e} rift at rank {r} has creatures");
+                    Assert.IsTrue(pool.All(d => !d.isBoss && GameSession.AtRiftRank(d, r).Rank == r));
+                }
+            }
+            Assert.Less(f.calm, 12f, "an F tamer calms a rift creature in a handful of bolts");
+            Assert.Greater(f.faint, 4f, "and survives a few bites");
+            // The original definitions are never changed by the rank clones.
+            Assert.AreEqual(Rank.F, GameData.Enemies["shroomling"].Rank);
+        }
+    }
 }
