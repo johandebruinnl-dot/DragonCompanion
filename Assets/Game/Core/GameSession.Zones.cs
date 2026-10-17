@@ -14,6 +14,9 @@ namespace DragonCompanion
     {
         readonly List<string> _isleNpcs = new List<string>();
         readonly List<GatherableNode> _isleGatherables = new List<GatherableNode>();
+        /// <summary>Where the next trip home lands instead of the Portal Stone (a rift returns you to its fissure).</summary>
+        Vector3? _returnPoint;
+        float _returnYaw;
 
         public bool IsAreaUnlocked(IsleArea area)
         {
@@ -60,6 +63,7 @@ namespace DragonCompanion
                 DestroyIsle();
                 arrival = MotherPortals.TryGetValue("waystone", out var w) ? IslandBuilder.OnGround(w.Front) : IslandBuilder.OnGround(MotherIslandLayout.Spawn);
                 yaw = WaystoneYaw + 180f;
+                if (_returnPoint.HasValue) { arrival = IslandBuilder.OnGround(_returnPoint.Value); yaw = _returnYaw; _returnPoint = null; }
                 Zones.Arrive(zoneId);
             }
             else BuildZone(zoneId, out arrival, out yaw);
@@ -176,12 +180,21 @@ namespace DragonCompanion
             Fog.Reveal(def.id, CurrentIsle.Arrival.x, CurrentIsle.Arrival.z, 18f);
 
             bool first = Zones.Arrive(zoneId);
-            if (first)
+            if (IsRiftZone(zoneId))
             {
-                GameEvents.RaiseZoneDiscovered(zoneId);
-                Quests.Report(ObjectiveType.Discover, zoneId);
+                // Rift pockets are short-lived: never recorded as discovered or attuned (they would pollute the save).
+                Zones.Discovered.Remove(zoneId);
+                Fog.Reveal(def.id, CurrentIsle.Arrival.x, CurrentIsle.Arrival.z, 60f);
             }
-            Zones.Attune(zoneId);
+            else
+            {
+                if (first)
+                {
+                    GameEvents.RaiseZoneDiscovered(zoneId);
+                    Quests.Report(ObjectiveType.Discover, zoneId);
+                }
+                Zones.Attune(zoneId);
+            }
             arrival = CurrentIsle.Arrival;
             yaw = CurrentIsle.ArrivalYaw;
         }
@@ -203,6 +216,7 @@ namespace DragonCompanion
             if (ActiveBoss != null) { ActiveBoss = null; GameEvents.RaiseBossEngaged(null); }
             IsleBuilder.Destroy(CurrentIsle);
             CurrentIsle = null;
+            if (IsRiftZone(id)) OnRiftZoneLeft(id);
         }
 
         /// <summary>Lighting, haze, decor ring, fog veil and ambience for the zone the player is in.</summary>

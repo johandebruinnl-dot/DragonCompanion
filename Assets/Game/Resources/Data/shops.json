@@ -1,7 +1,294 @@
 {
-  "_status": "One shop per element is CONFIRMED for the full hub; only the Forest Shop exists in this slice. Prices, stock and sell rate are [PROPOSED]. Currency name is TBD ('Coins' placeholder).",
+  "_status": "One shop per element is CONFIRMED for the full hub. Shop names, keepers, stock, prices, sell rates, the bank's general counter, the auction pool and its rotation are [PROPOSED]. Bank pages: 3 pages of 20 slots, page 2 costs 100 coins and page 3 costs 250 (owner decision). Currency name is TBD ('Coins' placeholder). Element shops sell treats, potions and generic goods until the isle materials exist.",
+  "bank": {
+    "pageSize": 20,
+    "maxPages": 3,
+    "pagePrices": [
+      0,
+      100,
+      250
+    ]
+  },
+  "auction": {
+    "rotationSeconds": 180,
+    "listings": 6,
+    "priceJitter": 0.2,
+    "buyRate": 0.7
+  },
   "shops": [
-    { "id": "forest_shop", "displayName": "Forest Shop", "element": "Forest", "keeper": "fern", "sellRate": 0.5,
-      "stock": [ { "item": "dragon_treat", "price": 8 }, { "item": "healing_tonic", "price": 15 } ] }
+    {
+      "id": "forest_shop",
+      "displayName": "Forest Shop",
+      "element": "Forest",
+      "keeper": "fern",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "fire_shop",
+      "displayName": "Fire Shop",
+      "element": "Fire",
+      "keeper": "keeper_fire",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "ember_cookie",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 30
+        },
+        {
+          "item": "berry_bun",
+          "price": 5
+        }
+      ]
+    },
+    {
+      "id": "ice_shop",
+      "displayName": "Ice Shop",
+      "element": "Ice",
+      "keeper": "keeper_ice",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "frost_mint",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "honey_cake",
+          "price": 18
+        },
+        {
+          "item": "berry_bun",
+          "price": 5
+        }
+      ]
+    },
+    {
+      "id": "ghost_shop",
+      "displayName": "Ghost Shop",
+      "element": "Ghost",
+      "keeper": "keeper_ghost",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "moon_mallow",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "rock_shop",
+      "displayName": "Rock Shop",
+      "element": "Rock",
+      "keeper": "keeper_rock",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "pebble_crunch",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 30
+        },
+        {
+          "item": "berry_bun",
+          "price": 5
+        }
+      ]
+    },
+    {
+      "id": "mechanical_shop",
+      "displayName": "Mechanical Shop",
+      "element": "Mechanical",
+      "keeper": "keeper_mechanical",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "gear_biscuit",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "id": "lightning_shop",
+      "displayName": "Lightning Shop",
+      "element": "Lightning",
+      "keeper": "keeper_lightning",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "zap_candy",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "honey_cake",
+          "price": 18
+        }
+      ]
+    },
+    {
+      "id": "air_shop",
+      "displayName": "Air Shop",
+      "element": "Air",
+      "keeper": "keeper_air",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "cloud_puff",
+          "price": 10
+        },
+        {
+          "item": "dragon_treat",
+          "price": 8
+        },
+        {
+          "item": "healing_tonic",
+          "price": 15
+        },
+        {
+          "item": "berry_bun",
+          "price": 5
+        }
+      ]
+    },
+    {
+      "id": "bank_counter",
+      "displayName": "General Counter",
+      "element": "Neutral",
+      "keeper": "banker",
+      "sellRate": 0.5,
+      "stock": [
+        {
+          "item": "healing_tonic",
+          "price": 14
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 28
+        },
+        {
+          "item": "berry_bun",
+          "price": 5
+        },
+        {
+          "item": "honey_cake",
+          "price": 18
+        }
+      ]
+    },
+    {
+      "id": "auction_house",
+      "displayName": "Auction House",
+      "element": "Neutral",
+      "keeper": "auctioneer",
+      "sellRate": 0.7,
+      "stock": [
+        {
+          "item": "sunpetal",
+          "price": 6
+        },
+        {
+          "item": "dewleaf",
+          "price": 5
+        },
+        {
+          "item": "verdant_shard",
+          "price": 18
+        },
+        {
+          "item": "glowcap",
+          "price": 7
+        },
+        {
+          "item": "heartwood",
+          "price": 14
+        },
+        {
+          "item": "honey_cake",
+          "price": 16
+        },
+        {
+          "item": "hearty_tonic",
+          "price": 26
+        },
+        {
+          "item": "rift_shard",
+          "price": 22
+        },
+        {
+          "item": "dragon_treat",
+          "price": 7
+        },
+        {
+          "item": "elder_acorn",
+          "price": 60
+        }
+      ]
+    }
   ]
 }

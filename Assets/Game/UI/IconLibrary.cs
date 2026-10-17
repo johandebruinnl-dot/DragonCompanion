@@ -290,6 +290,41 @@ namespace DragonCompanion
                             TextureFactory.PaintOver(px, n, p => U(TextureFactory.SdCircle(p, V(0.39f, 0.48f), 0.07f), TextureFactory.SdCircle(p, V(0.61f, 0.48f), 0.07f)), Color.white);
                             TextureFactory.PaintOver(px, n, p => U(TextureFactory.SdCircle(p, V(0.4f, 0.47f), 0.04f), TextureFactory.SdCircle(p, V(0.62f, 0.47f), 0.04f)), ColorUtil.Hex("#1E2A1E"));
                         });
+                // [PROPOSED] Mother Island districts and rifts.
+                case "bank":
+                    return TextureFactory.Icon(key, p => U(U(TextureFactory.SdPolygon(p, new[] { V(0.1f, 0.62f), V(0.5f, 0.88f), V(0.9f, 0.62f) }), TextureFactory.SdBox(p, V(0.5f, 0.14f), V(0.4f, 0.06f), 0.02f)),
+                            U(U(TextureFactory.SdBox(p, V(0.25f, 0.38f), V(0.06f, 0.2f), 0.01f), TextureFactory.SdBox(p, V(0.5f, 0.38f), V(0.06f, 0.2f), 0.01f)), TextureFactory.SdBox(p, V(0.75f, 0.38f), V(0.06f, 0.2f), 0.01f))),
+                        ColorUtil.Hex("#FFF0C8"), ColorUtil.Hex("#C9A44A"),
+                        (px, n) => TextureFactory.PaintOver(px, n, p => TextureFactory.SdCircle(p, V(0.5f, 0.7f), 0.07f), ColorUtil.Hex("#E9C46A")));
+                case "auction":
+                    return TextureFactory.Icon(key, p => U(TextureFactory.SdSegment(p, V(0.3f, 0.3f), V(0.62f, 0.62f), 0.06f),
+                            U(TextureFactory.SdBox(p, V(0.68f, 0.68f), V(0.12f, 0.2f), 0.04f), TextureFactory.SdBox(p, V(0.36f, 0.14f), V(0.28f, 0.06f), 0.03f))),
+                        ColorUtil.Hex("#E2B57A"), ColorUtil.Hex("#8A5A32"),
+                        (px, n) => TextureFactory.PaintOver(px, n, p => TextureFactory.SdBox(p, V(0.68f, 0.68f), V(0.13f, 0.04f), 0.01f), ColorUtil.Hex("#E9C46A")));
+                case "portal":
+                    return TextureFactory.Icon(key, p => U(Sub(TextureFactory.SdCircle(p, V(0.5f, 0.56f), 0.36f), TextureFactory.SdCircle(p, V(0.5f, 0.56f), 0.22f)), TextureFactory.SdBox(p, V(0.5f, 0.14f), V(0.38f, 0.07f), 0.03f)),
+                        ColorUtil.Hex("#F2EBDD"), ColorUtil.Hex("#B4A890"),
+                        (px, n) => TextureFactory.PaintOver(px, n, p => TextureFactory.SdCircle(p, V(0.5f, 0.56f), 0.2f), ColorUtil.Hex("#7FD6FF")));
+                case "nest":
+                    return TextureFactory.Icon(key, p => U(TextureFactory.SdEllipse(p, V(0.5f, 0.32f), V(0.4f, 0.16f)), TextureFactory.SdEllipse(p, V(0.5f, 0.52f), V(0.18f, 0.22f))),
+                        ColorUtil.Hex("#FFE8A8"), ColorUtil.Hex("#C8943A"),
+                        (px, n) =>
+                        {
+                            TextureFactory.PaintOver(px, n, p => TextureFactory.SdEllipse(p, V(0.5f, 0.52f), V(0.16f, 0.2f)), ColorUtil.Hex("#B6F07A"));
+                            TextureFactory.PaintOver(px, n, p => TextureFactory.SdSegment(p, V(0.16f, 0.3f), V(0.84f, 0.3f), 0.02f), ColorUtil.Hex("#9A6A3A"));
+                        });
+                case "rift":
+                {
+                    var crack = new[] { V(0.42f, 0.92f), V(0.58f, 0.92f), V(0.52f, 0.66f), V(0.66f, 0.5f), V(0.5f, 0.3f), V(0.56f, 0.08f), V(0.4f, 0.28f), V(0.34f, 0.5f), V(0.48f, 0.66f) };
+                    return TextureFactory.Icon(key, p => TextureFactory.SdCircle(p, V(0.5f, 0.5f), 0.42f), ColorUtil.Hex("#5A4A7A"), ColorUtil.Hex("#2A2040"),
+                        (px, n) => TextureFactory.PaintOver(px, n, p => TextureFactory.SdPolygon(p, crack), ColorUtil.Hex("#E8C8FF")));
+                }
+                case "crystal":
+                {
+                    var shard = new[] { V(0.5f, 0.92f), V(0.7f, 0.6f), V(0.62f, 0.1f), V(0.38f, 0.1f), V(0.3f, 0.6f) };
+                    return TextureFactory.Icon(key, p => TextureFactory.SdPolygon(p, shard), ColorUtil.Hex("#F0D8FF"), ColorUtil.Hex("#8A5AD6"),
+                        (px, n) => TextureFactory.PaintOver(px, n, p => TextureFactory.SdSegment(p, V(0.5f, 0.88f), V(0.5f, 0.14f), 0.012f), new Color(1, 1, 1, 0.6f)));
+                }
                 default:
                     return TextureFactory.Icon(key, p => TextureFactory.SdCircle(p, V(0.5f, 0.5f), 0.36f), ColorUtil.Hex("#FFFFFF"), ColorUtil.Hex("#B8B8C8"));
             }

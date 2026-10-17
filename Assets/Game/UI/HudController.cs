@@ -449,6 +449,8 @@ namespace DragonCompanion
         int _frame;
         public float OrthoSize = 26f;
         RawImage _fog;
+        /// <summary>Extra Mother Island pins that come and go (an open rift fissure): key -> icon, world position.</summary>
+        public static readonly Dictionary<string, (string icon, Vector3 pos)> Pins = new Dictionary<string, (string, Vector3)>();
 
         public void Build(GameSession s, RectTransform parent, Vector2 anchor, Vector2 pos, float size)
         {
@@ -521,16 +523,18 @@ namespace DragonCompanion
             _player.localRotation = Quaternion.Euler(0, 0, -_s.Player.transform.eulerAngles.y);
 
             bool mother = _s.OnMother;
-            var a = Icon("academy", "academy", 30, Color.white); a.gameObject.SetActive(mother);
-            var sh = Icon("shop", "Forest", 28, Color.white); sh.gameObject.SetActive(mother);
-            var f = Icon("fountain", "fountain", 26, Color.white); f.gameObject.SetActive(mother);
-            var way = Icon("waystone", "map", 26, Color.white); way.gameObject.SetActive(mother);
-            if (mother)
+            foreach (var place in MotherIslandLayout.MinimapPlaces)
             {
-                Place(a, MotherIslandLayout.AcademyPos, c, true);
-                Place(sh, MotherIslandLayout.ShopPos, c, true);
-                Place(f, Vector3.zero, c, true);
-                Place(way, GameSession.WaystonePos, c, true);
+                var icon = Icon("place_" + place.id, place.icon, place.clamp ? 30 : 26, Color.white);
+                icon.gameObject.SetActive(mother);
+                if (mother) Place(icon, place.pos, c, place.clamp);
+            }
+            foreach (var kv in _icons) if (kv.Key is string k && k.StartsWith("pin_") && !Pins.ContainsKey(k.Substring(4))) kv.Value.gameObject.SetActive(false);
+            foreach (var pin in Pins)
+            {
+                var icon = Icon("pin_" + pin.Key, pin.Value.icon, 34, Color.white);
+                icon.gameObject.SetActive(mother);
+                if (mother) Place(icon, pin.Value.pos, c, true);
             }
             var isle = _s.CurrentIsle;
             var ret = Icon("return_portal", "map", 26, Color.white);

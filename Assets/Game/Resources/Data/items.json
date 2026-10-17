@@ -1,5 +1,5 @@
 {
-  "_status": "Item names, values and effects are [PROPOSED]. Currency name/economy is TBD (placeholder 'Coins'). stackLimit is capped at 20 by the Storage Ring.",
+  "_status": "Item names, values and effects are [PROPOSED]. Currency name/economy is TBD (placeholder 'Coins'). stackLimit is capped at 20 by the Storage Ring. Mother Island generic goods (hearty_tonic, honey_cake, berry_bun, the seven element treats) and the rift_shard fallback rift reward are [PROPOSED].",
   "items": [
     {
       "id": "sunpetal",
@@ -86,6 +86,146 @@
       "stackLimit": 1,
       "value": 0,
       "icon": "scroll"
+    },
+    {
+      "id": "hearty_tonic",
+      "displayName": "Hearty Tonic",
+      "description": "A big bottle of berry tonic that restores lots of health.",
+      "type": "Consumable",
+      "element": "Neutral",
+      "rarity": "Uncommon",
+      "stackLimit": 20,
+      "value": 20,
+      "icon": "potion",
+      "healAmount": 90
+    },
+    {
+      "id": "honey_cake",
+      "displayName": "Honey Cake",
+      "description": "A sticky, golden cake. Every dragon's favourite!",
+      "type": "Food",
+      "element": "Neutral",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 12,
+      "icon": "treat",
+      "healAmount": 40,
+      "bondAmount": 8
+    },
+    {
+      "id": "berry_bun",
+      "displayName": "Berry Bun",
+      "description": "A soft little bun with a berry in the middle.",
+      "type": "Food",
+      "element": "Neutral",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 4,
+      "icon": "treat",
+      "healAmount": 15,
+      "bondAmount": 3
+    },
+    {
+      "id": "ember_cookie",
+      "displayName": "Ember Cookie",
+      "description": "A toasty cinnamon cookie that stays warm all day.",
+      "type": "Food",
+      "element": "Fire",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "frost_mint",
+      "displayName": "Frost Mint",
+      "description": "A cool mint that makes tiny snowflakes when you crunch it.",
+      "type": "Food",
+      "element": "Ice",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "moon_mallow",
+      "displayName": "Moon Mallow",
+      "description": "A glowing marshmallow, soft as a sleepy cloud.",
+      "type": "Food",
+      "element": "Ghost",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "pebble_crunch",
+      "displayName": "Pebble Crunch",
+      "description": "Crunchy candy pebbles. Rock dragons say they taste like home.",
+      "type": "Food",
+      "element": "Rock",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "gear_biscuit",
+      "displayName": "Gear Biscuit",
+      "description": "A cog-shaped biscuit with a hint of honey and copper.",
+      "type": "Food",
+      "element": "Mechanical",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "zap_candy",
+      "displayName": "Zap Candy",
+      "description": "Fizzy lemon candy that tickles your nose.",
+      "type": "Food",
+      "element": "Lightning",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "cloud_puff",
+      "displayName": "Cloud Puff",
+      "description": "A puff of spun sugar, light as the wind.",
+      "type": "Food",
+      "element": "Air",
+      "rarity": "Common",
+      "stackLimit": 20,
+      "value": 9,
+      "icon": "treat",
+      "healAmount": 30,
+      "bondAmount": 6
+    },
+    {
+      "id": "rift_shard",
+      "displayName": "Rift Crystal",
+      "description": "A humming crystal left behind when a rift closes. Scholars love them.",
+      "type": "Material",
+      "element": "Neutral",
+      "rarity": "Uncommon",
+      "stackLimit": 20,
+      "value": 15,
+      "icon": "crystal"
     }
   ]
 }

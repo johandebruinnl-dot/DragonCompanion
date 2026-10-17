@@ -1,0 +1,55 @@
+{
+  "_status": "Rifts on Mother Island are CONFIRMED by the owner (random fissures open short challenges). Every number, name and text here is [PROPOSED]: timing (a fissure every 4-6 minutes, open for 3 minutes), challenge lengths and targets, rewards and the arena slot.",
+  "firstOpenMin": 60,
+  "firstOpenMax": 90,
+  "intervalMin": 240,
+  "intervalMax": 360,
+  "openSeconds": 180,
+  "questOpenDelay": 15,
+  "coinsBase": 25,
+  "coinsPerRank": 15,
+  "researchBase": 1,
+  "researchPerRank": 0.5,
+  "materialKinds": 2,
+  "materialMin": 2,
+  "materialMax": 4,
+  "fallbackMaterial": "rift_shard",
+  "fallbackPerRank": 1,
+  "consolationCoins": 5,
+  "hazardEvery": 1.5,
+  "hazardEveryPerRank": -0.08,
+  "hazardEveryMin": 0.7,
+  "hazardRadius": 1.7,
+  "hazardWarn": 1.3,
+  "historyCap": 20,
+  "arenaSlot": 12,
+  "challenges": [
+    {
+      "type": "ResourceRush",
+      "title": "Resource Rush",
+      "goal": "Collect {n} rift motes before time runs out!",
+      "seconds": 60,
+      "baseTarget": 8,
+      "targetPerRank": 2,
+      "weight": 1
+    },
+    {
+      "type": "CreatureGauntlet",
+      "title": "Creature Gauntlet",
+      "goal": "Calm {n} rift creatures!",
+      "seconds": 100,
+      "baseTarget": 3,
+      "targetPerRank": 1,
+      "weight": 1
+    },
+    {
+      "type": "Survive",
+      "title": "Dodge Dance",
+      "goal": "Dodge the glowing circles for {s} seconds!",
+      "seconds": 45,
+      "baseTarget": 3,
+      "targetPerRank": 0,
+      "weight": 1
+    }
+  ]
+}

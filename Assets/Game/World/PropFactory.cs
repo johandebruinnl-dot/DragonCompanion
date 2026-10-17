@@ -648,6 +648,431 @@ namespace DragonCompanion
             });
         }
 
+        // ------------------------------------------------------------------ [PROPOSED] Mother Island districts
+
+        /// <summary>Market stall: plank counter on four posts under a striped canopy, with goods on top.</summary>
+        public static Mesh MarketStall(Color canopy, int seed)
+        {
+            return Cached($"stall_{canopy}_{seed}", () =>
+            {
+                var mb = new MeshBuilder();
+                var rng = new Rng(seed);
+                Color wood = ColorUtil.Hex("#A87444"), dark = ColorUtil.Hex("#7A4E2E");
+                mb.Box(new Vector3(0, 0.82f, 0), new Vector3(2.2f, 0.1f, 0.9f), wood, wood.Lighten(0.15f));
+                mb.Box(new Vector3(0, 0.45f, 0.38f), new Vector3(2.1f, 0.7f, 0.06f), dark);
+                foreach (var c in new[] { new Vector2(-1.05f, -0.4f), new Vector2(1.05f, -0.4f), new Vector2(-1.05f, 0.4f), new Vector2(1.05f, 0.4f) })
+                    mb.Box(new Vector3(c.x, c.y < 0 ? 1.05f : 1.2f, c.y), new Vector3(0.09f, c.y < 0 ? 2.1f : 2.4f, 0.09f), dark);
+                // Striped canopy sloping down to the front, with a scalloped edge.
+                int stripes = 8;
+                for (int i = 0; i < stripes; i++)
+                {
+                    float x0 = -1.25f + i * 2.5f / stripes, x1 = x0 + 2.5f / stripes;
+                    Color c = i % 2 == 0 ? canopy : ColorUtil.Hex("#FFF4DE");
+                    mb.Quad(new Vector3(x0, 2.1f, -0.75f), new Vector3(x0, 2.45f, 0.55f), new Vector3(x1, 2.45f, 0.55f), new Vector3(x1, 2.1f, -0.75f), c, true);
+                    mb.Triangle(new Vector3(x0, 2.1f, -0.75f), new Vector3(x1, 2.1f, -0.75f), new Vector3((x0 + x1) * 0.5f, 1.92f, -0.78f), c, c, c, true);
+                }
+                // Goods: fruit piles, jars and bundles.
+                Color[] goods = { ColorUtil.Hex("#E2483D"), ColorUtil.Hex("#F2B13C"), ColorUtil.Hex("#7CC24C"), ColorUtil.Hex("#B98CFF"), ColorUtil.Hex("#5FC3E4") };
+                for (int i = 0; i < 9; i++)
+                {
+                    Color g = goods[rng.Range(0, goods.Length)];
+                    Vector3 p = new Vector3(rng.Range(-0.9f, 0.9f), 0.92f, rng.Range(-0.3f, 0.25f));
+                    if (rng.Chance(0.5f)) mb.Sphere(p, rng.Range(0.07f, 0.11f), g, 4, 6);
+                    else mb.Lathe(new List<Vector2> { new Vector2(0.06f, -0.05f), new Vector2(0.08f, 0.08f), new Vector2(0.05f, 0.16f), new Vector2(0.03f, 0.2f) }, 6, (t, u) => t > 0.8f ? dark : g);
+                    if (!rng.Chance(0.5f)) continue;
+                    mb.Matrix = Matrix4x4.Translate(p);
+                    mb.Lathe(new List<Vector2> { new Vector2(0.06f, 0f), new Vector2(0.08f, 0.1f), new Vector2(0.05f, 0.18f), new Vector2(0.035f, 0.22f) }, 6, (t, u) => t > 0.8f ? dark : g);
+                    mb.ResetMatrix();
+                }
+                mb.Box(new Vector3(-0.75f, 0.2f, -0.65f), new Vector3(0.5f, 0.4f, 0.4f), wood.Lighten(0.05f), wood.Lighten(0.15f));
+                return mb;
+            });
+        }
+
+        /// <summary>Tall pole with a swallow-tail pennant (element colours along the market and terrace).</summary>
+        public static Mesh BannerPole(Color color, float height = 4.2f)
+        {
+            return Cached($"banner_{color}_{height:0.0}", () =>
+            {
+                var mb = new MeshBuilder();
+                Color iron = ColorUtil.Hex("#3B3B44"), gold = ColorUtil.Hex("#E9C46A");
+                mb.Lathe(new List<Vector2> { new Vector2(0.18f, 0), new Vector2(0.12f, 0.2f), new Vector2(0.05f, 0.3f), new Vector2(0.045f, height), new Vector2(0.001f, height + 0.05f) }, 8, (t, u) => iron);
+                mb.Sphere(new Vector3(0, height + 0.1f, 0), 0.09f, gold, 5, 8);
+                mb.Box(new Vector3(0.45f, height - 0.18f, 0), new Vector3(0.95f, 0.05f, 0.05f), iron);
+                Vector3 a = new Vector3(0.06f, height - 0.2f, 0), b = new Vector3(0.95f, height - 0.2f, 0);
+                Vector3 c = new Vector3(0.95f, height - 1.9f, 0), d = new Vector3(0.5f, height - 1.55f, 0), e = new Vector3(0.06f, height - 1.9f, 0);
+                mb.Quad(a, e, d, b, color, true);
+                mb.Triangle(b, d, c, color, color, color.Darken(0.15f), true);
+                mb.Box(new Vector3(0.5f, height - 0.75f, 0.012f), new Vector3(0.36f, 0.36f, 0.01f), gold);
+                return mb;
+            });
+        }
+
+        public static Mesh HayBale()
+        {
+            return Cached("haybale", () =>
+            {
+                var mb = new MeshBuilder();
+                Color straw = ColorUtil.Hex("#E8C46A"), band = ColorUtil.Hex("#9A6A3A");
+                mb.Matrix = Matrix4x4.TRS(new Vector3(0, 0.42f, 0), Quaternion.Euler(0, 0, 90), Vector3.one);
+                mb.Lathe(new List<Vector2> { new Vector2(0.001f, -0.6f), new Vector2(0.38f, -0.6f), new Vector2(0.42f, -0.5f), new Vector2(0.42f, 0.5f), new Vector2(0.38f, 0.6f), new Vector2(0.001f, 0.6f) }, 14,
+                    (t, u) => (Mathf.Abs(t - 0.32f) < 0.03f || Mathf.Abs(t - 0.68f) < 0.03f) ? band : Color.Lerp(straw, straw.Lighten(0.2f), Mathf.Repeat(u * 7f, 1f)));
+                mb.ResetMatrix();
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = i / 10f * Mathf.PI * 2f;
+                    mb.Tube(new List<Vector3> { new Vector3(0.55f, 0.42f + Mathf.Sin(a) * 0.3f, Mathf.Cos(a) * 0.3f), new Vector3(0.68f, 0.38f + Mathf.Sin(a) * 0.35f, Mathf.Cos(a) * 0.34f) },
+                        new List<float> { 0.015f, 0.004f }, 3, (t, u) => straw.Lighten(0.25f), false, false);
+                }
+                return mb;
+            });
+        }
+
+        /// <summary>Wooden feeding trough (2.4 u long) with apples and greens; the water/feed surface is separate.</summary>
+        public static Mesh Trough()
+        {
+            return Cached("trough", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#A06A3C"), dark = ColorUtil.Hex("#6E4426");
+                mb.Box(new Vector3(0, 0.45f, -0.38f), new Vector3(2.4f, 0.5f, 0.1f), wood, wood.Lighten(0.12f));
+                mb.Box(new Vector3(0, 0.45f, 0.38f), new Vector3(2.4f, 0.5f, 0.1f), wood, wood.Lighten(0.12f));
+                mb.Box(new Vector3(-1.15f, 0.45f, 0), new Vector3(0.1f, 0.5f, 0.86f), wood);
+                mb.Box(new Vector3(1.15f, 0.45f, 0), new Vector3(0.1f, 0.5f, 0.86f), wood);
+                mb.Box(new Vector3(0, 0.22f, 0), new Vector3(2.4f, 0.06f, 0.86f), dark);
+                foreach (float x in new[] { -0.95f, 0.95f })
+                {
+                    mb.Box(new Vector3(x, 0.12f, -0.32f), new Vector3(0.12f, 0.26f, 0.12f), dark);
+                    mb.Box(new Vector3(x, 0.12f, 0.32f), new Vector3(0.12f, 0.26f, 0.12f), dark);
+                }
+                var rng = new Rng(12);
+                for (int i = 0; i < 9; i++)
+                    mb.Sphere(new Vector3(rng.Range(-0.95f, 0.95f), 0.62f, rng.Range(-0.22f, 0.22f)), rng.Range(0.07f, 0.1f), i % 3 == 0 ? ColorUtil.Hex("#7CC24C") : ColorUtil.Hex("#E2483D"), 4, 6);
+                return mb;
+            });
+        }
+
+        /// <summary>Round straw nest with a soft blanket: the dragon nap spot.</summary>
+        public static Mesh NapBed()
+        {
+            return Cached("napbed", () =>
+            {
+                var mb = new MeshBuilder();
+                Color straw = ColorUtil.Hex("#E2BE68"), blanket = ColorUtil.Hex("#8FC8E8"), check = ColorUtil.Hex("#F6EEDC");
+                var ring = new List<Vector3>(); var rr = new List<float>();
+                for (int i = 0; i <= 24; i++)
+                {
+                    float a = i / 24f * Mathf.PI * 2f;
+                    ring.Add(new Vector3(Mathf.Cos(a) * 0.95f, 0.18f, Mathf.Sin(a) * 0.95f));
+                    rr.Add(0.24f + Mathf.Sin(a * 5f) * 0.03f);
+                }
+                mb.Tube(ring, rr, 8, (t, u) => Color.Lerp(straw, straw.Lighten(0.25f), Mathf.Repeat(u * 3f + t * 9f, 1f)), false, false);
+                // Blanket disc with a checked pattern.
+                int segs = 24;
+                int c0 = mb.AddVertex(new Vector3(0, 0.12f, 0), Vector3.up, check, Vector2.zero);
+                for (int s = 0; s <= segs; s++)
+                {
+                    float a = s / (float)segs * Mathf.PI * 2f;
+                    mb.AddVertex(new Vector3(Mathf.Cos(a) * 0.82f, 0.14f + Mathf.Sin(a * 3f) * 0.02f, Mathf.Sin(a) * 0.82f), Vector3.up, s % 2 == 0 ? blanket : check, Vector2.zero);
+                }
+                for (int s = 0; s < segs; s++) mb.AddTriangle(c0, c0 + s + 2, c0 + s + 1);
+                mb.Ellipsoid(new Vector3(0.35f, 0.24f, 0.3f), new Vector3(0.28f, 0.12f, 0.2f), 6, 8, _ => ColorUtil.Hex("#FFF4DE"));
+                return mb;
+            });
+        }
+
+        /// <summary>Empty stone pedestal with a ribbon: the sanctuary decor placeholder.</summary>
+        public static Mesh DecorPedestal()
+        {
+            return Cached("decor_pedestal", () =>
+            {
+                var mb = new MeshBuilder();
+                Color stone = ColorUtil.Hex("#DCD2BF");
+                mb.Lathe(new List<Vector2> { new Vector2(0.75f, 0), new Vector2(0.75f, 0.15f), new Vector2(0.58f, 0.22f), new Vector2(0.48f, 0.3f), new Vector2(0.45f, 0.85f), new Vector2(0.6f, 0.92f), new Vector2(0.62f, 1.02f), new Vector2(0.001f, 1.03f) },
+                    8, (t, u) => t > 0.8f ? stone.Lighten(0.1f) : stone);
+                mb.Tube(new List<Vector3> { new Vector3(-0.47f, 0.6f, -0.1f), new Vector3(0, 0.55f, -0.48f), new Vector3(0.47f, 0.6f, -0.1f) }, new List<float> { 0.03f, 0.035f, 0.03f }, 5, (t, u) => ColorUtil.Hex("#E2483D"), false, false);
+                mb.Sphere(new Vector3(0, 0.56f, -0.5f), 0.07f, ColorUtil.Hex("#E2483D"), 4, 6);
+                return mb;
+            });
+        }
+
+        /// <summary>Iron brazier on three legs; `glow` is the coal bed for an emissive material.</summary>
+        public static Mesh Brazier(out Mesh glow)
+        {
+            glow = Cached("brazier_glow", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Ellipsoid(new Vector3(0, 1.0f, 0), new Vector3(0.36f, 0.1f, 0.36f), 4, 8, _ => Color.white);
+                return mb;
+            });
+            return Cached("brazier", () =>
+            {
+                var mb = new MeshBuilder();
+                Color iron = ColorUtil.Hex("#3A3236");
+                mb.Lathe(new List<Vector2> { new Vector2(0.12f, 0.85f), new Vector2(0.38f, 0.92f), new Vector2(0.46f, 1.08f), new Vector2(0.42f, 1.1f) }, 10, (t, u) => iron);
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = i / 3f * Mathf.PI * 2f;
+                    mb.Tube(new List<Vector3> { new Vector3(Mathf.Cos(a) * 0.12f, 0.88f, Mathf.Sin(a) * 0.12f), new Vector3(Mathf.Cos(a) * 0.32f, 0.02f, Mathf.Sin(a) * 0.32f) },
+                        new List<float> { 0.035f, 0.03f }, 5, (t, u) => iron);
+                }
+                return mb;
+            });
+        }
+
+        /// <summary>A cog wheel standing on edge (axis along local Z).</summary>
+        public static Mesh Gear(float radius, int teeth, Color color)
+        {
+            return Cached($"gear_{radius:0.00}_{teeth}_{color}", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Matrix = Matrix4x4.Rotate(Quaternion.Euler(90, 0, 0));
+                mb.Lathe(new List<Vector2> { new Vector2(radius * 0.25f, -0.09f), new Vector2(radius * 0.8f, -0.09f), new Vector2(radius * 0.8f, 0.09f), new Vector2(radius * 0.25f, 0.09f), new Vector2(radius * 0.25f, -0.09f) },
+                    teeth * 2, (t, u) => color);
+                mb.ResetMatrix();
+                for (int i = 0; i < teeth; i++)
+                {
+                    float a = i / (float)teeth * Mathf.PI * 2f;
+                    mb.Matrix = Matrix4x4.TRS(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radius * 0.88f, Quaternion.Euler(0, 0, a * Mathf.Rad2Deg), Vector3.one);
+                    mb.Box(Vector3.zero, new Vector3(radius * 0.26f, radius * 0.22f, 0.17f), color.Lighten(0.08f));
+                }
+                mb.ResetMatrix();
+                mb.Matrix = Matrix4x4.Rotate(Quaternion.Euler(90, 0, 0));
+                mb.Cylinder(new Vector3(0, -0.12f, 0), radius * 0.16f, 0.24f, 8, color.Darken(0.3f));
+                mb.ResetMatrix();
+                mb.FlatShade();
+                return mb;
+            });
+        }
+
+        /// <summary>Four-bladed pinwheel / windmill rotor facing local -Z (spin it around Z).</summary>
+        public static Mesh Pinwheel(float radius, Color a, Color b)
+        {
+            return Cached($"pinwheel_{radius:0.0}_{a}", () =>
+            {
+                var mb = new MeshBuilder();
+                for (int i = 0; i < 4; i++)
+                {
+                    var q = Quaternion.Euler(0, 0, i * 90f);
+                    Color c = i % 2 == 0 ? a : b;
+                    mb.Triangle(q * Vector3.zero, q * new Vector3(radius, radius * 0.18f, -0.02f), q * new Vector3(radius * 0.95f, radius * 0.62f, -0.06f), c, c, c.Lighten(0.2f), true);
+                    mb.Triangle(q * Vector3.zero, q * new Vector3(radius * 0.95f, radius * 0.62f, -0.06f), q * new Vector3(radius * 0.25f, radius * 0.3f, -0.04f), c, c.Lighten(0.2f), c, true);
+                }
+                mb.Sphere(new Vector3(0, 0, -0.06f), radius * 0.09f, ColorUtil.Hex("#F2C94C"), 4, 6);
+                return mb;
+            });
+        }
+
+        /// <summary>Small shop counter kiosk with an awning (the bank's general-goods counter).</summary>
+        public static Mesh CounterKiosk(Color awning)
+        {
+            return Cached($"kiosk_{awning}", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#9A6638"), light = ColorUtil.Hex("#D9B27A");
+                mb.Box(new Vector3(0, 0.55f, 0), new Vector3(2.4f, 1.1f, 0.8f), wood, light);
+                mb.Box(new Vector3(0, 1.13f, -0.08f), new Vector3(2.6f, 0.08f, 1.05f), light, light.Lighten(0.15f));
+                for (int s = -1; s <= 1; s += 2) mb.Box(new Vector3(1.2f * s, 1.65f, 0.3f), new Vector3(0.1f, 1.1f, 0.1f), wood.Darken(0.15f));
+                for (int i = 0; i < 6; i++)
+                {
+                    float x0 = -1.35f + i * 0.45f;
+                    Color c = i % 2 == 0 ? awning : ColorUtil.Hex("#FFF4DE");
+                    mb.Quad(new Vector3(x0, 2.05f, -0.75f), new Vector3(x0, 2.35f, 0.4f), new Vector3(x0 + 0.45f, 2.35f, 0.4f), new Vector3(x0 + 0.45f, 2.05f, -0.75f), c, true);
+                }
+                // Potion bottles on the counter.
+                Color[] potion = { ColorUtil.Hex("#E2457A"), ColorUtil.Hex("#3FAE6A"), ColorUtil.Hex("#4A8AE0"), ColorUtil.Hex("#F2B13C") };
+                for (int i = 0; i < 6; i++)
+                {
+                    mb.Matrix = Matrix4x4.Translate(new Vector3(-0.95f + i * 0.38f, 1.17f, 0.12f));
+                    Color pc = potion[i % potion.Length];
+                    mb.Lathe(new List<Vector2> { new Vector2(0.06f, 0), new Vector2(0.1f, 0.06f), new Vector2(0.1f, 0.14f), new Vector2(0.04f, 0.2f), new Vector2(0.035f, 0.27f), new Vector2(0.045f, 0.29f) }, 8,
+                        (t, u) => t > 0.75f ? ColorUtil.Hex("#A8743F") : pc);
+                    mb.ResetMatrix();
+                }
+                // Sign board on the front.
+                mb.Box(new Vector3(0, 0.62f, -0.42f), new Vector3(1.4f, 0.4f, 0.04f), ColorUtil.Hex("#F6EBD3"));
+                mb.Box(new Vector3(0, 0.62f, -0.445f), new Vector3(0.32f, 0.26f, 0.01f), ColorUtil.Hex("#E2457A"));
+                return mb;
+            });
+        }
+
+        /// <summary>The Auction House listing board: a framed board covered in colourful listing cards.</summary>
+        public static Mesh ListingBoard()
+        {
+            return Cached("listing_board", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#7A4E2E"), board = ColorUtil.Hex("#C49A6C"), gold = ColorUtil.Hex("#E9C46A");
+                for (int s = -1; s <= 1; s += 2) mb.Box(new Vector3(1.6f * s, 1.4f, 0), new Vector3(0.18f, 2.8f, 0.18f), wood);
+                mb.Box(new Vector3(0, 1.75f, 0), new Vector3(3.1f, 1.7f, 0.1f), board);
+                mb.Box(new Vector3(0, 2.68f, 0), new Vector3(3.4f, 0.16f, 0.22f), wood, wood.Lighten(0.1f));
+                mb.Box(new Vector3(0, 0.86f, 0), new Vector3(3.2f, 0.1f, 0.2f), wood);
+                // Gold header plate with a gavel shape.
+                mb.Box(new Vector3(0, 2.95f, 0), new Vector3(1.2f, 0.4f, 0.06f), gold);
+                mb.Box(new Vector3(0, 2.95f, -0.04f), new Vector3(0.5f, 0.12f, 0.02f), wood);
+                var rng = new Rng(77);
+                Color[] cards = { ColorUtil.Hex("#FFF8E1"), ColorUtil.Hex("#FFE9A8"), ColorUtil.Hex("#E3F2FD"), ColorUtil.Hex("#FCE4EC"), ColorUtil.Hex("#E8F5E9") };
+                for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 6; c++)
+                {
+                    Vector3 p = new Vector3(-1.25f + c * 0.5f + rng.Range(-0.04f, 0.04f), 2.3f - r * 0.48f + rng.Range(-0.03f, 0.03f), -0.06f);
+                    mb.Box(p, new Vector3(0.38f, 0.36f, 0.01f), cards[rng.Range(0, cards.Length)]);
+                    mb.Sphere(p + new Vector3(0, 0.15f, -0.01f), 0.025f, rng.Chance(0.5f) ? ColorUtil.Hex("#E2483D") : ColorUtil.Hex("#2E5E9A"), 3, 4);
+                    mb.Box(p + new Vector3(0, -0.05f, -0.007f), new Vector3(0.22f, 0.03f, 0.005f), ColorUtil.Hex("#8A6A44"));
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh TreasureChest()
+        {
+            return Cached("chest", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#8A5A32"), gold = ColorUtil.Hex("#E9C46A");
+                mb.Box(new Vector3(0, 0.25f, 0), new Vector3(0.9f, 0.5f, 0.6f), wood, wood.Lighten(0.1f));
+                mb.Matrix = Matrix4x4.TRS(new Vector3(0, 0.5f, 0), Quaternion.Euler(0, 0, 90), Vector3.one);
+                mb.Lathe(new List<Vector2> { new Vector2(0.001f, -0.45f), new Vector2(0.3f, -0.45f), new Vector2(0.3f, 0.45f), new Vector2(0.001f, 0.45f) }, 12, (t, u) => u > 0.5f ? wood.Darken(0.2f) : wood.Lighten(0.08f));
+                mb.ResetMatrix();
+                foreach (float x in new[] { -0.32f, 0.32f })
+                    mb.Box(new Vector3(x, 0.45f, 0), new Vector3(0.08f, 0.62f, 0.63f), gold);
+                mb.Box(new Vector3(0, 0.45f, -0.31f), new Vector3(0.16f, 0.2f, 0.04f), gold);
+                return mb;
+            });
+        }
+
+        public static Mesh MineCart()
+        {
+            return Cached("minecart", () =>
+            {
+                var mb = new MeshBuilder();
+                Color iron = ColorUtil.Hex("#5A5A66"), wood = ColorUtil.Hex("#8A5A32");
+                mb.Box(new Vector3(0, 0.55f, 0), new Vector3(1.3f, 0.6f, 0.9f), wood, wood.Lighten(0.1f));
+                mb.Box(new Vector3(0, 0.84f, 0), new Vector3(1.36f, 0.08f, 0.96f), iron);
+                foreach (var w in new[] { new Vector2(-0.45f, -0.48f), new Vector2(0.45f, -0.48f), new Vector2(-0.45f, 0.48f), new Vector2(0.45f, 0.48f) })
+                {
+                    mb.Matrix = Matrix4x4.TRS(new Vector3(w.x, 0.2f, w.y), Quaternion.Euler(90, 0, 0), Vector3.one);
+                    mb.Cylinder(new Vector3(0, -0.04f, 0), 0.2f, 0.08f, 10, iron.Darken(0.2f));
+                    mb.ResetMatrix();
+                }
+                var rng = new Rng(31);
+                for (int i = 0; i < 7; i++)
+                    mb.Ellipsoid(new Vector3(rng.Range(-0.45f, 0.45f), 0.9f, rng.Range(-0.3f, 0.3f)), new Vector3(0.18f, 0.14f, 0.16f), 4, 5, _ => i % 3 == 0 ? ColorUtil.Hex("#E9C46A") : ColorUtil.Hex("#9A8A78"));
+                mb.FlatShade();
+                return mb;
+            });
+        }
+
+        /// <summary>Copper lightning rod with coils; `glow` is the orb on top.</summary>
+        public static Mesh TeslaCoil(out Mesh glow)
+        {
+            glow = Cached("tesla_glow", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Sphere(new Vector3(0, 2.55f, 0), 0.22f, Color.white, 6, 8);
+                return mb;
+            });
+            return Cached("tesla", () =>
+            {
+                var mb = new MeshBuilder();
+                Color copper = ColorUtil.Hex("#C8743A"), dark = ColorUtil.Hex("#3B3B44");
+                mb.Lathe(new List<Vector2> { new Vector2(0.4f, 0), new Vector2(0.38f, 0.25f), new Vector2(0.14f, 0.32f), new Vector2(0.1f, 2.3f), new Vector2(0.001f, 2.35f) }, 10, (t, u) => t < 0.2f ? dark : copper);
+                for (int i = 0; i < 5; i++)
+                {
+                    float y = 0.7f + i * 0.32f;
+                    var ring = new List<Vector3>(); var rr = new List<float>();
+                    for (int k = 0; k <= 12; k++) { float a = k / 12f * Mathf.PI * 2f; ring.Add(new Vector3(Mathf.Cos(a) * 0.2f, y, Mathf.Sin(a) * 0.2f)); rr.Add(0.035f); }
+                    mb.Tube(ring, rr, 4, (t, u) => copper.Lighten(0.15f), false, false);
+                }
+                return mb;
+            });
+        }
+
+        /// <summary>Crooked post with a hanging lantern (ghost shop); `glow` is the lantern light.</summary>
+        public static Mesh SpookyLantern(out Mesh glow)
+        {
+            glow = Cached("spooky_lantern_glow", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Lathe(new List<Vector2> { new Vector2(0.08f, 1.55f), new Vector2(0.12f, 1.7f), new Vector2(0.08f, 1.84f) }, 6, (t, u) => Color.white);
+                mb.Matrix = Matrix4x4.Translate(new Vector3(0.62f, 0, 0));
+                mb.Lathe(new List<Vector2> { new Vector2(0.08f, 1.55f), new Vector2(0.12f, 1.7f), new Vector2(0.08f, 1.84f) }, 6, (t, u) => Color.white);
+                mb.ResetMatrix();
+                return mb;
+            });
+            return Cached("spooky_lantern", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#4A3A52"), iron = ColorUtil.Hex("#2A2430");
+                mb.Tube(new List<Vector3> { Vector3.zero, new Vector3(0.05f, 1.2f, 0), new Vector3(-0.05f, 2.2f, 0), new Vector3(0.2f, 2.45f, 0) }, new List<float> { 0.09f, 0.07f, 0.06f, 0.04f }, 6, (t, u) => wood);
+                mb.Tube(new List<Vector3> { new Vector3(-0.02f, 2.15f, 0), new Vector3(0.35f, 2.2f, 0), new Vector3(0.66f, 2.05f, 0) }, new List<float> { 0.03f, 0.03f, 0.025f }, 4, (t, u) => iron);
+                foreach (float x in new[] { 0f, 0.62f })
+                {
+                    mb.Matrix = Matrix4x4.Translate(new Vector3(x, 0, 0));
+                    mb.Lathe(new List<Vector2> { new Vector2(0.05f, 1.5f), new Vector2(0.14f, 1.54f), new Vector2(0.14f, 1.57f) }, 6, (t, u) => iron);
+                    mb.Lathe(new List<Vector2> { new Vector2(0.14f, 1.84f), new Vector2(0.15f, 1.86f), new Vector2(0.02f, 1.98f) }, 6, (t, u) => iron);
+                    mb.ResetMatrix();
+                }
+                return mb;
+            });
+        }
+
+        /// <summary>A soft woven rug (flat, vertex-coloured stripes).</summary>
+        public static Mesh Rug(Color main, Color stripe, float w, float d)
+        {
+            return Cached($"rug_{main}_{w:0.0}_{d:0.0}", () =>
+            {
+                var mb = new MeshBuilder();
+                int bands = 7;
+                for (int i = 0; i < bands; i++)
+                {
+                    float z0 = -d * 0.5f + i * d / bands, z1 = z0 + d / bands;
+                    Color c = i == 0 || i == bands - 1 ? stripe : i % 2 == 0 ? main : main.Lighten(0.12f);
+                    mb.Quad(new Vector3(-w * 0.5f, 0.02f, z0), new Vector3(-w * 0.5f, 0.02f, z1), new Vector3(w * 0.5f, 0.02f, z1), new Vector3(w * 0.5f, 0.02f, z0), c);
+                }
+                return mb;
+            });
+        }
+
+        /// <summary>
+        /// The Portal Stone at the heart of the Portal Terrace: a carved obelisk on a round dais, with a rune band;
+        /// `glow` holds the floating crystal and runes for an emissive material.
+        /// </summary>
+        public static Mesh PortalStone(out Mesh glow)
+        {
+            glow = Cached("portal_stone_glow", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Matrix = Matrix4x4.Translate(new Vector3(0, 4.25f, 0));
+                mb.Lathe(new List<Vector2> { new Vector2(0.001f, -0.5f), new Vector2(0.3f, 0f), new Vector2(0.001f, 0.6f) }, 6, (t, u) => Color.white);
+                mb.ResetMatrix();
+                // Rune dots down the middle of each face (the obelisk's faces point at 45° + k·90°).
+                for (int f = 0; f < 4; f++)
+                {
+                    float a = f / 4f * Mathf.PI * 2f + Mathf.PI / 4f;
+                    for (int k = 0; k < 4; k++)
+                        mb.Ellipsoid(new Vector3(Mathf.Cos(a) * 0.335f, 1.45f + k * 0.38f, Mathf.Sin(a) * 0.335f), new Vector3(0.07f, 0.11f, 0.07f), 4, 6, _ => Color.white);
+                }
+                return mb;
+            });
+            return Cached("portal_stone", () =>
+            {
+                var mb = new MeshBuilder();
+                Color stone = ColorUtil.Hex("#DCD2BF"), dark = ColorUtil.Hex("#B4A890"), gold = ColorUtil.Hex("#E9C46A");
+                mb.Lathe(new List<Vector2> { new Vector2(2.1f, 0), new Vector2(2.1f, 0.22f), new Vector2(1.8f, 0.26f), new Vector2(1.75f, 0.42f), new Vector2(1.1f, 0.46f), new Vector2(0.001f, 0.46f) }, 32, (t, u) => t > 0.5f ? stone : dark);
+                // Four-sided tapering obelisk.
+                mb.Lathe(new List<Vector2> { new Vector2(0.72f, 0.46f), new Vector2(0.66f, 0.8f), new Vector2(0.5f, 1.2f), new Vector2(0.48f, 3.0f), new Vector2(0.6f, 3.15f), new Vector2(0.3f, 3.5f), new Vector2(0.001f, 3.62f) },
+                    4, (t, u) => t > 0.75f ? gold : Color.Lerp(dark, stone, t), (t, u) => 1f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i / 4f * Mathf.PI * 2f;
+                    mb.Box(new Vector3(Mathf.Cos(a) * 0.47f, 2.1f, Mathf.Sin(a) * 0.47f), new Vector3(0.09f, 1.7f, 0.09f), gold);
+                }
+                mb.FlatShade();
+                return mb;
+            });
+        }
+
         static Vector3 Random3(Rng rng)
         {
             Vector3 v;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DragonCompanion
 {
-    public enum Outfit { Tamer, Mentor, Shopkeeper, Teacher, Guide }
+    public enum Outfit { Tamer, Mentor, Shopkeeper, Teacher, Guide, Banker, Auctioneer, Merchant, Warden }
 
     /// <summary>
     /// Procedural stylised humans (player tamer + NPCs). Exactly 1.6 world units tall, feet at y = 0, facing +Z.
@@ -40,14 +40,23 @@ namespace DragonCompanion
                     return new Look { Skin = ColorUtil.Hex("#F5D2B0"), Hair = ColorUtil.Hex("#C8552E"), Top = ColorUtil.Hex("#5E9E44"), TopTrim = ColorUtil.Hex("#F6EBC8"), Pants = ColorUtil.Hex("#7A5236"), Boots = ColorUtil.Hex("#5A3A24"), Cape = ColorUtil.Hex("#F6EBC8"), Eye = ColorUtil.Hex("#2F5A2A"), Accent = ColorUtil.Hex("#FF9FC0") };
                 case Outfit.Teacher:
                     return new Look { Skin = ColorUtil.Hex("#D9A27A"), Hair = ColorUtil.Hex("#D8D8E8"), Top = ColorUtil.Hex("#6A4C9C"), TopTrim = ColorUtil.Hex("#F2D48A"), Pants = ColorUtil.Hex("#3E2F5E"), Boots = ColorUtil.Hex("#3A2A1E"), Cape = ColorUtil.Hex("#3E2F5E"), Eye = ColorUtil.Hex("#2A2A44"), Accent = ColorUtil.Hex("#A0F0FF") };
+                // [PROPOSED] Mother Island district NPCs.
+                case Outfit.Banker:
+                    return new Look { Skin = ColorUtil.Hex("#E8B98E"), Hair = ColorUtil.Hex("#3A2A22"), Top = ColorUtil.Hex("#2E3A5E"), TopTrim = ColorUtil.Hex("#E9C46A"), Pants = ColorUtil.Hex("#2B2B3A"), Boots = ColorUtil.Hex("#2A1E18"), Cape = ColorUtil.Hex("#2E3A5E"), Eye = ColorUtil.Hex("#2B2B3A"), Accent = ColorUtil.Hex("#E9C46A") };
+                case Outfit.Auctioneer:
+                    return new Look { Skin = ColorUtil.Hex("#F2C9A0"), Hair = ColorUtil.Hex("#C8783A"), Top = ColorUtil.Hex("#8E2E3E"), TopTrim = ColorUtil.Hex("#F4D27A"), Pants = ColorUtil.Hex("#3E2F2E"), Boots = ColorUtil.Hex("#4A3220"), Cape = ColorUtil.Hex("#8E2E3E"), Eye = ColorUtil.Hex("#3B2A1E"), Accent = ColorUtil.Hex("#FF9FC0") };
+                case Outfit.Merchant:
+                    return new Look { Skin = ColorUtil.Hex("#D9A27A"), Hair = ColorUtil.Hex("#4A3226"), Top = ColorUtil.Hex("#5E7FB8"), TopTrim = ColorUtil.Hex("#F6EBC8"), Pants = ColorUtil.Hex("#6B5236"), Boots = ColorUtil.Hex("#4A3220"), Cape = ColorUtil.Hex("#F6EBC8"), Eye = ColorUtil.Hex("#2F4A2A"), Accent = ColorUtil.Hex("#FFD27A") };
+                case Outfit.Warden:
+                    return new Look { Skin = ColorUtil.Hex("#E0B48C"), Hair = ColorUtil.Hex("#E8E4DC"), Top = ColorUtil.Hex("#3A4E8A"), TopTrim = ColorUtil.Hex("#9FE7FF"), Pants = ColorUtil.Hex("#2E3A6A"), Boots = ColorUtil.Hex("#3A2A1E"), Cape = ColorUtil.Hex("#4A3A7A"), Eye = ColorUtil.Hex("#2A3A5A"), Accent = ColorUtil.Hex("#9FE7FF") };
                 default:
                     return new Look();
             }
         }
 
-        public static bool HasCape(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor;
-        public static bool HasStaff(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor;
-        public static float CapeLength(Outfit o) => o == Outfit.Mentor ? 1.0f : 0.68f;
+        public static bool HasCape(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor || o == Outfit.Warden;
+        public static bool HasStaff(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor || o == Outfit.Warden;
+        public static float CapeLength(Outfit o) => o == Outfit.Mentor ? 1.0f : o == Outfit.Warden ? 0.95f : 0.68f;
 
         public static Material BodyMaterial() => MaterialLibrary.Toon("human_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1f, Paint = 0.15f, OutlineTint = 0.3f, Rim = new Color(1f, 0.96f, 0.9f, 0.35f) });
         static Material GlowMaterial(Outfit outfit, Look look) => MaterialLibrary.Emissive("human_glow_" + outfit + "_" + ColorUtility.ToHtmlStringRGB(look.Accent), Color.white, look.Accent * 1.8f);
@@ -73,7 +82,7 @@ namespace DragonCompanion
             var mat = BodyMaterial();
             var glow = GlowMaterial(outfit, look);
             var eyeShine = MaterialLibrary.Emissive("eye_shine", Color.white, Color.white * 1.4f);
-            bool robe = outfit == Outfit.Mentor || outfit == Outfit.Teacher;
+            bool robe = outfit == Outfit.Mentor || outfit == Outfit.Teacher || outfit == Outfit.Warden;
 
             // ---------------------------------------------------------------- hips & legs
             var hips = Node("Hips", model, new Vector3(0, 0.78f, 0));
@@ -135,10 +144,26 @@ namespace DragonCompanion
                 tor.Tube(strap, sr, 5, (t, a) => ColorUtil.Hex("#7A4A2A"), false, false);
                 tor.Box(new Vector3(-0.2f, 0.0f, 0.02f), new Vector3(0.08f, 0.16f, 0.18f), ColorUtil.Hex("#8A5A32"), ColorUtil.Hex("#9A6A3A"));
             }
-            if (outfit == Outfit.Shopkeeper)
+            if (outfit == Outfit.Shopkeeper || outfit == Outfit.Merchant)
             {
-                // Apron.
-                tor.Box(new Vector3(0, -0.02f, 0.175f), new Vector3(0.26f, 0.4f, 0.02f), ColorUtil.Hex("#F6EBC8"));
+                // Apron (merchants wear theirs in the shop's accent colour).
+                tor.Box(new Vector3(0, -0.02f, 0.175f), new Vector3(0.26f, 0.4f, 0.02f), outfit == Outfit.Merchant ? look.Cape : ColorUtil.Hex("#F6EBC8"));
+                if (outfit == Outfit.Merchant) tor.Box(new Vector3(0, 0.05f, 0.187f), new Vector3(0.12f, 0.08f, 0.01f), look.Accent);
+            }
+            if (outfit == Outfit.Banker)
+            {
+                // Waistcoat with gold buttons and a pocket watch chain.
+                tor.Box(new Vector3(0, 0.14f, 0.168f), new Vector3(0.22f, 0.3f, 0.025f), look.Top.Darken(0.35f));
+                for (int i = 0; i < 3; i++) tor.Sphere(new Vector3(0, 0.06f + i * 0.08f, 0.185f), 0.012f, look.TopTrim, 3, 4);
+                tor.Tube(new List<Vector3> { new Vector3(0.02f, 0.1f, 0.185f), new Vector3(0.06f, 0.07f, 0.186f), new Vector3(0.09f, 0.1f, 0.184f) }, new List<float> { 0.005f, 0.005f, 0.005f }, 3, (t, a) => look.TopTrim);
+            }
+            if (outfit == Outfit.Banker || outfit == Outfit.Auctioneer)
+            {
+                // Bow tie.
+                Color tie = outfit == Outfit.Banker ? ColorUtil.Hex("#C8322B") : look.TopTrim;
+                tor.Ellipsoid(new Vector3(0.035f, 0.42f, 0.135f), new Vector3(0.035f, 0.025f, 0.015f), 4, 6, _ => tie);
+                tor.Ellipsoid(new Vector3(-0.035f, 0.42f, 0.135f), new Vector3(0.035f, 0.025f, 0.015f), 4, 6, _ => tie);
+                tor.Sphere(new Vector3(0, 0.42f, 0.145f), 0.014f, tie.Darken(0.2f), 3, 4);
             }
             Attach(torso, tor, mat);
             if (outfit == Outfit.Tamer)
@@ -356,6 +381,44 @@ namespace DragonCompanion
                 case Outfit.Teacher:
                     hb.Ellipsoid(new Vector3(0, cy + 0.02f, -0.02f), new Vector3(0.175f, 0.15f, 0.165f), 10, 14, d => d.y > -0.45f && !(d.z > 0.55f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.45f && !(d.z > 0.55f && d.y < 0.5f) ? 1f : 0.88f);
                     hb.Ellipsoid(new Vector3(0, cy - 0.06f, -0.08f), new Vector3(0.17f, 0.1f, 0.12f), 8, 10, _ => h);
+                    break;
+                case Outfit.Banker:
+                {
+                    // Neatly combed hair under a tall top hat, and a monocle.
+                    hb.Ellipsoid(new Vector3(0, cy + 0.03f, -0.015f), new Vector3(0.165f, 0.13f, 0.16f), 10, 14, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? 1f : 0.9f);
+                    hb.Lathe(new List<Vector2> { new Vector2(0.25f, cy + 0.1f), new Vector2(0.24f, cy + 0.125f), new Vector2(0.15f, cy + 0.13f), new Vector2(0.15f, cy + 0.2f), new Vector2(0.155f, cy + 0.42f), new Vector2(0.001f, cy + 0.43f) },
+                        16, (t, u) => t > 0.35f && t < 0.55f ? look.TopTrim : ColorUtil.Hex("#22222E"));
+                    var ring = new List<Vector3>(); var rr = new List<float>();
+                    for (int i = 0; i <= 14; i++) { float a = i / 14f * Mathf.PI * 2f; ring.Add(new Vector3(-0.055f + Mathf.Cos(a) * 0.036f, 0.145f + Mathf.Sin(a) * 0.036f, 0.162f)); rr.Add(0.004f); }
+                    hb.Tube(ring, rr, 3, (t, a) => look.TopTrim, false, false);
+                    hb.Tube(new List<Vector3> { new Vector3(-0.09f, 0.13f, 0.155f), new Vector3(-0.15f, 0.0f, 0.12f) }, new List<float> { 0.002f, 0.002f }, 3, (t, a) => look.TopTrim, false, false);
+                    break;
+                }
+                case Outfit.Auctioneer:
+                    // Curly hair and a jaunty feathered hat.
+                    hb.Ellipsoid(new Vector3(0, cy + 0.03f, -0.02f), new Vector3(0.17f, 0.14f, 0.165f), 10, 14, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? 1f : 0.9f);
+                    for (int i = 0; i < 7; i++)
+                    {
+                        float a = Mathf.Lerp(-2.2f, 2.2f, i / 6f);
+                        hb.Sphere(new Vector3(Mathf.Sin(a) * 0.16f, cy - 0.02f, Mathf.Cos(a) * -0.13f), 0.05f, h.Lighten(0.08f * (i % 2)), 5, 6);
+                    }
+                    hb.Lathe(new List<Vector2> { new Vector2(0.22f, cy + 0.11f), new Vector2(0.2f, cy + 0.14f), new Vector2(0.14f, cy + 0.15f), new Vector2(0.15f, cy + 0.24f), new Vector2(0.001f, cy + 0.27f) },
+                        16, (t, u) => t > 0.3f && t < 0.5f ? look.TopTrim : look.Top.Darken(0.1f));
+                    hb.Tube(new List<Vector3> { new Vector3(0.12f, cy + 0.2f, -0.04f), new Vector3(0.17f, cy + 0.32f, -0.12f), new Vector3(0.14f, cy + 0.42f, -0.22f) }, new List<float> { 0.025f, 0.02f, 0.004f }, 5, (t, a) => look.Accent, false, false);
+                    break;
+                case Outfit.Merchant:
+                    // Short hair with a knotted head scarf in the shop's colour.
+                    hb.Ellipsoid(new Vector3(0, cy + 0.03f, -0.015f), new Vector3(0.165f, 0.14f, 0.16f), 10, 14, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? 1f : 0.9f);
+                    hb.Ellipsoid(new Vector3(0, cy + 0.07f, -0.02f), new Vector3(0.172f, 0.12f, 0.168f), 10, 14, d => d.y > 0.1f ? look.Cape : look.Skin, d => d.y > 0.1f ? 1f : 0.85f);
+                    hb.Ellipsoid(new Vector3(0, cy + 0.04f, -0.17f), new Vector3(0.05f, 0.04f, 0.04f), 5, 6, _ => look.Cape.Darken(0.1f));
+                    hb.Tube(new List<Vector3> { new Vector3(0.02f, cy + 0.03f, -0.18f), new Vector3(0.05f, cy - 0.08f, -0.2f) }, new List<float> { 0.03f, 0.01f }, 4, (t, a) => look.Cape.Darken(0.1f), false, false);
+                    break;
+                case Outfit.Warden:
+                    // Silver hair framed by a deep hood with a glowing rune clasp.
+                    hb.Ellipsoid(new Vector3(0, cy + 0.02f, -0.02f), new Vector3(0.168f, 0.14f, 0.16f), 10, 14, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? h : look.Skin, d => d.y > -0.3f && !(d.z > 0.6f && d.y < 0.5f) ? 1f : 0.9f);
+                    hb.Ellipsoid(new Vector3(0, cy + 0.02f, -0.045f), new Vector3(0.205f, 0.2f, 0.2f), 10, 14, d => d.z > 0.45f ? look.Skin : look.Cape, d => d.z > 0.45f ? 0.6f : 1f);
+                    hb.Lathe(new List<Vector2> { new Vector2(0.21f, cy - 0.2f), new Vector2(0.22f, cy - 0.12f), new Vector2(0.18f, cy - 0.06f) }, 14, (t, u) => look.Cape.Darken(0.1f));
+                    hb.Ellipsoid(new Vector3(0, cy - 0.19f, 0.16f), new Vector3(0.03f, 0.03f, 0.015f), 4, 6, _ => look.Accent);
                     break;
                 case Outfit.Guide:
                     // Short braid and a wide-brimmed explorer's hat with a feather.

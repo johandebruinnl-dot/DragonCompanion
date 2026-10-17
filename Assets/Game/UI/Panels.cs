@@ -263,9 +263,11 @@ namespace DragonCompanion
         RectTransform _area, _player, _pin;
         Text _legend, _title;
         readonly List<(RectTransform rt, Vector3 world)> _markers = new List<(RectTransform, Vector3)>();
-        float _ortho = 46f;
-        Vector3 _center = new Vector3(-5f, 0f, 3f);
+        float _ortho = MotherIslandLayout.MapOrtho;
+        Vector3 _center = MotherIslandLayout.MapCenter;
         string _zone;
+        /// <summary>Extra Mother Island markers that come and go (an open rift fissure).</summary>
+        public static System.Func<IEnumerable<(string label, Vector3 pos)>> DynamicMarkers;
 
         protected override void Build(RectTransform root)
         {
@@ -304,7 +306,7 @@ namespace DragonCompanion
 
         public override void OnOpen()
         {
-            if (_zone != Session.ZoneId) Rebuild();
+            Rebuild();
             _cam.orthographicSize = _ortho;
             _cam.transform.SetPositionAndRotation(_center + Vector3.up * 150f, Quaternion.Euler(90, 0, 0));
             // Let the map camera render for a couple of frames, then switch it off again.
@@ -315,7 +317,7 @@ namespace DragonCompanion
         void Rebuild()
         {
             _zone = Session.ZoneId;
-            var header = Root.Find("Header/Title")?.GetComponent<Text>();
+            var header = Root.Find("Header/Title")?.GetComponentInChildren<Text>();
             if (header != null) header.text = Session.CurrentIsle != null ? Session.CurrentIsle.Def.displayName : "Mother Island";
             foreach (var m in _markers) if (m.rt != null) Destroy(m.rt.gameObject);
             _markers.Clear();
@@ -323,12 +325,13 @@ namespace DragonCompanion
             var isle = Session.CurrentIsle;
             if (isle == null)
             {
-                _center = new Vector3(-5f, 0f, 3f);
-                _ortho = 46f;
+                _center = MotherIslandLayout.MapCenter;
+                _ortho = MotherIslandLayout.MapOrtho;
                 foreach (var m in MotherIslandLayout.MapMarkers) AddMarker(m.label, m.pos);
-                AddMarker("Waystone Portal", GameSession.WaystonePos);
-                sb.Append("<b><size=26>Mother Island</size></b>\n<i>Heart of the Lost Isles</i>\n\n");
-                sb.Append("<b>Places</b>\n• Fountain Plaza (safe spawn)\n• Dragon Academy\n• Forest Shop\n• Mossy Glade (beginner patch)\n• Sky Overlook\n• Notice Board\n• Waystone Portal\n\n");
+                if (DynamicMarkers != null) foreach (var d in DynamicMarkers()) AddMarker(d.label, d.pos, true);
+                sb.Append("<b><size=26>Mother Island</size></b>\n<i>Heart of the Lost Isles</i>\n\n<b>Places</b>\n");
+                foreach (var m in MotherIslandLayout.MapMarkers) sb.Append("• ").Append(m.label).Append('\n');
+                sb.Append('\n');
                 sb.Append("<b>Dragon's Head Isles</b>\n");
                 foreach (var def in GameData.IsleOrder)
                 {
@@ -546,6 +549,9 @@ namespace DragonCompanion
 
         Text _keeper, _title;
 
+        /// <summary>The shop currently shown.</summary>
+        public ShopDef Shop => _shop;
+
         /// <summary>Which shop the panel shows (shops.json / isle files).</summary>
         public void SetShop(string id)
         {
@@ -554,8 +560,10 @@ namespace DragonCompanion
             _lastHash = -1;
             string keeper = GameData.Npcs.TryGetValue(shop.keeper ?? "", out var n) ? n.displayName : shop.displayName;
             _keeper.text = keeper + ": \"Welcome! Take a look around.\"";
-            var title = Root.Find("Header/Title")?.GetComponent<Text>();
+            var title = Root.Find("Header/Title")?.GetComponentInChildren<Text>();
             if (title != null) title.text = shop.displayName;
+            var icon = Root.Find("Header/Icon")?.GetComponent<Image>();
+            if (icon != null) icon.sprite = IconLibrary.Get(string.IsNullOrEmpty(shop.element) || shop.element == "Neutral" ? "shop" : shop.element);
         }
 
         protected override void Build(RectTransform root)
