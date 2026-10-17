@@ -33,7 +33,9 @@
       "xpRequired": 900,
       "sameRankWins": 10,
       "materials": [],
-      "research": [],
+      "research": [
+        "dragon_lore_2"
+      ],
       "guardianId": "",
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
@@ -45,7 +47,9 @@
       "xpRequired": 2000,
       "sameRankWins": 10,
       "materials": [],
-      "research": [],
+      "research": [
+        "dragon_lore_3"
+      ],
       "guardianId": "",
       "guardianDisplayName": "TBD",
       "guardianAvailable": false,
@@ -156,7 +160,45 @@
           "count": 1
         }
       ],
-      "xpReward": 40
+      "xpReward": 40,
+      "minRank": "F",
+      "researchPoints": 0
+    },
+    {
+      "id": "dragon_lore_2",
+      "displayName": "Dragon Lore II",
+      "description": "How dragons grow: life stages, battle forms and choosing a path together.",
+      "cost": [
+        {
+          "item": "heartwood",
+          "count": 3
+        },
+        {
+          "item": "glowcap",
+          "count": 3
+        }
+      ],
+      "xpReward": 80,
+      "minRank": "E",
+      "researchPoints": 2
+    },
+    {
+      "id": "dragon_lore_3",
+      "displayName": "Dragon Lore III",
+      "description": "Ancient guardian wisdom from the Elder Root: mastering a path.",
+      "cost": [
+        {
+          "item": "verdant_shard",
+          "count": 4
+        },
+        {
+          "item": "elder_acorn",
+          "count": 1
+        }
+      ],
+      "xpReward": 140,
+      "minRank": "D",
+      "researchPoints": 3
     }
   ]
 }

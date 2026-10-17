@@ -94,6 +94,7 @@ namespace DragonCompanion
         public float knockback = 4f;     // Knockback: push distance (metres)
         public float healOnHit;          // fraction of damage dealt returned as healing (spell variants)
         public float reflect;            // fraction of damage taken reflected while shielded (spell variants)
+        public int healOnCast;           // heals the caster and allies within 3 m when it lands (spell variants)
         public ElementId Element => GameData.ParseElement(element);
         public AbilityKind Kind => Enum.TryParse(kind, true, out AbilityKind k) ? k : AbilityKind.Melee;
     }
@@ -189,6 +190,9 @@ namespace DragonCompanion
         public string description;
         public MaterialRequirement[] cost = new MaterialRequirement[0];
         public int xpReward;
+        public string minRank;           // rank needed to start this study
+        public int researchPoints;       // research points it costs
+        public Rank MinRank => GameData.ParseRank(minRank);
     }
 
     public enum ObjectiveType { Talk, Gather, Defeat, UseItem, Research, Visit, DefeatAny, DefeatGuardian, Explore, Discover, Deliver, ReachRank, CompleteRift }
@@ -379,6 +383,7 @@ namespace DragonCompanion
             }
             isleFiles.Sort((a, b) => (a.isle != null ? a.isle.slot : 99).CompareTo(b.isle != null ? b.isle.slot : 99));
             foreach (var f in isleFiles) AddIsleFile(f);
+            ResearchCatalog.Load(Read<ResearchFile>("research"), Read<EvolutionFile>("evolution"));
             Validate();
             Loaded = true;
         }
@@ -486,6 +491,7 @@ namespace DragonCompanion
                 foreach (var r in q.rewardItems) if (!Items.ContainsKey(r.item)) Warnings.Add($"Quest {q.id}: unknown reward item {r.item}");
             }
             foreach (var isle in IsleOrder) ValidateIsle(isle);
+            ResearchCatalog.Validate(Warnings);
             foreach (var i in Items.Values)
                 if (i.stackLimit < 1 || i.stackLimit > InventoryService.MaxStack)
                     Warnings.Add($"Item {i.id}: stack limit {i.stackLimit} clamped to 1..{InventoryService.MaxStack}");

@@ -34,6 +34,8 @@ namespace DragonCompanion
         public float ShieldUntil;
         public float ShieldReflect;             // fraction of absorbed damage sent back
         public Vector3 Facing = Vector3.forward;
+        public float DamageTakenMultiplier = 1f; // research guard variants (passive)
+        public float ReflectFraction;           // research guard variants: part of each hit sent back
         public readonly Dictionary<string, float> CooldownEnds = new Dictionary<string, float>();
         public ActiveCast Casting;
         public Combatant LastAttacker;
@@ -279,6 +281,9 @@ namespace DragonCompanion
         {
             var a = cast.Ability;
             CastResolved?.Invoke(caster, cast);
+            if (a.healOnCast > 0)
+                foreach (var t in _combatants.ToArray())
+                    if (t.Faction == caster.Faction && (t.Hp > 0 || t.Exhausted) && FlatDistance(t.Position, caster.Position) <= 3f) Heal(caster, t, a.healOnCast);
             switch (a.Kind)
             {
                 case AbilityKind.Melee:
@@ -449,6 +454,13 @@ namespace DragonCompanion
                 }
             }
             else if (target.ShieldHp > 0) target.ShieldHp = 0;
+            if (target.DamageTakenMultiplier != 1f && dmg > 0) dmg = Mathf.Max(1, Mathf.RoundToInt(dmg * target.DamageTakenMultiplier));
+            if (target.ReflectFraction > 0f && dmg > 0 && attacker != null && attacker != target && attacker.Alive)
+            {
+                int back = Mathf.Max(1, Mathf.RoundToInt(dmg * target.ReflectFraction));
+                attacker.Hp = Mathf.Max(1, attacker.Hp - back);
+                Damaged?.Invoke(new DamageEvent { Attacker = target, Target = attacker, Ability = a, Amount = back, Multiplier = 1f, Element = target.Element });
+            }
             target.Hp = Mathf.Max(0, target.Hp - dmg);
             target.LastAttacker = attacker;
             Damaged?.Invoke(new DamageEvent { Attacker = attacker, Target = target, Ability = a, Amount = dmg, Multiplier = mult, Element = ResolveElement(a, attacker), Absorbed = dmg == 0 && absorbed > 0, Shielded = absorbed });

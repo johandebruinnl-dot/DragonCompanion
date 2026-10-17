@@ -617,64 +617,7 @@ namespace DragonCompanion
         }
     }
 
-    // ====================================================================== Academy
-
-    public class AcademyPanel : UIPanel
-    {
-        Text _research, _tips;
-        Button _study;
-        int _lastHash = -1;
-
-        protected override void Build(RectTransform root)
-        {
-            UI.TextAt(root, "Teacher", "Professor Lumi: \"Every great tamer is also a great student!\"", 22, UIStyle.Brown, TextAnchor.MiddleCenter, new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(980, 30));
-            var left = UI.Anchored("Research", root, new Vector2(0, 1), new Vector2(290, -440), new Vector2(520, 520));
-            UI.Image(left, UIStyle.Slot, Color.white);
-            _research = UI.TextAt(left, "Text", "", 23, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(480, 440));
-            _study = UI.Button(left, "Study", "Study Forest Studies I", new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(380, 62), () => { Session.TryResearch("forest_basics"); _lastHash = -1; }, UIStyle.ButtonGold, 24);
-            var right = UI.Anchored("Tips", root, new Vector2(1, 1), new Vector2(-280, -440), new Vector2(500, 520));
-            UI.Image(right, UIStyle.Slot, Color.white);
-            _tips = UI.TextAt(right, "Text", "", 21, UIStyle.TextDark, TextAnchor.UpperLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 490));
-        }
-
-        public override void Refresh()
-        {
-            var def = GameData.Research["forest_basics"];
-            bool done = Session.Progress.HasResearch(def.id);
-            int hash = done ? 1 : 0;
-            foreach (var c in def.cost) hash = hash * 31 + Session.Ring.Count(c.item);
-            if (hash == _lastHash) return;
-            _lastHash = hash;
-            var sb = new StringBuilder();
-            sb.Append("<size=28><b>").Append(def.displayName).Append("</b></size>\n<i>").Append(def.description).Append("</i>\n\n");
-            if (done) sb.Append("<color=#3E8A3A><b>Completed!</b></color>\n");
-            else
-            {
-                sb.Append("<b>Materials needed</b>\n");
-                foreach (var c in def.cost)
-                {
-                    int have = Session.Ring.Count(c.item);
-                    string name = GameData.Item(c.item)?.displayName ?? c.item;
-                    sb.Append(have >= c.count ? "<color=#3E8A3A>[x]</color> " : "<color=#C8322B>[ ]</color> ").Append(name).Append($"  <b>{Mathf.Min(have, c.count)}/{c.count}</b>\n");
-                }
-                sb.Append("\nReward: ").Append(def.xpReward).Append(" XP");
-            }
-            _research.text = sb.ToString();
-            bool can = !done && Session.Ring.HasAll(def.cost);
-            _study.interactable = can;
-            _study.GetComponent<Image>().sprite = can ? UIStyle.ButtonGold : UIStyle.ButtonDisabled;
-            _study.gameObject.SetActive(!done);
-
-            var t = new StringBuilder();
-            t.Append("<b>Tamer tips</b>\n\n");
-            t.Append("• Click a creature, then press <b>1</b> for your dragon's special move and <b>2</b> for Spark Bolt.\n\n");
-            t.Append("• When a glowing circle appears under a creature, step out of it!\n\n");
-            t.Append("• Press <b>3</b> for Healing Bloom — it heals you and your dragon.\n\n");
-            t.Append("• Feed your dragon treats with <b>F</b> to grow your bond.\n\n");
-            t.Append("• Ten wins against creatures of your own rank, plus XP, materials and research, earn a promotion.");
-            _tips.text = t.ToString();
-        }
-    }
+    // ====================================================================== Academy: see AcademyPanel.cs (research tree)
 
     // ====================================================================== Settings
 
