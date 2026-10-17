@@ -54,6 +54,16 @@ namespace DragonCompanion
             _s.SetExplorerMode(false);
         }
 
+        /// <summary>Test helper: sets the team's rank (keeps XP, wins, studies and guardians) and rescales stats.</summary>
+        void SetTestRank(Rank r)
+        {
+            var p = _s.Progress;
+            p.Restore(r, p.Xp, p.SameRankWins, new List<string>(p.CompletedResearch), new List<string>(p.DefeatedGuardians));
+            _s.ApplyRankStats();
+            _s.Sim.Revive(_s.PlayerC, 1f);
+            _s.Sim.Revive(_s.DragonC, 1f);
+        }
+
         IEnumerator WaitTravel(float timeout = 30f)
         {
             float t = 0f;
@@ -73,7 +83,10 @@ namespace DragonCompanion
         {
             string tag = isle.id;
             // Isles above rank F are reviewed in explorer mode; Forest Isle must open by the real rules.
-            bool explorer = isle.MinRank > _s.Progress.Rank || (!string.IsNullOrEmpty(isle.unlockQuest) && _s.Quests.Get(isle.unlockQuest)?.State != QuestState.Completed);
+            // Rank decides fights, so the test team visits each isle at that isle's own rank (restored afterwards).
+            Rank homeRank = _s.Progress.Rank;
+            if (isle.MinRank > homeRank) SetTestRank(isle.MinRank);
+            bool explorer = !string.IsNullOrEmpty(isle.unlockQuest) && _s.Quests.Get(isle.unlockQuest)?.State != QuestState.Completed;
             _s.SetExplorerMode(explorer);
 
             // ---- travel from Mother Island through the waystone portal
@@ -186,7 +199,7 @@ namespace DragonCompanion
                         _in.ScriptedCommands.Move = d > 7f ? new Vector2(to.x, to.z).normalized : Vector2.zero;
                         if (Mathf.Repeat(t, 1.1f) < Time.deltaTime) _in.ScriptedCommands.SparkBolt = true;
                         if (Mathf.Repeat(t + 0.5f, 1.5f) < Time.deltaTime) _in.ScriptedCommands.DragonSkill = true;
-                        // Keep the review short: after a few real exchanges, help it along.
+                        // Equal ranks: after a few real exchanges, speed the review up (never used across a rank gap).
                         if (t > 6f && Mathf.Repeat(t, 0.5f) < Time.deltaTime) _s.Sim.ApplyDamage(_s.PlayerC, e.Combatant, GameData.Ability("spark_bolt"), 3f);
                     }
                     if (_s.PlayerC.HpFraction < 0.5f) { _s.Sim.Heal(_s.PlayerC, _s.PlayerC, 40); }
@@ -309,7 +322,7 @@ namespace DragonCompanion
                             if (Mathf.Repeat(t, 1.1f) < Time.deltaTime) _in.ScriptedCommands.SparkBolt = true;
                             if (Mathf.Repeat(t + 0.5f, 1.4f) < Time.deltaTime) _in.ScriptedCommands.DragonSkill = true;
                             if (boss.Combatant.ShieldHp > 0 && Mathf.Repeat(t, 0.4f) < Time.deltaTime) _s.Sim.ApplyDamage(_s.PlayerC, boss.Combatant, GameData.Ability("spark_bolt"), 6f);
-                            // Step the fight along so every phase shows up in a few minutes of test time.
+                            // Equal ranks: step the fight along so every phase shows up in a few minutes of test time.
                             if (t > 4f && Mathf.Repeat(t, 0.6f) < Time.deltaTime) _s.Sim.ApplyDamage(_s.PlayerC, boss.Combatant, GameData.Ability("spark_bolt"), 4.5f);
                             if (!shotFight && (boss.Combatant.Casting != null || t > 12f) && bc.Phase >= 1) { shotFight = true; yield return Shot($"40_{tag}_guardian_fight"); }
                         }
@@ -352,6 +365,7 @@ namespace DragonCompanion
             yield return Shot($"42_{tag}_return_portal");
             _s.Travel(MotherIslandLayout.ZoneId);
             yield return WaitTravel();
+            if (_s.Progress.Rank != homeRank) SetTestRank(homeRank);
             Check($"[{tag}] return portal brings you home and the isle is unloaded", _s.ZoneId == MotherIslandLayout.ZoneId && _s.CurrentIsle == null &&
                 !_s.Enemies.Any(x => x != null && x.ZoneId == isle.id) && ZoneRegistry.Get(isle.id) == null);
         }

@@ -53,7 +53,7 @@ namespace DragonCompanion
         public float Bond { get; private set; }
         public int Coins { get; private set; }
         public float PlayTime { get; private set; }
-        public int ResearchPoints { get; private set; }
+        public int ResearchPoints => Research != null ? Research.Points : 0;
         public int BankPages { get; private set; } = 1;
         public int RiftsCompleted { get; private set; }
         /// <summary>v3 research / evolution fields kept for the research package (stored, not yet interpreted).</summary>
@@ -222,13 +222,13 @@ namespace DragonCompanion
             Quests.ReadyToTurnIn += OnQuestReady;
             Quests.Completed += OnQuestCompleted;
             Quests.Offered += OnQuestOffered;
-            Sim = new CombatSimulation(GameData.Matrix, GameData.Ability, Random.Range(1, 99999));
+            Sim = new CombatSimulation(GameData.Matrix, GameData.Ability, Random.Range(1, 99999)) { RankMultiplier = GameData.RankMultiplier };
             Sim.Defeated += OnDefeated;
             Sim.SummonRequested += OnSummonAbility;
             Sim.KnockedBack += OnKnockedBack;
             if (CombatFx == null) CombatFx = gameObject.AddComponent<CombatPresentation>();
             CombatFx.Bind(Sim, Cam);
-            ResearchPoints = 0;
+            InitResearch();
             BankPages = 1;
             RiftsCompleted = 0;
             ResearchState = new SaveData();
@@ -269,11 +269,11 @@ namespace DragonCompanion
             Bond = Mathf.Clamp(d.bond, 0, 100);
             Coins = Mathf.Max(0, d.coins);
             PlayTime = d.playTimeSeconds;
-            ResearchPoints = Mathf.Max(0, d.researchPoints);
             BankPages = Mathf.Clamp(d.bankPages, 1, 3);
             RiftsCompleted = Mathf.Max(0, d.riftsCompleted);
             ResearchState = d;
             Progress.Restore(GameData.ParseRank(d.rank), d.xp, d.sameRankWins, d.research, d.guardians);
+            RestoreResearch(d);
             Ring.LoadFrom(d.ring);
             Bank.LoadFrom(d.bank);
             Quests.LoadFrom(d.quests);
@@ -368,6 +368,7 @@ namespace DragonCompanion
             dragonSteps.Dragon = Dragon.Rig;
             dragonSteps.Volume = 0.45f;
             foreach (var n in Npcs.Values) if (n != null) n.Player = Player.transform;
+            ApplyResearch();
         }
 
         void WarpDragonNear(Vector3 pos)
@@ -547,7 +548,7 @@ namespace DragonCompanion
         public void CommandDragonSkill()
         {
             if (DragonC.Exhausted) { GameEvents.RaiseNotice(DragonName + " is too tired right now.", NoticeKind.Warning); return; }
-            var skill = GameData.Ability(Dragon.Def.skillAbility);
+            var skill = GameData.Ability(SkillId);
             if (Sim.CooldownRemaining(DragonC, skill.id) > 0f) { GameEvents.RaiseNotice(skill.displayName + " isn't ready yet.", NoticeKind.Warning); return; }
             if (!EnsureTarget(14f)) { GameEvents.RaiseNotice("Click a creature to choose a target first.", NoticeKind.Warning); return; }
             Dragon.Engage(Target, true);
@@ -556,7 +557,7 @@ namespace DragonCompanion
         public void CastSparkBolt()
         {
             if (!EnsureTarget(12f)) { GameEvents.RaiseNotice("Click a creature to choose a target first.", NoticeKind.Warning); return; }
-            var r = Sim.TryCast(PlayerC, "spark_bolt", Target);
+            var r = Sim.TryCast(PlayerC, SparkId, Target);
             switch (r)
             {
                 case CastResult.Ok:
@@ -569,7 +570,7 @@ namespace DragonCompanion
 
         public void CastHeal()
         {
-            var r = Sim.TryCast(PlayerC, "healing_bloom");
+            var r = Sim.TryCast(PlayerC, BloomId);
             if (r == CastResult.NoMana) GameEvents.RaiseNotice("Not enough magic energy.", NoticeKind.Warning);
             else if (r == CastResult.Cooldown) GameEvents.RaiseNotice("Healing Bloom isn't ready yet.", NoticeKind.Warning);
         }
@@ -657,7 +658,9 @@ namespace DragonCompanion
             if (Dragon.EngageTarget == ec.Combatant) Dragon.Disengage();
             GameEvents.RaiseNotice(def.displayName.Replace("Grumpy ", "") + " calmed down!", NoticeKind.Reward);
             GameEvents.RaiseEnemyCalmed(def.id);
-            GrantXp(def.xpReward);
+            // Weaker creatures give much less XP (a quarter per rank of difference) and never count as same-rank wins.
+            int rankGap = Progress.Rank - def.Rank;
+            GrantXp(rankGap > 0 ? Mathf.Max(1, Mathf.FloorToInt(def.xpReward * Mathf.Pow(0.25f, rankGap))) : def.xpReward);
             if (Progress.RecordVictory(def.Rank))
             {
                 int req = Progress.WinsRequired;
@@ -1113,17 +1116,12 @@ namespace DragonCompanion
 
         public void GrantResearchPoints(int amount)
         {
-            if (amount <= 0) return;
-            ResearchPoints += amount;
+            if (amount <= 0 || Research == null) return;
+            Research.AddPoints(amount);
             GameEvents.RaiseNotice("+" + amount + " Research Point" + (amount > 1 ? "s" : ""), NoticeKind.Reward);
         }
 
-        public bool SpendResearchPoints(int amount)
-        {
-            if (amount < 0 || ResearchPoints < amount) return false;
-            ResearchPoints -= amount;
-            return true;
-        }
+        public bool SpendResearchPoints(int amount) => Research != null && Research.SpendPoints(amount);
 
         public void SetBankPages(int pages) => BankPages = Mathf.Clamp(pages, 1, 3);
         public void RecordRift() => RiftsCompleted++;
@@ -1132,12 +1130,25 @@ namespace DragonCompanion
         {
             if (!GameData.Research.TryGetValue(researchId, out var def)) return false;
             if (Progress.HasResearch(researchId)) return false;
+            if (Progress.Rank < def.MinRank)
+            {
+                GameEvents.RaiseNotice(def.displayName + " needs rank " + def.minRank + ".", NoticeKind.Warning);
+                GameEvents.RaiseUiSound("error");
+                return false;
+            }
+            if (ResearchPoints < def.researchPoints)
+            {
+                GameEvents.RaiseNotice($"{def.displayName} needs {def.researchPoints} research points.", NoticeKind.Warning);
+                GameEvents.RaiseUiSound("error");
+                return false;
+            }
             if (!Progress.CompleteResearch(def, Ring))
             {
                 GameEvents.RaiseNotice("You still need more materials for " + def.displayName + ".", NoticeKind.Warning);
                 GameEvents.RaiseUiSound("error");
                 return false;
             }
+            if (def.researchPoints > 0) Research.SpendPoints(def.researchPoints);
             GameEvents.RaiseXp(def.xpReward);
             GameEvents.RaiseBanner("Research Complete", def.displayName);
             Quests.Report(ObjectiveType.Research, researchId);
@@ -1151,6 +1162,7 @@ namespace DragonCompanion
         {
             if (!Progress.TryPromote(Ring)) { GameEvents.RaiseUiSound("error"); return false; }
             ApplyRankStats();
+            CheckEvolution();
             GameEvents.RaiseRankChanged(Progress.Rank);
             GameEvents.RaiseBanner("Rank " + GameData.RankLabel(Progress.Rank) + "!", "You and " + DragonName + " grew stronger together.");
             VfxFactory.LevelUp(Player.transform.position);
@@ -1161,19 +1173,15 @@ namespace DragonCompanion
         }
 
         /// <summary>Rescales your and your dragon's stats to the current rank (keeps HP fraction).</summary>
-        public void ApplyRankStats()
-        {
-            PlayerC.Rank = Progress.Rank;
-            DragonC.Rank = Progress.Rank;
-            Rescale(PlayerC, GameData.Scaled(PlayerStats, Progress.Rank));
-            Rescale(DragonC, GameData.Scaled(Dragon.Def.stats, Progress.Rank));
-        }
+        public void ApplyRankStats() => ApplyResearch();
 
         static void Rescale(Combatant c, StatBlock s)
         {
             float f = c.HpFraction;
+            float mf = c.MaxMana > 0f ? c.Mana / c.MaxMana : 1f;
             c.MaxHp = s.health; c.Power = s.power; c.Defense = s.defense;
-            c.Hp = Mathf.Max(1, Mathf.RoundToInt(c.MaxHp * f));
+            c.Hp = c.Exhausted ? 0 : Mathf.Max(1, Mathf.RoundToInt(c.MaxHp * f));
+            c.MaxMana = s.mana; c.Mana = c.MaxMana * mf;
         }
 
         public void ReportVisit(string id) => Quests?.Report(ObjectiveType.Visit, id);
@@ -1338,17 +1346,11 @@ namespace DragonCompanion
                 unlockedPortals = new List<string>(Zones.Attuned),
                 fog = Fog.ToSave(),
                 trackedQuest = Quests.TrackedId,
-                researchPoints = ResearchPoints,
-                dragonPaths = new List<string>(r.dragonPaths ?? new List<string>()),
-                tamerPaths = new List<string>(r.tamerPaths ?? new List<string>()),
-                researchNodes = new List<string>(r.researchNodes ?? new List<string>()),
-                spellVariants = new List<string>(r.spellVariants ?? new List<string>()),
-                evolutionStage = r.evolutionStage,
-                respecs = r.respecs,
                 riftsCompleted = RiftsCompleted,
                 riftHistory = new List<string>(r.riftHistory ?? new List<string>()),
                 bankPages = BankPages
             };
+            SaveResearch(d);
             if (Player != null && !Fainting && !Travelling)
             {
                 var p = Player.transform.position;
