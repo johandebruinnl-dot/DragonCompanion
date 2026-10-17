@@ -63,6 +63,10 @@ shoulders and back, a frosty beard with little icicles and icy gauntlets.
 The arena is ringed by glowing crystal spires, with a glowing frost ring and frost lines on the glacier floor.
 Calming it records `glacial_sentinel` and drops Ice Shards, Glacial Gems and a Sentinel's Snowflake.
 
+## Balance (rank rule)
+
+Every creature, its area, the guardian and the summons are rank E, the isle's band, so under the "rank decides fights" rule each fight plays like an F-vs-F fight with the base stats in the file (close to Forest Isle's numbers). A rank-F team can't win here; the autotest runs the isle at rank E. The Sentinel's ice shield (150) is a flat value: boss-phase shields are not rank-scaled in `BossController`, so at rank E it is effectively half as thick as written.
+
 ## Quests (guide: Scout Juniper, on the plaza rim)
 
 | Id | Title | Objectives |

@@ -70,6 +70,10 @@ craggy rocks on its back and arms, and glowing cracks down its forearms.
 The arena is ringed by tall basalt column clusters and braziers, with glowing cracks across the caldera floor.
 Calming it records `molten_warden` and drops Fire Crystals, Obsidian Shards and a Warden's Ember.
 
+## Balance (rank rule)
+
+Every creature, its area, the guardian and the summons are rank E, the isle's band, so under the "rank decides fights" rule each fight plays like an F-vs-F fight with the base stats in the file (close to Forest Isle's numbers). A rank-F team can't win here; the autotest runs the isle at rank E.
+
 ## Quests (guide: Keeper Flint, on the plaza rim)
 
 | Id | Title | Objectives |
