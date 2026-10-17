@@ -78,6 +78,7 @@ namespace DragonCompanion
             GameEvents.RaiseBanner(isle != null ? isle.displayName : "Mother Island", isle != null ? isle.subtitle : "Home, sweet home.");
             GameEvents.RaiseZoneChanged(zoneId);
             Quests.Refresh();
+            Quests.FollowZone(zoneId, MotherIslandLayout.ZoneId);
             SaveNow();
         }
 

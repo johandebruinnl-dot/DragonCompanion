@@ -109,7 +109,12 @@ namespace DragonCompanion
                 var b = UI.Button(row, "Card" + i, "", new Vector2(0, 0.5f), new Vector2(70 + i * 148, 0), new Vector2(134, 124), () => Select(idx), UIStyle.ButtonNavy);
                 UI.Icon(b.transform, "Icon", els[i].ToString(), new Vector2(0.5f, 0.6f), Vector2.zero, 62);
                 string eggName = ElementName(els[i]) + " Egg";
-                UI.TextAt(b.transform, "Name", eggName, eggName.Length > 10 ? 16 : 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(130, 28), true, true);
+                var label = UI.TextAt(b.transform, "Name", eggName, 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(126, 26), true, true);
+                // Long names ("Mechanical Egg") shrink to fit on one line instead of wrapping out of the card.
+                label.verticalOverflow = VerticalWrapMode.Truncate;   // best fit only shrinks when the box clips
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 11;
+                label.resizeTextMaxSize = 20;
                 _cards.Add(b.GetComponent<Image>());
             }
             UI.TextAt(_root, "Help", "A / D or arrows to browse  •  Enter to hatch  •  Every dragon starts its journey on Forest Isle", 20, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(0.5f, 0), new Vector2(-260, 24), new Vector2(1200, 30), false, true);

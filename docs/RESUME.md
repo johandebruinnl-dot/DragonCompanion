@@ -41,6 +41,25 @@ Last verified:
    - path materials need rebalancing per element once the isle materials are merged;
    - the boss music track (it falls back to the combat music).
 
+## Branch review notes (2026-10-17, from each session's last autotest run)
+
+- Trial merges (`git merge-tree`):
+  - mother-island merges cleanly into world-expansion;
+  - the three isle branches conflict only on `Assets/Game/Enemies/Creatures.meta` (each created the folder with
+    its own GUID; keep one);
+  - Fire/Ice and Ghost/Rock made the same `AutoTest.Isles.cs` explorer-mode edit;
+  - Mech adds a shared bridge-sag fix in `IsleBuilder.cs` / `IsleShape.cs`, where deck colliders now follow the
+    planks.
+- Art:
+  - Ghost Isle mood works (lanterns, moonlit blues).
+  - The Molten Warden (lava crack) and Grand Gearkeeper (clock chest, brass bands) read well.
+  - Rock Isle's Mountain Colossus and Crystal Golem are smooth sand-coloured blobs. They need stone colour,
+    cracks and chunkier shapes (creature-polish pass).
+  - Ice is very white and low in contrast.
+- Fixed on world-expansion: the quest tracker kept showing the Forest/Mother quest on every isle.
+  `QuestService.FollowZone` now switches it to the arrival zone's open quest after travel, with an EditMode test
+  and an autotest check.
+
 ## Owner request (2026-10-17, do after the reset)
 
 **Starter selection shows eggs, not dragons.** The starter screen should show each element's **egg** (the same
