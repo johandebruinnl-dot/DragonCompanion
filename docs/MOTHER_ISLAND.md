@@ -87,6 +87,9 @@ Owner decision: random fissures on Mother Island open **short** rift challenges;
   the element kit's palette and adds its own crystal ring, sigil and floating rocks) added to `GameData.Isles` but
   **never to `IsleOrder`**, then `GameSession.Travel`. The exit portal brings you back next to the fissure
   (`_returnPoint` in the travel routine), which then seals.
+* **Arena HUD** (`UI/RiftHud.cs`): a panel in the right column under the quest tracker (element, challenge, goal,
+  timer, progress bar or shields), a big "3, 2, 1, Go!" countdown, and a gentle line only when a run fails (a cleared
+  run already gets the reward banner).
 * **Challenges** (targets scale with rank):
 
   | Challenge | Rule | F-rank target |

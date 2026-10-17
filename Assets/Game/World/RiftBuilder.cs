@@ -400,7 +400,19 @@ namespace DragonCompanion
         }
 
         public override Color Ground(IsleBuildContext ctx, Vector2 local, float height, int level, float slope, float rim)
-            => Safe(ctx, k => k.Ground(ctx, local, height, level, slope, rim), base.Ground(ctx, local, height, level, slope, rim));
+        {
+            Color c = Safe(ctx, k => k.Ground(ctx, local, height, level, slope, rim), base.Ground(ctx, local, height, level, slope, rim));
+            Color glow = RiftBuilder.Glow(ctx.Def.Element);
+            // Mottled light and shadow patches, a darker rim, and thin glowing veins of wild magic.
+            float m = Noise.Fbm2(local.x * 0.11f + 5f, local.y * 0.11f - 3f, 3, 7f);
+            c = Color.Lerp(c.Darken(0.22f), c.Lighten(0.12f), MathUtil.Smooth(0.25f, 0.75f, m));
+            c = Color.Lerp(c, Color.Lerp(c, ColorUtil.Hex("#3E2E58"), 0.5f), MathUtil.Smooth(4f, 0f, rim) * 0.5f);
+            float vein = 1f - Mathf.Abs(Noise.Fbm2(local.x * 0.07f - 11f, local.y * 0.07f + 4f, 3, 9f) * 2f - 1f);
+            float d = (local - RiftBuilder.ArenaCenter).magnitude;
+            c = Color.Lerp(c, glow.Lighten(0.2f), MathUtil.Smooth(0.9f, 0.97f, vein) * 0.75f * MathUtil.Smooth(19f, 8f, d));
+            c = Color.Lerp(c, Color.Lerp(c, glow, 0.25f), MathUtil.Smooth(11f, 0f, d) * 0.35f);
+            return c;
+        }
         public override Color CliffLip(IsleBuildContext ctx) => Safe(ctx, k => k.CliffLip(ctx), base.CliffLip(ctx));
         public override Color[] Strata(IsleBuildContext ctx) => Safe(ctx, k => k.Strata(ctx), base.Strata(ctx));
         public override Material CliffMaterial(IsleBuildContext ctx) => Safe(ctx, k => k.CliffMaterial(ctx), base.CliffMaterial(ctx));
@@ -409,14 +421,14 @@ namespace DragonCompanion
         public override Color PathEdge(IsleBuildContext ctx) => Safe(ctx, k => k.PathEdge(ctx), base.PathEdge(ctx));
         public override Color PlazaStone(IsleBuildContext ctx) => Safe(ctx, k => k.PlazaStone(ctx), base.PlazaStone(ctx));
         public override (Color baseCol, Color tip)? GrassColors(IsleBuildContext ctx) => Safe(ctx, k => k.GrassColors(ctx), base.GrassColors(ctx));
-        public override float GrassDensity => 0.55f;
+        public override float GrassDensity => 0.8f;
 
         public override void Landmarks(IsleBuildContext ctx)
         {
             var e = ctx.Def.Element;
             Color glow = RiftBuilder.Glow(e);
             Vector2 c = RiftBuilder.ArenaCenter;
-            ctx.Reserve(c, 15.5f);
+            ctx.Reserve(c, 10.2f);
             // Glowing sigil: two rune rings and spokes on the arena floor.
             var sigil = new MeshBuilder();
             foreach (float r in new[] { 5.5f, 9.5f })
@@ -480,9 +492,10 @@ namespace DragonCompanion
             var rmat = MaterialLibrary.RockMat("rift_rock", 0.5f, 0f, 0.8f);
             var crystal = PropFactory.CrystalCluster(7, glow.Darken(0.25f), glow.Lighten(0.55f));
             var cmat = MaterialLibrary.Emissive("rift_crystal_" + ctx.Def.Element, glow.Lighten(0.3f), glow * 1.2f, 0.6f);
-            for (int i = 0; i < 46; i++)
+            for (int i = 0; i < 60; i++)
             {
                 if (!ctx.TryRandomPoint(1.8f, out var p, 1.6f)) continue;
+                if ((p - RiftBuilder.ArenaCenter).magnitude < 12.5f && ctx.Rng.Chance(0.6f)) continue;   // keep most of the play area open
                 if (ctx.Rng.Chance(0.4f)) ctx.Prop("RiftCrystal", crystal, cmat, p, ctx.Rng.Range(0f, 360f), ctx.Rng.Range(0.8f, 1.6f), 0.4f);
                 else ctx.Prop("Rock", rocks[ctx.Rng.Range(0, 2)], rmat, p, ctx.Rng.Range(0f, 360f), ctx.Rng.Range(0.7f, 1.7f), 0.45f, 0.1f);
             }

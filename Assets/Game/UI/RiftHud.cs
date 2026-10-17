@@ -38,14 +38,17 @@ namespace DragonCompanion
             _tagTitle = UI.TextAt(_tag, "Title", "", 22, UIStyle.Gold, TextAnchor.MiddleLeft, new Vector2(0, 0.5f), new Vector2(150, 14), new Vector2(190, 30), true, true);
             _tagSub = UI.TextAt(_tag, "Sub", "", 17, UIStyle.TextLight, TextAnchor.MiddleLeft, new Vector2(0, 0.5f), new Vector2(150, -15), new Vector2(190, 26), false, true);
 
-            _arena = UI.Anchored("RiftArena", _rt, new Vector2(0.5f, 1), new Vector2(0, -186), new Vector2(620, 128));
+            // Right column under the quest tracker: clear of the target frame and the big banners.
+            _arena = UI.Anchored("RiftArena", _rt, new Vector2(1, 1), new Vector2(-222, -668), new Vector2(424, 150));
             UI.Image(_arena, UIStyle.PanelDark, new Color(1, 1, 1, 0.93f));
-            _arenaIcon = UI.Icon(_arena, "Icon", "rift", new Vector2(0, 0.5f), new Vector2(46, 8), 62);
-            _arenaTitle = UI.TextAt(_arena, "Title", "", 24, UIStyle.Gold, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(290, -26), new Vector2(380, 34), true, true);
-            _arenaGoal = UI.TextAt(_arena, "Goal", "", 18, UIStyle.TextLight, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(290, -56), new Vector2(380, 28), false, true);
-            _arenaTimer = UI.TextAt(_arena, "Timer", "", 40, UIStyle.TextLight, TextAnchor.MiddleCenter, new Vector2(1, 0.5f), new Vector2(-70, 10), new Vector2(120, 60), true, true);
-            _bar = UI.Bar(_arena, "Progress", new Vector2(0, 0), new Vector2(290, 26), new Vector2(380, 24), UIStyle.Yellow, out _arenaCount, 15);
-            for (int i = 0; i < 6; i++) _shields.Add(UI.Icon(_arena, "Shield" + i, "heart", new Vector2(0, 0), new Vector2(118 + i * 40, 26), 34));
+            _arenaIcon = UI.Icon(_arena, "Icon", "rift", new Vector2(0, 1), new Vector2(40, -40), 54);
+            _arenaTitle = UI.TextAt(_arena, "Title", "", 22, UIStyle.Gold, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(190, -26), new Vector2(240, 30), true, true);
+            _arenaTitle.resizeTextForBestFit = true; _arenaTitle.resizeTextMinSize = 14; _arenaTitle.resizeTextMaxSize = 22;
+            _arenaTitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _arenaGoal = UI.TextAt(_arena, "Goal", "", 17, UIStyle.TextLight, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(210, -78), new Vector2(380, 50), false, true);
+            _arenaTimer = UI.TextAt(_arena, "Timer", "", 34, UIStyle.TextLight, TextAnchor.MiddleRight, new Vector2(1, 1), new Vector2(-62, -28), new Vector2(110, 44), true, true);
+            _bar = UI.Bar(_arena, "Progress", new Vector2(0, 0), new Vector2(212, 24), new Vector2(380, 22), UIStyle.Yellow, out _arenaCount, 15);
+            for (int i = 0; i < 6; i++) _shields.Add(UI.Icon(_arena, "Shield" + i, "heart", new Vector2(0, 0), new Vector2(40 + i * 40, 26), 34));
 
             var big = UI.Anchored("RiftBig", _rt, new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(900, 200));
             _bigGroup = UI.Group(big.gameObject);
@@ -122,7 +125,7 @@ namespace DragonCompanion
                 var ch = _s.RiftSettings.Challenge(run.Challenge);
                 string el = GameData.Element(a.Rift.Element)?.displayName ?? a.Rift.Element.ToString();
                 _arenaIcon.sprite = IconLibrary.Get(a.Rift.Element.ToString());
-                _arenaTitle.text = $"{el} Rift  •  {ch.title}";
+                _arenaTitle.text = $"{el} Rift • {ch.title}";
                 _arenaGoal.text = a.Resolved ? (a.ResultText ?? "") : _s.Rifts.Goal(run);
                 _arenaTimer.text = run.Started ? Clock(run.TimeLeft) : Clock(run.Duration);
                 _arenaTimer.color = run.Started && !run.Finished && run.TimeLeft < 10f ? UIStyle.Red : UIStyle.TextLight;
@@ -145,10 +148,11 @@ namespace DragonCompanion
                     int n = Mathf.CeilToInt(a.Countdown - 0.2f);
                     Show(n > 0 ? n.ToString() : "Go!", _s.Rifts.Goal(run), 0.5f);
                 }
+                // A failed run gets its own gentle line; a cleared one already has the reward banner.
                 if (a.Resolved && !_resultShown)
                 {
                     _resultShown = true;
-                    Show(a.ResultTitle ?? "", a.ResultText ?? "", 3.5f);
+                    if (!a.Run.Success) Show(a.ResultTitle ?? "", a.ResultText ?? "", 3.5f);
                 }
             }
             if (_bigT >= 0f)

@@ -807,7 +807,6 @@ namespace DragonCompanion
         {
             a.Run.Begin();
             GameEvents.RaiseUiSound("unlock");
-            GameEvents.RaiseBanner("Go!", Rifts.Goal(a.Run));
             foreach (var mote in a.Motes) if (mote != null) mote.Collector = Player.transform;
             if (a.Run.Challenge == RiftChallenge.CreatureGauntlet) UpdateGauntlet(a, 0f);
             a.HazardTimer = 0.8f;

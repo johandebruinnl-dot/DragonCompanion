@@ -1241,27 +1241,33 @@ namespace DragonCompanion
                 emb.ResetMatrix();
                 arch.Plaque = PropFactory.Spawn("PlaqueEmblem", emb.ToMesh("ArchEmblem"), MaterialLibrary.Emissive("arch_emblem_" + e, glow.Lighten(0.2f), glow * 1.3f, 0.5f), Vector3.zero, Quaternion.identity, Vector3.one, portal.Root.transform, false);
                 // Veil: a soft drape of cloud-cloth across the opening, shown until the isle exists.
+                // Front and back are separate vertices with their own normals: shared vertices on a two-sided
+                // sheet would average to zero normals (NaN lighting that blows up the bloom).
                 var veil = new MeshBuilder();
                 int vx = 10, vy = 12;
-                var vi = new int[vx + 1, vy + 1];
-                for (int ix = 0; ix <= vx; ix++)
-                for (int iy = 0; iy <= vy; iy++)
+                for (int side = 0; side < 2; side++)
                 {
-                    float u = ix / (float)vx * 2f - 1f, v = iy / (float)vy;
-                    float hw = 1.62f;
-                    float x = u * hw;
-                    float yTop = 2.55f + Mathf.Sqrt(Mathf.Max(0f, 1f - u * u)) * 1.62f;
-                    float y = Mathf.Lerp(0.36f, yTop, v);
-                    float fold = Mathf.Sin(u * Mathf.PI * 3f + v) * 0.06f * (1f - v * 0.5f);
-                    vi[ix, iy] = veil.AddVertex(new Vector3(x, y, 0.12f + fold), Vector3.back, Color.Lerp(ColorUtil.Hex("#A9AFC8"), ColorUtil.Hex("#DDE0EC"), v * 0.7f + Mathf.Abs(fold) * 2f), Vector2.zero);
+                    var vi = new int[vx + 1, vy + 1];
+                    Vector3 vn = side == 0 ? Vector3.forward : Vector3.back;
+                    for (int ix = 0; ix <= vx; ix++)
+                    for (int iy = 0; iy <= vy; iy++)
+                    {
+                        float u = ix / (float)vx * 2f - 1f, v = iy / (float)vy;
+                        float hw = 1.62f;
+                        float x = u * hw;
+                        float yTop = 2.55f + Mathf.Sqrt(Mathf.Max(0f, 1f - u * u)) * 1.62f;
+                        float y = Mathf.Lerp(0.36f, yTop, v);
+                        float fold = Mathf.Sin(u * Mathf.PI * 3f + v) * 0.06f * (1f - v * 0.5f);
+                        vi[ix, iy] = veil.AddVertex(new Vector3(x, y, 0.12f + fold), vn, Color.Lerp(ColorUtil.Hex("#A9AFC8"), ColorUtil.Hex("#DDE0EC"), v * 0.7f + Mathf.Abs(fold) * 2f), Vector2.zero);
+                    }
+                    for (int ix = 0; ix < vx; ix++)
+                    for (int iy = 0; iy < vy; iy++)
+                    {
+                        if (side == 0) { veil.AddTriangle(vi[ix, iy], vi[ix, iy + 1], vi[ix + 1, iy + 1]); veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy + 1], vi[ix + 1, iy]); }
+                        else { veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy + 1], vi[ix, iy + 1]); veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy], vi[ix + 1, iy + 1]); }
+                    }
                 }
-                for (int ix = 0; ix < vx; ix++)
-                for (int iy = 0; iy < vy; iy++)
-                {
-                    veil.AddTriangle(vi[ix, iy], vi[ix, iy + 1], vi[ix + 1, iy + 1]); veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy + 1], vi[ix + 1, iy]);
-                    veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy + 1], vi[ix, iy + 1]); veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy], vi[ix + 1, iy + 1]);
-                }
-                arch.Veil = PropFactory.Spawn("Veil", veil.ToMesh("ArchVeil", true), MaterialLibrary.VertexToon(0.4f), Vector3.zero, Quaternion.identity, Vector3.one, portal.Root.transform, false);
+                arch.Veil = PropFactory.Spawn("Veil", veil.ToMesh("ArchVeil"), MaterialLibrary.VertexToon(0.4f), Vector3.zero, Quaternion.identity, Vector3.one, portal.Root.transform, false);
                 arch.Veil.SetActive(false);
                 result.Arches.Add(arch);
                 // Element banner between this arch and the next.
