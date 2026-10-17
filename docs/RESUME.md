@@ -40,3 +40,13 @@ Last verified:
    - spell-variant names fit Forest only;
    - path materials need rebalancing per element once the isle materials are merged;
    - the boss music track (it falls back to the combat music).
+
+## Owner request (2026-10-17, do after the reset)
+
+**Starter selection shows eggs, not dragons.** The starter screen should show each element's **egg** (the same
+egg as in the hatching scene, from `HatchingEgg` / `Egg.shader`), with that dragon's stats and description next to
+it. The dragon must not appear on that screen. Choosing an egg plays the existing hatching ceremony, and the
+dragon is first seen when it pops out.
+
+Files: `UI/Screens.cs` (StarterSelectScreen), `UI/HatchingScene.cs`, `Dragons/HatchingEgg.cs`. Update the
+autotest's starter-select screenshot and checks.
