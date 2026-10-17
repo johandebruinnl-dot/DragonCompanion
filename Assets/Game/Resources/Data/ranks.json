@@ -1,0 +1,23 @@
+{
+  "_status": "Rank ladder F..Legendary and the 10 same-rank wins rule are CONFIRMED. XP thresholds, materials, research and guardian names are [PROPOSED].",
+  "ranks": [
+    { "rank": "F", "xpRequired": 300, "sameRankWins": 10,
+      "materials": [ { "item": "sunpetal", "count": 5 }, { "item": "glowcap", "count": 5 }, { "item": "verdant_shard", "count": 2 } ],
+      "research": [ "forest_basics" ],
+      "guardianId": "elder_root_guardian", "guardianDisplayName": "Elder Root Guardian [PROPOSED]", "guardianAvailable": false,
+      "unlockText": "Rank E - reveals your next destination beyond Forest Isle." },
+    { "rank": "E", "xpRequired": 900, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank D" },
+    { "rank": "D", "xpRequired": 2000, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank C" },
+    { "rank": "C", "xpRequired": 3800, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank B" },
+    { "rank": "B", "xpRequired": 6500, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank A" },
+    { "rank": "A", "xpRequired": 10000, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank S - riding and flying unlock" },
+    { "rank": "S", "xpRequired": 15000, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank SS" },
+    { "rank": "SS", "xpRequired": 22000, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Rank SSS" },
+    { "rank": "SSS", "xpRequired": 32000, "sameRankWins": 10, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "TBD", "guardianAvailable": false, "unlockText": "Legendary" },
+    { "rank": "Legendary", "xpRequired": 0, "sameRankWins": 0, "materials": [], "research": [], "guardianId": "", "guardianDisplayName": "", "guardianAvailable": false, "unlockText": "" }
+  ],
+  "research": [
+    { "id": "forest_basics", "displayName": "Forest Studies I", "description": "Learn how forest magic helps plants, dragons and friends grow.",
+      "cost": [ { "item": "sunpetal", "count": 2 }, { "item": "dewleaf", "count": 2 }, { "item": "verdant_shard", "count": 1 } ], "xpReward": 40 }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_status": "All abilities, numbers and names are [PROPOSED] placeholders for playtesting. element 'Caster' uses the caster's own element.",
+  "abilities": [
+    { "id": "dragon_bite", "displayName": "Playful Bite", "element": "Caster", "kind": "Melee", "power": 7, "cooldown": 1.4, "range": 1.5, "windup": 0.25, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "Your dragon's basic attack." },
+
+    { "id": "ember_burst",  "displayName": "Ember Burst",  "element": "Fire",       "kind": "Projectile",   "power": 21, "cooldown": 5, "range": 8, "windup": 0.35, "radius": 1.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 13, "icon": "Fire",       "description": "A bouncing ball of warm embers." },
+    { "id": "frost_breath", "displayName": "Frost Breath", "element": "Ice",        "kind": "Projectile",   "power": 20, "cooldown": 5, "range": 7, "windup": 0.35, "radius": 1.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 12, "icon": "Ice",        "description": "A puff of sparkly frost." },
+    { "id": "leaf_volley",  "displayName": "Leaf Volley",  "element": "Forest",     "kind": "Projectile",   "power": 20, "cooldown": 5, "range": 8, "windup": 0.3,  "radius": 0.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 14, "icon": "Forest",     "description": "A swirl of razor-soft leaves." },
+    { "id": "shade_wisp",   "displayName": "Shade Wisp",   "element": "Ghost",      "kind": "Projectile",   "power": 21, "cooldown": 5, "range": 8, "windup": 0.3,  "radius": 0.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 11, "icon": "Ghost",      "description": "A drifting purple wisp." },
+    { "id": "pebble_slam",  "displayName": "Pebble Slam",  "element": "Rock",       "kind": "AreaAtTarget", "power": 23, "cooldown": 6, "range": 6, "windup": 0.6,  "radius": 1.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0,  "icon": "Rock",       "description": "A shower of pebbles lands on the target." },
+    { "id": "gear_shot",    "displayName": "Gear Shot",    "element": "Mechanical", "kind": "Projectile",   "power": 20, "cooldown": 5, "range": 8, "windup": 0.35, "radius": 0.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 15, "icon": "Mechanical", "description": "A spinning brass gear." },
+    { "id": "spark_zap",    "displayName": "Spark Zap",    "element": "Lightning",  "kind": "Projectile",   "power": 20, "cooldown": 5, "range": 8, "windup": 0.25, "radius": 0.8, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 26, "icon": "Lightning",  "description": "A crackling zap of static." },
+    { "id": "gust",         "displayName": "Gust",         "element": "Air",        "kind": "Projectile",   "power": 19, "cooldown": 5, "range": 8, "windup": 0.3,  "radius": 1.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 13, "icon": "Air",        "description": "A spiralling whoosh of wind." },
+
+    { "id": "spark_bolt",    "displayName": "Spark Bolt",    "element": "Neutral", "kind": "Projectile", "power": 9,  "cooldown": 1.2, "range": 10, "windup": 0.2, "radius": 0.5, "manaCost": 8,  "staminaCost": 0, "projectileSpeed": 16, "icon": "spark", "description": "The tamer's staff fires a little bolt of magic." },
+    { "id": "healing_bloom", "displayName": "Healing Bloom", "element": "Forest",  "kind": "Heal",       "power": 32, "cooldown": 12,  "range": 0,  "windup": 0.4, "radius": 6.0, "manaCost": 22, "staminaCost": 0, "projectileSpeed": 0,  "icon": "heal",  "description": "Heals you and your dragon." },
+
+    { "id": "spore_puff", "displayName": "Spore Puff", "element": "Forest", "kind": "AreaAroundSelf", "power": 9, "cooldown": 3.2, "range": 2.0, "windup": 1.1, "radius": 2.3, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "spore", "description": "The Shroomling puffs a grumpy cloud of spores." }
+  ]
+}

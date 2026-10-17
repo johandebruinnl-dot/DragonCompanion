@@ -1,0 +1,282 @@
+FULL CONTEXT — DRAGON COMPANION: THE LOST ISLES
+For: Codex / new 2.5D Unity project
+Version: 3.1 — 11 October 2026
+
+HOW TO USE THIS FILE
+This file records the design context currently available in the conversation. It is not a claim that all details from the original brainstorming session have been recovered. If additional original brainstorming notes or a transcript are supplied, reconcile them with this file: preserve explicitly approved decisions, identify conflicting requirements, and mark unresolved suggestions as proposals.
+
+IMMEDIATE PC-FIRST ACTION FOR CODEX
+1. Inspect the existing NEW 2.5D Unity project without deleting, restarting from scratch, or modifying the old 3D project.
+2. Identify its current working scene and state of movement, dragon-following and combat. Preserve functioning features.
+3. Make a Windows PC build (or clearly report why a build cannot yet run). Verify keyboard/mouse control, proportions, correct animated walking, follow behavior, collision and combat.
+4. If build succeeds, launch/relaunch the WINDOWS executable for the current scene. Capture any runtime errors and report the exact build output path and tests performed. Do not claim to have restarted it unless actually run.
+5. Keep Android compatibility in the code and UI architecture. Android packaging/testing follows after a stable PC vertical slice.
+6. Treat the remaining world design as long-term context, not permission to build every island now.
+
+================================================================
+
+# DRAGON COMPANION: THE LOST ISLES
+## Complete Game Design Master Plan & Codex Context — v3.0
+Date: 11 October 2026
+Status: Design blueprint for a NEW Unity project; not a claim that systems are implemented.
+
+> **PRIMARY DIRECTIVE TO CODEX**
+> Build a cheerful, colorful, cartoon-styled **2.5D isometric dragon-tamer RPG** for **Windows PC first AND Android**. This document explains the intended whole game so decisions made during the first prototype fit the eventual game. **Do not implement the entire design immediately.** Deliver small, tested vertical slices in order. Keep game rules, saves, progression, combat and world state independent of sprites/camera/rendering so a future full-3D conversion is practical. Do not modify or destroy the previous 3D project.
+
+## 0. Decision ledger — distinguish confirmed design from proposed details
+**Previously agreed/core direction:** title *Dragon Companion: The Lost Isles*; new Unity project; cartoon 2.5D angled/isometric perspective; PC-first iteration and Android shipping support (Galaxy S20 as initial Android test); central permanent Mother/Heart Island sanctuary; eight Dragon's Head elemental islands; all eight elemental starter baby dragons selectable; first expedition always Forest Isle at F rank; Forest guardian unlocks E; progression F → E → D → C → B → A → S → SS → SSS → Legendary; ride/fly unlock at S; dragon/tamer cooperative real-time combat; ten wins against equal-rank creatures plus XP, elemental materials and research for evolution/rank promotion; distinct dragons/personalities/evolution branches; 20-slot Storage Ring with stacks of up to 20; Mother Island town with fountain/plaza, bank, auction house, school/academy and one shop per element; quests, NPC voices, atmosphere and dynamic combat music; eventual multiplayer where world is shared but personal progression/unlocks/decorations do not conflict.
+
+**Design proposals to refine later, not previously approved facts:** exact island names beyond the established Forest Isle, island order after Forest, precise boss names, element matchup multipliers, item prices, map coordinates, story dialogue, exact skills and numerical balancing. Such items are flagged **[PROPOSED]** below. Codex must implement them as editable data rather than silently treating them as fixed canon.
+
+**Critical scope limitation:** provide this entire context to Codex, but ask it to execute *only the current milestone*. Future systems are plans, not instructions to generate hundreds of placeholders.
+
+## 1. Game vision
+A friendly, adventurous fantasy RPG where a young dragon tamer bonds with an elemental baby dragon, learns to explore and gather, helps island inhabitants, studies magic, and becomes stronger together with the companion. The dragon is a character with feelings and a voice, not a floating weapon. The Mother Island is a welcoming permanent home; exploration progressively reveals mysterious dragon-head-shaped islands. A sense of discovery, character progression and wonder matters more than photorealism.
+
+**Audience and tone:** the children's mode targets approximately ages 8–12, featuring accessible UI, gentle/non-gory conflict, short introductory tasks, encouragement and clear objectives. An adult-oriented, more intense combat presentation was discussed as a separate future version/mode; **do not build adult violence into the children's default or mix age-inappropriate assets into it**. Define content/presentation rules separately from underlying damage mechanics. No mandatory monetization is part of this brief.
+
+**Core loop:** receive a quest or choose an exploration goal → travel from safe hub to an accessible isle → gather materials, meet characters and fight suitable enemies → earn XP, items and research progression → return to school/bank/shops → care for dragon, craft/research and upgrade → defeat rank guardian → earn promotion, reveal another part of the world → repeat with new elements and challenges.
+
+## 2. Platforms, engine, viewpoint and architecture
+- Engine: Unity, installed supported version. Separate new project and version-controlled repository; keep old full-3D prototype untouched.
+- Primary development/build/test: Windows PC (keyboard/mouse; optionally controller later). Produce PC build at every meaningful gameplay checkpoint.
+- Required secondary target: Android, beginning with Samsung Galaxy S20. Test on actual hardware before claiming cross-platform completion. iOS is possible later, not a current requirement.
+- Shared gameplay code, UI state and game data for both platforms. Swap **input bindings, UI layout, resolution/safe-area treatment, and quality profiles** by platform; these are not the only possible platform differences (performance, texture compression, memory, audio and battery must also be tested).
+- Orthographic/isometric-like view looking down roughly 35–45 degrees, with controlled camera. Avoid assuming true 3D orbit; prioritize showing pathways, dragon and enemies clearly. Sprite-based actors with directional animation are acceptable; low-poly prebuilt meshes can be used strategically if their animation is reliable. **2.5D does not automatically create animations**.
+- Navigation, collision, combat range and physics operate in a consistent gameplay coordinate system. Actor sprites render based on that state. Implement correct Y-sort/depth ordering, occlusion and logical sorting around houses/trees.
+- Maintain interface boundaries: input → player commands → simulation/state → presentation (sprites, VFX, UI, audio). Use ScriptableObjects or validated data assets for definitions; persistent save DTOs should not depend on renderer assets.
+- Save data includes player, dragon, personal discovery/unlocks, rank, quests, inventory, items, equipment, research, portals and sanctuary decoration. Support versioning/migration and sensible autosave rules.
+- Performance target: smooth PC play; aim for 60 FPS on Galaxy S20 where feasible, acceptable optimized fallback at 30 FPS. Profile with real builds rather than asserting a target is met.
+
+## 3. Art direction and exact scale baseline
+**Art identity:** colorful, warm, friendly, expressive, slightly oversized heads/eyes for baby dragons, rounded scenery, readable silhouettes, magical sparkles. Cartoony instead of gritty Diablo; Diablo II is a *camera/2.5D framing reference*, not a requirement to copy its palette or content.
+
+Initial reference dimensions (editable only as an intentional, documented whole-project change):
+- Player character / adult NPC: **1.6 Unity units** tall.
+- Baby dragon: **0.6 units** tall at rest.
+- Building entrance: **2.2 units** tall.
+- Cobblestone roads: **3–4 units** wide.
+- Small tree: **4 units** tall; large tree: **7 units**.
+- Working convention: 1 world unit ≈ 1 meter, with orthographic camera framing and a documented Pixels-Per-Unit standard.
+
+Codex must **not guess all proportions from a concept illustration**. Establish reference sprites and one scale chart, consistent PPU/pivots, fixed collision footprints and common prefabs. Test screenshots with player+dragon+door+tree+road in one view before filling the level. Use approved sprites, spritesheets, animations and properly licensed Unity assets or generated art. AI-generated concept art is not automatically a usable animation sheet. Match viewpoint, lighting, outline weight and relative size. Log asset source, usage rights and limitations. Never purchase paid assets without permission.
+
+## 4. World map: Mother Island + eight Dragon's Head Isles
+The **Mother Island** (also called Heart Isle or central island) is the largest beginner hub and remains permanently accessible: tutorial, dragon academy, market, storage, crafting/research, quests, services, respawn and later multiplayer return location. It is **not** a perfectly round featureless disc: irregular organically shaped perimeter, terrain elevations, well-composed districts and travelable roads.
+
+The eight themed elemental Dragon's Head islands are distinct silhouettes/landmasses, each gradually revealed or becoming accessible as the player advances. **The elemental identity of the player's starter dragon does not restrict the first trip**: everyone begins with Forest Isle. Their physical shapes should evoke dragon heads rather than eight identical circular islands. Floating-island staging/sky gaps and connecting travel/portals must support readability and safe player boundaries.
+
+### 4.1 Mother/Heart Island layout — MUST EXIST IN FINAL HUB
+At the center: lively **cobblestone plaza with a fountain**. Roads lead to recognizable districts and named destinations, not decorative facades. Required buildings/places:
+- **Dragon Academy / School:** mentor/teachers, tutorials, elemental studies, research and rank advice; distinct teachers with their own voices.
+- **Bank:** permanent item/material storage beyond the quick Storage Ring; clear deposit/withdraw rules.
+- **Auction House:** future item listing/search/buy/sell interfaces (online economy comes after core single-player).
+- **Eight individual elemental shops:** Fire, Ice, Forest, Ghost, Rock, Mechanical, Lightning and Air; each staffed/designed around its element and reachable from the central plaza.
+- **General goods / crafting / armory areas** as needed for gathering, potions, upgrades and equipment; these are design extensions, not permission to implement everything immediately.
+- **Portal/discovery terrace:** clearly visualizes known destinations; unavailable islands remain mysterious rather than broken links.
+- **Hatching/bonding space** and dragon-care zone; **personal sanctuary/decorations** supported in future.
+- **Safe spawn/respawn site**, nearby beginner gathering/tutorial patches and NPC notice board.
+
+**Navigation requirements:** every named building has a visible door/interaction area, a clear path from the fountain, camera-appropriate footprint, readable sign and simple collision. No accidental exits/falls from floating land; boundaries, railings, cliffs and respawn protection. Build a navigable district map with landmarks and a minimap/full map showing current position, discovered destinations, quests and portals. Player should be able to physically reach the fountain, bank, auction, school and eight shops. Map may be irregular, never automatically forced into a circle.
+
+### 4.2 Eight island briefs
+Each entry describes direction, creatures/resources/challenge. The *element and thematic identity* are established; **individual place names, boss concepts and late-game access order are proposed** for production planning.
+
+**I. FOREST ISLE — CONFIRMED FIRST EXPEDITION (F rank)**
+- Look: verdant woods, ancient roots, mushrooms, flowers, clearings, ruins and luminous plants; welcoming outskirts become more mysterious inward.
+- Purpose: teach movement, quests, gathering, enemy warning/aggro, first battles and boss encounter with manageable danger.
+- Materials: flowers, herbs, wood, forest gems and beginner potion ingredients.
+- Creatures: small woodland animals and magical forest creatures, initially non-threatening, with telegraphed hostile variants.
+- Guardian: **[PROPOSED] Elder Root Guardian**, a readable introductory boss with clear attack tells.
+- Main milestone: defeat Forest guardian and complete required early progression to advance **F → E**; discovery then reveals next destination. A Fire/Ice/etc. starter can complete it.
+
+**II. FIRE / VOLCANIC DRAGON-HEAD ISLE**
+- Look: warm lava-lit rock, basalt bridges, glowing cracks, volcanic caverns and fire temples; safe ledges and unmistakable hazard graphics.
+- Enemies: ember sprites, fire lizards, volcanic beasts. Materials: ember stones, ash bloom, fire gems, heat-resistant ore.
+- Mechanics **[PROPOSED]**: hazard timing, cooling zones, fire-resistant planning and area attacks.
+- Boss **[PROPOSED]**: Molten Warden.
+
+**III. ICE / POLAR DRAGON-HEAD ISLE**
+- Look: snowfield, blue ice, crystal caves, frosty bridges and northern lights.
+- Enemies: ice wisps, snow beasts. Materials: frost petals, crystalline shards and blue gems.
+- Mechanics **[PROPOSED]**: movement/slippery zones used sparingly; thaw/freeze interactions and visibility changes.
+- Boss **[PROPOSED]**: Glacial Sentinel.
+
+**IV. GHOST / SHADOW DRAGON-HEAD ISLE**
+- Look: black-violet spectral forests, mist, ancient moonlit structures, glowing runes; eerie yet child-appropriate rather than horrifying.
+- Enemies: friendly and hostile spirits, enchanted armor. Materials: ghost orchids, spirit essence and dark gems.
+- Mechanics **[PROPOSED]**: phases/visibility puzzles, light-based reveal and carefully telegraphed ethereal attacks.
+- Boss **[PROPOSED]**: Veil Keeper.
+
+**V. ROCK / MOUNTAIN DRAGON-HEAD ISLE**
+- Look: grey stone peaks, mineral caves, cliffs, stone bridges and geological ruins.
+- Enemies: rocklings, crystal golems. Materials: minerals, ore, stone cores and gems.
+- Mechanics **[PROPOSED]**: shields, breakable barriers, mining/gathering and positional fighting.
+- Boss **[PROPOSED]**: Mountain Colossus (sized appropriately for playable camera).
+
+**VI. MECHANICAL DRAGON-HEAD ISLE**
+- Look: whimsical clockwork fantasy, brass gears, workshops, moving platforms and luminous machinery—magical, not grim industrial realism.
+- Enemies: automata, clockwork critters. Materials: gears, conductive cores, schematics and crafted components.
+- Mechanics **[PROPOSED]**: switches, timing, puzzle machines and crafted upgrades.
+- Boss **[PROPOSED]**: Grand Gearkeeper.
+
+**VII. LIGHTNING / STORM DRAGON-HEAD ISLE**
+- Look: thunderclouds, electric crystal spires, rain and vibrant storm-lit terrain.
+- Enemies: thunderbirds, storm elementals. Materials: storm crystals, charged feathers, lightning gems.
+- Mechanics **[PROPOSED]**: visible charged-ground warnings, chaining attacks and timing around storm cycles.
+- Boss **[PROPOSED]**: Tempest Sovereign.
+
+**VIII. AIR / FLOATING-ISLAND DRAGON-HEAD ISLE**
+- Look: airy archipelagos, floating boulders, windswept gardens, sky temples and cloud paths.
+- Enemies: wind spirits, sky beasts. Materials: sky feathers, light crystals and wind flowers.
+- Mechanics **[PROPOSED]**: gusts, wind currents, bridge traversal; eventual flight challenges become particularly meaningful after S rank.
+- Boss **[PROPOSED]**: Skywatcher.
+
+**Optional future island:** Water/ocean theme was discussed as a **ninth addition**, not one of the confirmed eight. Other extra expansions such as Inferno/Obsidian-like realms are future content, not part of the base eight.
+
+**Access sequencing:** only Forest → E is fixed. Other rank-to-island mappings must remain data-driven. Because ten rank tiers exist but eight elemental islands, never assume each tier maps one-to-one to an island. Add advanced versions of locations, new depths/regions, story arcs and optional expansion isles instead of inventing unsupported mandatory islands. Reveal islands in visually compelling stages, with personal discovery cinematics and portal unlocks.
+
+## 5. Dragons: eight starters, personalities, bonding and evolution
+**Starter choices:** Fire (red/volcanic), Ice (blue/polar), Forest (green), Ghost (black/shadow), Rock (grey/mountain), Mechanical (clockwork), Lightning (storm), Air (wind/floating). Each has unique look, birth/hatching VFX, voice/timbre, strengths, weaknesses, skills and branches. No type should become categorically strongest at all content; balance via strengths, limitations and counterplay. Water is optional future ninth.
+
+**Dragon as companion:** baby is cute, expressive and visibly walking, with idle, eight-way movement or appropriate directional sprite set, turn, follow, stop, attack, hit reaction, happy, tired, vocal reaction, sleep and bonding behaviors. Follow at a comfortable distance, avoid dragging/sliding/teleporting in normal gameplay; recover gracefully if stuck. Keep scale consistent with player. Implement interactions such as feeding/care, affection/trust/Soul Bond and mentor-guided growth. Each dragon should have a distinct childlike/creature voice; teachers/adults have distinct voices, not a one-voice cast.
+
+**Hatching scene:** magical egg floats/wobbles; crack is **organic and irregular**, not eight symmetrical pie-slice segments. Dust, tiny bursts of elemental light, soft sound and distinct newborn vocalization. A Forest Dragon test dialogue considered: “Can I be your magic companion?” Player can accept or choose “Not yet, little one”; declined dragon remains in the forest and may be approached again. Preserve this as a scene/story proposal pending precise onboarding story decisions; don't silently impose it on all eight starters.
+
+**Battle transformations:** dragon can assume stronger combat forms as rank/skill increases, then return to its cute companion appearance afterward. Avoid changing the gameplay body size in ways that break collisions/camera. At **S rank** unlock practical **riding and flying**, expanding exploration. At **SS/SSS/Legendary**, dragon becomes more powerful relative to tamer, but combat remains cooperative. Legendary may have grand cinematic scale, yet its controllable in-game form must be manageable, rideable and camera-friendly, not permanently skyscraper-sized.
+
+**Branching growth:** each element should have more than one meaningful progression path—e.g. offense, defense/control or support/mobility **[PROPOSED categories]**. Research decisions affect upgrades and presentation; no one branch must be objectively dominant. Capture/owning multiple dragons and swapping active dragon may be implemented in later milestones; do not assume unrestricted party size yet.
+
+## 6. Rank progression and requirements
+Canonical tiers: **F → E → D → C → B → A → S → SS → SSS → Legendary**.
+- Begin at F with a baby companion and approachable beginner tasks.
+- Promotion/evolution requires a combination of increasing XP, **element-specific materials** (flowers, gems, minerals, potions and other resources), related **research**, and **10 victories against creatures of the same rank**. Track qualifying wins reliably; don't count trivial weaker opponents as same-rank wins.
+- The Forest Isle guardian and its quest chain provide the initial F→E story promotion. Design the exact way guardian victory interacts with the ten-win and XP/material/research prerequisites clearly (e.g. quest completion plus fulfilled prerequisites); do not arbitrarily remove either requirement.
+- Gradually introduce skills, equipment/crafting depth, new island access, form changes and more challenging guardians.
+- At S, unlock rider/flying mechanics (defer implementation until progression reaches them).
+- Show progress in readable menus: rank, XP, same-rank victories n/10, needed research and materials, quest/guardian state, and next unlock.
+- XP curves, exact thresholds, enemy level distribution and encounter balance are configuration data and must be playtested, not guessed as facts.
+
+## 7. Player/tamer stats, co-op combat and exploration
+- Tamer and dragon both matter. Early ranks emphasize player/tamer guidance and support; late ranks shift more combat weight to dragon without making player irrelevant.
+- Plan stats including **health, power, stamina and mana/magic energy**; ability cooldowns, range, element tags and status effects should be data-driven.
+- Real-time encounter: explore → enemy notice/aggro → clear audiovisual warning → commands/target selection → dragon action + optional tamer spell/support → enemy reaction/telegraphed attack → victory, retreat or gentle defeat/recovery.
+- F-rank prototype needs a single hostile woodland creature, aggro detection, attack telegraph, player/dragon health, cooldowns, elemental damage, damage feedback, reward XP, victory and defeat states. Do not fake it with effects that play without working gameplay.
+- Support distinct element strengths/weaknesses **without hardcoding arbitrary unreviewed matchup numbers**. Store an editable elemental matrix; include non-damage utility so matchup doesn't determine every outcome.
+- Friendly encounters, neutral wildlife and clearly hostile creatures should be distinguishable. Offer a child-friendly non-gory kids mode. Adult-oriented combat presentation can be a much later separate configuration/version.
+- Boss fights have visible phases and music/state changes, distinct tells, recoverable failure and fair challenges. Ensure narrow isometric screen space still communicates danger. Prevent boss aggro from trapping new players at hub/respawn.
+- Battle states should not depend on frame rate, camera transforms or sprite clips. Animation events/audio react to authoritative combat states.
+
+## 8. Exploration, resources, economy, inventory and crafting
+- Player walks/gathers before S, exploring flowers, herbs, gems, minerals, enemy drops, recipe materials and quest objects.
+- **Storage Ring:** exactly **20 quick-inventory slots**, each stack holds **up to 20 of the same stackable item**; non-stackables occupy individual slots. Implement pick up, stack merge, split/move, full-inventory feedback and save/load. This is distinct from bank capacity.
+- Bank handles longer-term storage; shops enable element-specific buying/selling; auction house planned for later trading; crafting/armory makes potions, upgrades and researched items.
+- Item records need stable IDs, icon, rarity/type, elemental tag, stack limit, description, value and save-safe quantity. Handle duplicate IDs, overflow and platform-safe drag/touch interactions.
+- Currency name, economy rates, selling rules, auction fees, trade restrictions and scarcity are **TBD**; don't fabricate a finalized economy.
+- Tutorials cover collecting, ring usage and returning to bank without overwhelming the player.
+
+## 9. NPCs, quests, tutorials and story delivery
+- NPC roles: welcoming mentor, academy teachers (unique personalities/voices), quest givers, elemental shopkeepers, banker, auction keeper, researchers, craft/armory workers, portal guide and regional island inhabitants.
+- Dialogue supports branching lines, text/subtitles and eventual per-character generated or recorded voice clips. No live AI chat required for MVP; deterministic recorded voice lines are easier to ship, moderate and localize.
+- Early tutorial: move → meet mentor → meet/bond/hatch dragon → walk/follow → gather first flowers/minerals → see ring → meet shop/school → handle small forest enemy → return for rewards → face Forest guardian when ready. Make rewards arrive early, with small tasks and simple instructions for ages 8–12.
+- Different quest structures: story, side quest, gathering, teaching, research/evolution, boss unlock, NPC friendship, exploration and repeatable encounters. Journal has next objective, map pin where appropriate, completion criteria and earned reward.
+- Avoid blocking story progression on spoken audio loading; subtitles always show. Localized text and recorded audio can be swapped in separately.
+- A larger mystery about why dragon-head islands were lost and how tamer/dragon bonds restore them is a **[PROPOSED] narrative spine**, not established dialogue canon.
+
+## 10. Sound, music and voices — first-class game systems
+Audio must never be an afterthought. Create centralized event-driven audio categories:
+- **Ambience:** Mother Island fountain, village life, breezes, birds, forest canopy, weather, magical ruins, lava, icy wind, spirit whispers, gears, storms and high-altitude winds.
+- **Movement:** soft grass/cobblestone/stone/snow step variations for player and dragon; wing movement later.
+- **Characters:** separate baby dragon vocal identities, NPC/teacher speaking styles, emotional reactions and hatching lines.
+- **Combat:** proximity/alert stinger when an enemy aggroes; transition from calm exploration to tension/combat, boss-specific layers, attack impacts, enemy states, victory resolution and smooth return to ambience.
+- **UI:** clear selection, inventory, shop, mission and discovery cues without constant harsh noise.
+
+Audio implementation: exposed AudioMixer groups; per-zone sound profiles; crossfades, ducking under dialogue, loop transition rules, adjustable voice/music/SFX volume, mute and mobile resource management. Drive music by a small state machine (exploration/alert/combat/boss/victory), not proximity guesses alone. Provide caption/subtitle indicators for important cues. For production, generate or obtain audio from tools with **verified game/commercial usage rights**, and store attribution/license metadata; do not assume a free tier automatically licenses redistribution. Code-generation tools can integrate clips and procedural simple tones, but should not be asked to manufacture high-quality voice acting or ambience from nothing. Placeholder audio is allowed and must be labeled.
+
+## 11. UI and controls: PC and Android
+- Integrated, fantasy-themed HUD, not disconnected plain square buttons. Health, stamina/mana, selected dragon, abilities, quest guidance, current rank and essential alerts. HUD should be readable on desktop and phones.
+- PC: WASD/keyboard for movement, mouse for interaction/targeting, keyboard shortcuts for combat/inventory/map; rebinding where feasible. Aiming and buttons must match the actual gameplay design.
+- Android: virtual joystick, large touch targets for attack/ability/interact, camera-safe placement, safe-area awareness and touch-friendly ring/inventory. Do not make the player hide the game view with controls.
+- Scale UI via Canvas Scaler/responsive anchors/safe areas and test differing aspect ratios. Use one input action abstraction with platform binding variants.
+- Mini-map/full island map must show player current position, fountain/academy/bank/auction/element shops, quests and portal icons. Avoid revealing undiscovered locations prematurely.
+- Accessibility: subtitles, clear icons with labels, audio sliders, high-contrast prompts and child-readable text.
+
+## 12. Portals, multiplayer and personal/shared world state
+- Mother Island is the permanent safe hub and respawn destination; unlocked portal travel leads only to personally discovered islands (and returns back).
+- The visible **shared/public** island world should remain geographically consistent for everyone in future multiplayer—do not let one player's quest rearrange public terrain for other players.
+- Keep **per-player** rank, quest outcomes, island visibility/unlocks, cinematic events, inventory, dragon relationship and personal Mother Island sanctuary/decorations separately persisted.
+- Future multiplayer permits nearby players to occupy the same hub/isle while respecting personal discovery progression and available travel. Party/co-op and PvP zones have been discussed, but require later rules for consent, safe areas, rank fairness, moderation, trading/dupe prevention and server authority.
+- **No multiplayer networking is required for first playable slice.** Design save/world-state ownership clearly now; build server authority later rather than pretending a local prototype is multiplayer-ready.
+
+## 13. Required software/data modules (suggested architecture)
+- WorldDefinitions: islands, zone ids, terrain/hazard profiles, map markers and portals.
+- CharacterController & InputAdapter: movement, interaction and platform input.
+- DragonDefinition, DragonState, DragonFollower, DragonPresentation: species, stats, bonding, follower AI and animated sprite/voices.
+- CombatSimulation: health, cooldowns, damage, aggro, target selection, encounters and rewards; independent of animation clips.
+- ProgressionService: ranks, XP, 10 same-rank wins, research, item prerequisites and unlock checks.
+- InventoryService: 20-slot ring, max 20 stack, item IDs and transactional item movement; BankService separately.
+- QuestService/DialogueService: clear event-based quest progress and localization.
+- Research/Crafting/Economy Services: later milestones; avoid premature implementation.
+- AudioDirector: zone ambience + exploration/alert/combat/boss + VO/SFX routing.
+- SaveService: atomic saves, versioned models and restore tests.
+- UIShell/WorldMap: platform-responsive HUD, map and dialogue/inventory.
+- MultiplayerWorldState boundary: design only; do not build client/server yet.
+
+Suggested directories: Assets/Game/{Core,Data,World,Characters,Dragons,Enemies,Combat,Progression,Quests,Inventory,UI,Audio,VFX,Prefabs,Art,Tests}, separating source art from imported runtime assets. Avoid dozens of parallel frameworks; build only what's needed to pass a checkpoint.
+
+## 14. Production roadmap — build order and objective pass/fail criteria
+**P0 — Project foundation / architecture**
+New repository/project; PC and Android build settings; import/input and rendering configuration; stable scene bootstrap; definitions/data tests. Document technical assumptions, package versions and license sources.
+
+**P1 — Visual scale & tiny Mother Island playable slice**
+One **small** irregular grass/cobblestone portion of Mother Island, fountain/plaza hint or road segment, one building, tree(s), player, baby Forest Dragon, one NPC and hostile creature. Scale chart in-scene and consistent prefabs. Camera angle/depth sorting/collision and boundaries work. **Don't generate full island yet.**
+
+**P2 — Player movement**
+Eight directions with responsive PC controls; animation matches movement and facing, no drifting; collisions and camera behave correctly; Android control abstraction prepared. Show actual PC build or tested play mode, not just script compilation.
+
+**P3 — Dragon movement / behavior — key technical gate**
+Baby dragon visually walks (real animation), turns, follows, idles, stops at correct distance, handles obstacles and separation. Legs must not just slide. Test change of player direction and stop/start repeatedly. If sprites/animation asset unsuitable, report issue and change asset strategy rather than hiding it with transforms.
+
+**P4 — One complete battle**
+One hostile Forest creature with readable aggro, one dragon elemental skill and simple player support, valid hits/HP/cooldowns, enemy retaliation, XP/reward, victory and defeat/recovery. Test visually in same scene. No false animation-only combat.
+
+**P5 — Reactive sound and HUD**
+Calm forest ambience, distinct baby dragon voice, aggression cue, combat music crossfade, hit sounds, victory cue; integrated PC HUD, basic touch-friendly Android layout; accessibility sliders/subtitles.
+
+**P6 — PC build + physical Android smoke test**
+Same scene starts and plays on Windows and Galaxy S20; correct Android touch input, resolution/safe areas, performance and audio; settings persist; critical gameplay parity checked.
+
+**P7 — Core progression vertical slice**
+Storage Ring 20×20, one short mentor quest chain, a gatherable flower/gem, school and shop interaction, simple save/load, Forest guardian and F→E advancement with explicit prerequisite checks. Demonstrate entire small repeatable loop, then expand.
+
+**P8 — Complete Mother Island**
+Irregular navigable map, plaza/fountain, roads/landmarks, school, bank, auction building (functional online market later), eight element shops, portal terrace, safe spawn, sanctuary and working map. Expand only after P7 proves the loop.
+
+**P9 — Forest Isle complete**
+Full beginner biome and guardian, side quests, resource gathering, enemies, shortcuts, return portal and its audio profile. Ensure eight starter element selections can all finish F-rank content.
+
+**P10 — Elemental isle rollouts**
+Add one island at a time via reusable zone template, starting with whichever second isle is chosen. For each: distinct silhouette, coherent biome, resource table, enemies, quest chain, boss, music, unlock, PC/Android testing. Do not batch-generate all eight as empty scenes.
+
+**P11 — Higher ranks and expansions**
+Evolution branches, advanced research/economy, multi-dragon systems (if designed), S riding/flying, SS/SSS/Legendary encounters and any expansion islands. Multiplayer, PvP and auction economy only with separate networking/security plan. Adult-oriented presentation handled as separate future product specification.
+
+At EACH milestone Codex must provide: changed files, one-paragraph demo of behavior, how tested (Editor/PC executable/Android device), test result, known issues, assets/licenses, and next smallest task. Compilation alone is not acceptance.
+
+## 15. Quality gates and known failure modes
+1. **Sliding dragon**: fails unless direction-linked walking sprites actually play while moving, with convincing timing and correct contact/shadow.
+2. **Proportion drift**: fails if baby dragon, player, door, trees and road do not match approved world scale in a common screenshot.
+3. **Impassable decorative hub**: fails if bank/school/fountain/shop exists visually but cannot be reached/interacted with.
+4. **Empty giant generated island**: fails if a huge place replaces the tested playable slice without gameplay.
+5. **PC works / Android broken**: cross-platform milestone fails until Android controls/performance tested on hardware.
+6. **Beautiful effect, no state change**: combat and quests fail if visible animation never updates actual HP, quest/reward, inventory or save.
+7. **No atmosphere**: audio milestone fails if calm exploration does not transition audibly into alert/combat/boss and back.
+8. **Future-3D trap**: fails architecture review if damage, collision, save progress or quest logic is implemented inside sprite clips or camera-specific hacks.
+9. **Unlicensed assets**: do not ship assets with unclear usage rights; placeholders require explicit replacement tickets.
+10. **Kids vs adult tone confusion**: default children's content avoids graphic violence and frightening presentation inconsistent with target ages.
+
+## 16. Immediate Codex instructions (copy/paste after this master plan)
+**You now have the full world vision. Read this as the long-term DESIGN CONTEXT, not a request to implement every feature.** First inspect the new 2.5D Unity project and describe what currently exists. Preserve existing working progress. Then identify the CURRENT unfinished checkpoint among P0–P6. Implement only the smallest reliable next step, prioritizing naturally animated player/dragon movement and one complete combat scene, with PC testing first and Android-safe architecture. Keep initial scales, establish prefabs, avoid guessed proportions, and document test evidence. Ask only for missing blocking decisions (such as asset rights or a truly unknown technical dependency). Do not overwrite the old full-3D project. Do not claim success until it plays correctly. Flag every newly invented name, quest, number or layout as a proposal pending design approval.
+
+---
+**Design philosophy:** We are building a living dragon-tamer game whose mechanics survive a future switch to full 3D. One enjoyable, finished island is better than nine impressive but empty ones.

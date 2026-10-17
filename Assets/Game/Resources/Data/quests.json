@@ -1,0 +1,34 @@
+{
+  "_status": "The tutorial flow follows the design doc order (mentor -> dragon -> gather -> ring -> shop/school -> small enemy -> rewards). Quest names, text and rewards are [PROPOSED].",
+  "quests": [
+    { "id": "q_welcome", "title": "A Warm Welcome", "category": "Story", "giver": "mentor", "summary": "Meet Master Rowan by the fountain.",
+      "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "q_petals",
+      "objectives": [ { "type": "Talk", "target": "mentor", "count": 1, "text": "Talk to Master Rowan at the fountain" } ],
+      "rewardXp": 20, "rewardCoins": 10, "rewardItems": [ { "item": "academy_letter", "count": 1 } ], "rewardBond": 0 },
+
+    { "id": "q_petals", "title": "Petals for the Fountain", "category": "Gathering", "giver": "mentor", "summary": "Gather Sunpetal Flowers in the Mossy Glade, west of the plaza.",
+      "startDialogue": "mentor_petals_start", "completeDialogue": "mentor_petals_done", "turnInNpc": "mentor", "next": "q_bond",
+      "objectives": [ { "type": "Gather", "target": "sunpetal", "count": 3, "text": "Gather Sunpetal Flowers" } ],
+      "rewardXp": 50, "rewardCoins": 20, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+
+    { "id": "q_bond", "title": "A Treat for a Friend", "category": "Bonding", "giver": "mentor", "summary": "Feed your dragon a Dragon Treat.",
+      "startDialogue": "mentor_bond_start", "completeDialogue": "bond_done", "turnInNpc": "", "next": "q_shroom",
+      "objectives": [ { "type": "UseItem", "target": "dragon_treat", "count": 1, "text": "Give your dragon a Dragon Treat (F near your dragon)" } ],
+      "rewardXp": 20, "rewardCoins": 0, "rewardItems": [], "rewardBond": 10 },
+
+    { "id": "q_shroom", "title": "Calm the Shroomlings", "category": "Combat", "giver": "mentor", "summary": "Some Shroomlings in the Mossy Glade are grumpy. Calm them down with your dragon.",
+      "startDialogue": "mentor_shroom_start", "completeDialogue": "mentor_shroom_done", "turnInNpc": "mentor", "next": "q_academy",
+      "objectives": [ { "type": "Defeat", "target": "shroomling", "count": 3, "text": "Calm Grumpy Shroomlings" } ],
+      "rewardXp": 100, "rewardCoins": 30, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 5 },
+
+    { "id": "q_academy", "title": "First Lesson", "category": "Research", "giver": "mentor", "summary": "Visit Professor Lumi at the Dragon Academy and complete Forest Studies I.",
+      "startDialogue": "", "completeDialogue": "lumi_research_done", "turnInNpc": "", "next": "q_rank",
+      "objectives": [ { "type": "Research", "target": "forest_basics", "count": 1, "text": "Complete Forest Studies I at the Academy" } ],
+      "rewardXp": 60, "rewardCoins": 15, "rewardItems": [], "rewardBond": 0 },
+
+    { "id": "q_rank", "title": "The Road to Rank E", "category": "Progression", "giver": "mentor", "summary": "Check what you still need for rank E.",
+      "startDialogue": "", "completeDialogue": "rank_intro_done", "turnInNpc": "", "next": "",
+      "objectives": [ { "type": "Visit", "target": "rank_panel", "count": 1, "text": "Open your Rank Progress (R)" } ],
+      "rewardXp": 20, "rewardCoins": 0, "rewardItems": [], "rewardBond": 0 }
+  ]
+}

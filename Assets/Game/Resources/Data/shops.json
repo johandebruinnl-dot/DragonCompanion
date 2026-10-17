@@ -1,0 +1,7 @@
+{
+  "_status": "One shop per element is CONFIRMED for the full hub; only the Forest Shop exists in this slice. Prices, stock and sell rate are [PROPOSED]. Currency name is TBD ('Coins' placeholder).",
+  "shops": [
+    { "id": "forest_shop", "displayName": "Forest Shop", "element": "Forest", "keeper": "fern", "sellRate": 0.5,
+      "stock": [ { "item": "dragon_treat", "price": 8 }, { "item": "healing_tonic", "price": 15 } ] }
+  ]
+}

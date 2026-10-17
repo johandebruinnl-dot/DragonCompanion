@@ -1,0 +1,41 @@
+{
+  "_status": "Element identities are CONFIRMED (8 starters). Colours are art direction. Matchup multipliers are [PROPOSED] placeholders pending design review.",
+  "defaultMultiplier": 1.0,
+  "elements": [
+    { "id": "Fire",       "displayName": "Fire",       "primary": "#E5462A", "secondary": "#F7D9A6", "accent": "#F2C27C", "glow": "#FF7A1F", "eye": "#5A2A08", "description": "Warm, brave and bursting with energy." },
+    { "id": "Ice",        "displayName": "Ice",        "primary": "#8FC8F2", "secondary": "#EEF7FF", "accent": "#4E9EE0", "glow": "#86E0FF", "eye": "#1E6FD6", "description": "Calm and clever, with a frosty sparkle." },
+    { "id": "Forest",     "displayName": "Forest",     "primary": "#74B83C", "secondary": "#EDE7A6", "accent": "#3E7D24", "glow": "#B4FF6E", "eye": "#2E8A2A", "description": "Gentle and playful, friend of every flower." },
+    { "id": "Ghost",      "displayName": "Shadow / Ghost", "primary": "#2E2639", "secondary": "#4B3E5E", "accent": "#8B5CF6", "glow": "#B77BFF", "eye": "#9B4DFF", "description": "Shy and mysterious, glows softly at night." },
+    { "id": "Rock",       "displayName": "Rock / Stone", "primary": "#A69479", "secondary": "#DCCFB6", "accent": "#6E6352", "glow": "#FFD27A", "eye": "#8A5A1E", "description": "Stubborn, sturdy and endlessly loyal." },
+    { "id": "Mechanical", "displayName": "Mechanical", "primary": "#C8903F", "secondary": "#E9C47C", "accent": "#7A5226", "glow": "#4FD4FF", "eye": "#2AA8FF", "description": "A clockwork tinkerer who loves puzzles." },
+    { "id": "Lightning",  "displayName": "Lightning",  "primary": "#F2CC36", "secondary": "#FFF2B4", "accent": "#D49A12", "glow": "#FFF27A", "eye": "#8A4A10", "description": "Zippy, excitable and full of sparks." },
+    { "id": "Air",        "displayName": "Air",        "primary": "#F2EDE3", "secondary": "#FFFFFF", "accent": "#D6C6A4", "glow": "#BFE6FF", "eye": "#3A8DE0", "description": "A dreamy free spirit who rides the wind." }
+  ],
+  "matchups": [
+    { "attacker": "Fire", "defender": "Forest", "multiplier": 1.25 },
+    { "attacker": "Fire", "defender": "Ice", "multiplier": 1.25 },
+    { "attacker": "Fire", "defender": "Rock", "multiplier": 0.8 },
+    { "attacker": "Ice", "defender": "Air", "multiplier": 1.25 },
+    { "attacker": "Ice", "defender": "Forest", "multiplier": 1.15 },
+    { "attacker": "Ice", "defender": "Fire", "multiplier": 0.8 },
+    { "attacker": "Forest", "defender": "Rock", "multiplier": 1.25 },
+    { "attacker": "Forest", "defender": "Lightning", "multiplier": 1.15 },
+    { "attacker": "Forest", "defender": "Fire", "multiplier": 0.8 },
+    { "attacker": "Forest", "defender": "Forest", "multiplier": 0.9 },
+    { "attacker": "Rock", "defender": "Fire", "multiplier": 1.25 },
+    { "attacker": "Rock", "defender": "Lightning", "multiplier": 1.25 },
+    { "attacker": "Rock", "defender": "Forest", "multiplier": 0.8 },
+    { "attacker": "Lightning", "defender": "Mechanical", "multiplier": 1.25 },
+    { "attacker": "Lightning", "defender": "Air", "multiplier": 1.25 },
+    { "attacker": "Lightning", "defender": "Rock", "multiplier": 0.8 },
+    { "attacker": "Mechanical", "defender": "Rock", "multiplier": 1.25 },
+    { "attacker": "Mechanical", "defender": "Ice", "multiplier": 1.25 },
+    { "attacker": "Mechanical", "defender": "Lightning", "multiplier": 0.8 },
+    { "attacker": "Air", "defender": "Forest", "multiplier": 1.25 },
+    { "attacker": "Air", "defender": "Ghost", "multiplier": 1.15 },
+    { "attacker": "Air", "defender": "Lightning", "multiplier": 0.8 },
+    { "attacker": "Ghost", "defender": "Mechanical", "multiplier": 1.25 },
+    { "attacker": "Ghost", "defender": "Ghost", "multiplier": 1.15 },
+    { "attacker": "Ghost", "defender": "Air", "multiplier": 0.8 }
+  ]
+}

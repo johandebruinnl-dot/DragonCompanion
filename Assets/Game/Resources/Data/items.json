@@ -1,0 +1,12 @@
+{
+  "_status": "Item names, values and effects are [PROPOSED]. Currency name/economy is TBD (placeholder 'Coins'). stackLimit is capped at 20 by the Storage Ring.",
+  "items": [
+    { "id": "sunpetal",      "displayName": "Sunpetal Flower", "description": "A warm yellow flower that glows softly at dusk.", "type": "Material", "element": "Forest", "rarity": "Common",   "stackLimit": 20, "value": 4,  "icon": "flower" },
+    { "id": "dewleaf",       "displayName": "Dewleaf Herb",    "description": "A cool herb, always damp with morning dew.",     "type": "Material", "element": "Forest", "rarity": "Common",   "stackLimit": 20, "value": 3,  "icon": "leaf" },
+    { "id": "verdant_shard", "displayName": "Verdant Shard",   "description": "A green forest gem humming with life magic.",   "type": "Material", "element": "Forest", "rarity": "Uncommon", "stackLimit": 20, "value": 12, "icon": "gem" },
+    { "id": "glowcap",       "displayName": "Glowcap Spores",  "description": "Glittery spores left by a calmed Shroomling.",   "type": "Material", "element": "Forest", "rarity": "Common",   "stackLimit": 20, "value": 5,  "icon": "mushroom" },
+    { "id": "dragon_treat",  "displayName": "Dragon Treat",    "description": "A crunchy honey biscuit. Dragons adore them!",  "type": "Food",     "element": "Neutral","rarity": "Common",   "stackLimit": 20, "value": 6,  "icon": "treat",  "healAmount": 25, "bondAmount": 5 },
+    { "id": "healing_tonic", "displayName": "Healing Tonic",   "description": "A minty tonic that restores health.",           "type": "Consumable","element": "Neutral","rarity": "Common",  "stackLimit": 20, "value": 10, "icon": "potion", "healAmount": 45 },
+    { "id": "academy_letter","displayName": "Academy Welcome Letter", "description": "Proof that you are a new student of the Dragon Academy.", "type": "Quest", "element": "Neutral", "rarity": "Special", "stackLimit": 1, "value": 0, "icon": "scroll" }
+  ]
+}

@@ -1,0 +1,564 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DragonCompanion
+{
+    /// <summary>
+    /// Procedural environment props. Meshes are generated once per variant and shared by every instance.
+    /// Sizes follow the scale chart: small tree 4 u, large tree 7 u, player 1.6 u, door 2.2 u.
+    /// </summary>
+    public static class PropFactory
+    {
+        static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
+
+        public static readonly Color[] FlowerColors =
+        {
+            ColorUtil.Hex("#FF8FC0"), ColorUtil.Hex("#FFFFFF"), ColorUtil.Hex("#FFD84A"), ColorUtil.Hex("#B98CFF"),
+            ColorUtil.Hex("#FF6F61"), ColorUtil.Hex("#7FD3FF")
+        };
+
+        static Mesh Cached(string key, System.Func<MeshBuilder> build)
+        {
+            if (Meshes.TryGetValue(key, out var m)) return m;
+            var mb = build();
+            m = mb.ToMesh(key);
+            Meshes[key] = m;
+            return m;
+        }
+
+        public static GameObject Spawn(string name, Mesh mesh, Material mat, Vector3 pos, Quaternion rot, Vector3 scale, Transform parent, bool castShadows = true)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = castShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go;
+        }
+
+        // ------------------------------------------------------------------ trees
+
+        public static Mesh RoundTree(int variant, float height, bool blossom = false)
+        {
+            return Cached($"tree_round_{variant}_{height:0.0}_{blossom}", () =>
+            {
+                var rng = new Rng(variant * 101 + (int)(height * 10));
+                var mb = new MeshBuilder();
+                float k = height / 4f;
+                float trunkH = height * 0.48f;
+                Color bark = ColorUtil.Hex("#7A5234");
+                Color barkDark = ColorUtil.Hex("#5B3B24");
+                // Trunk with root flare and a gentle bend.
+                var pts = new List<Vector3>();
+                var rad = new List<float>();
+                float bend = rng.Range(-0.25f, 0.25f) * k;
+                for (int i = 0; i <= 6; i++)
+                {
+                    float t = i / 6f;
+                    pts.Add(new Vector3(Mathf.Sin(t * 2.2f) * bend, t * trunkH, Mathf.Sin(t * 1.7f) * bend * 0.5f));
+                    rad.Add(Mathf.Lerp(0.26f, 0.13f, Mathf.Pow(t, 0.6f)) * k + (t < 0.08f ? 0.12f * k : 0f));
+                }
+                mb.Tube(pts, rad, 10, (t, a) => Color.Lerp(barkDark, bark, t + Mathf.Sin(a * 37f) * 0.1f), true, false);
+                // Two branches.
+                for (int b = 0; b < 2; b++)
+                {
+                    float ang = rng.Range(0, Mathf.PI * 2);
+                    Vector3 s = pts[4];
+                    Vector3 e = s + new Vector3(Mathf.Cos(ang) * 0.9f * k, 0.8f * k, Mathf.Sin(ang) * 0.9f * k);
+                    mb.Tube(new List<Vector3> { s, e }, new List<float> { 0.1f * k, 0.04f * k }, 6, (t, a) => bark, false, true);
+                }
+                // Canopy: clustered noisy blobs.
+                Color low = blossom ? ColorUtil.Hex("#E784B5") : ColorUtil.Hex("#3E7E2E");
+                Color high = blossom ? ColorUtil.Hex("#FFD3E6") : ColorUtil.Hex("#A6D95B");
+                if (!blossom && variant % 3 == 1) { low = ColorUtil.Hex("#2F6B34"); high = ColorUtil.Hex("#79B84E"); }
+                if (!blossom && variant % 3 == 2) { low = ColorUtil.Hex("#4A7F2A"); high = ColorUtil.Hex("#B9D85A"); }
+                low = rng.Vary(low, 0.05f);
+                high = rng.Vary(high, 0.05f);
+                float cy = height * 0.66f;
+                float baseR = 1.3f * k;
+                var centers = new List<Vector4> { new Vector4(0, cy, 0, baseR) };
+                int n = rng.Range(4, 6);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i / (float)n * Mathf.PI * 2f + rng.Range(-0.3f, 0.3f);
+                    float r = baseR * rng.Range(0.62f, 0.8f);
+                    centers.Add(new Vector4(Mathf.Cos(a) * baseR * 0.75f, cy + rng.Range(-0.45f, 0.15f) * k, Mathf.Sin(a) * baseR * 0.75f, r));
+                }
+                centers.Add(new Vector4(rng.Range(-0.2f, 0.2f) * k, cy + baseR * 0.65f, rng.Range(-0.2f, 0.2f) * k, baseR * 0.7f));
+                float top = cy + baseR;
+                mb.Wind = 1f;
+                foreach (var c in centers)
+                {
+                    Vector3 cc = new Vector3(c.x, c.y, c.z);
+                    int seed = rng.Range(0, 1000);
+                    mb.Ellipsoid(cc, new Vector3(c.w, c.w * 0.86f, c.w), 10, 14,
+                        d =>
+                        {
+                            float y = cc.y + d.y * c.w;
+                            float t = Mathf.InverseLerp(cy - baseR * 1.1f, top, y);
+                            Color col = Color.Lerp(low, high, Mathf.SmoothStep(0f, 1f, t + d.x * 0.08f));
+                            return col;
+                        },
+                        d => 1f + (Noise.Fbm3(d * 2.4f + Vector3.one * seed, 3, seed) - 0.5f) * 0.35f);
+                }
+                mb.Wind = 0f;
+                if (blossom)
+                {
+                    for (int i = 0; i < 26; i++)
+                    {
+                        Vector3 d = Random3(rng);
+                        if (d.y < -0.2f) continue;
+                        var c = centers[rng.Range(0, centers.Count)];
+                        mb.Sphere(new Vector3(c.x, c.y, c.z) + d * c.w * 0.98f, 0.07f * k, ColorUtil.Hex("#FFF4FA"), 4, 6);
+                    }
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh PineTree(int variant, float height)
+        {
+            return Cached($"tree_pine_{variant}_{height:0.0}", () =>
+            {
+                var rng = new Rng(variant * 37 + 5);
+                var mb = new MeshBuilder();
+                float k = height / 4f;
+                Color bark = ColorUtil.Hex("#6A4630");
+                mb.Tube(new List<Vector3> { Vector3.zero, new Vector3(0, height * 0.35f, 0) }, new List<float> { 0.22f * k, 0.14f * k }, 8, (t, a) => bark, false, true);
+                Color low = rng.Vary(ColorUtil.Hex("#2E6B47"), 0.04f), high = rng.Vary(ColorUtil.Hex("#7CC07A"), 0.04f);
+                int tiers = 4;
+                mb.Wind = 0.6f;
+                for (int i = 0; i < tiers; i++)
+                {
+                    float t = i / (float)tiers;
+                    float y0 = height * (0.22f + t * 0.62f);
+                    float r = Mathf.Lerp(1.35f, 0.55f, t) * k;
+                    float h = height * 0.32f;
+                    var prof = new List<Vector2> { new Vector2(0.01f, y0 - 0.05f), new Vector2(r, y0 + h * 0.08f), new Vector2(r * 0.72f, y0 + h * 0.3f), new Vector2(r * 0.3f, y0 + h * 0.75f), new Vector2(0.01f, y0 + h) };
+                    mb.Lathe(prof, 12, (tt, u) => Color.Lerp(low, high, Mathf.Clamp01(t * 0.6f + tt * 0.5f)),
+                        (tt, u) => 1f + Mathf.Sin(u * Mathf.PI * 2f * 7f) * 0.08f * (1f - tt));
+                }
+                mb.Wind = 0f;
+                return mb;
+            });
+        }
+
+        // ------------------------------------------------------------------ ground clutter
+
+        public static Mesh Rock(int variant, Color baseColor, bool mossy)
+        {
+            return Cached($"rock_{variant}_{baseColor}_{mossy}", () =>
+            {
+                var rng = new Rng(variant * 13 + 3);
+                var mb = new MeshBuilder();
+                int seed = rng.Range(0, 999);
+                Color moss = ColorUtil.Hex("#7DB548");
+                mb.Ellipsoid(new Vector3(0, 0.25f, 0), new Vector3(0.6f, 0.45f, 0.5f), 7, 9,
+                    d => mossy && d.y > 0.55f ? Color.Lerp(baseColor, moss, 0.85f) : Color.Lerp(baseColor.Darken(0.15f), baseColor.Lighten(0.08f), d.y * 0.5f + 0.5f),
+                    d => 1f + (Noise.Fbm3(d * 1.7f + Vector3.one * seed, 3, seed) - 0.5f) * 0.6f);
+                mb.FlatShade();
+                return mb;
+            });
+        }
+
+        public static Mesh Bush(int variant, bool flowers)
+        {
+            return Cached($"bush_{variant}_{flowers}", () =>
+            {
+                var rng = new Rng(variant * 17 + 11);
+                var mb = new MeshBuilder();
+                Color low = rng.Vary(ColorUtil.Hex("#3F8A33"), 0.04f), high = rng.Vary(ColorUtil.Hex("#8CCB4E"), 0.04f);
+                mb.Wind = 0.35f;
+                int n = rng.Range(3, 5);
+                var blobs = new List<Vector4>();
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i / (float)n * Mathf.PI * 2f;
+                    float r = rng.Range(0.42f, 0.6f);
+                    var c = new Vector4(Mathf.Cos(a) * 0.35f, r * 0.75f, Mathf.Sin(a) * 0.35f, r);
+                    blobs.Add(c);
+                    int seed = rng.Range(0, 999);
+                    mb.Ellipsoid(new Vector3(c.x, c.y, c.z), new Vector3(r, r * 0.85f, r), 8, 10,
+                        d => Color.Lerp(low, high, d.y * 0.5f + 0.5f),
+                        d => 1f + (Noise.Fbm3(d * 2.5f + Vector3.one * seed, 2, seed) - 0.5f) * 0.3f);
+                }
+                if (flowers)
+                {
+                    Color fc = FlowerColors[rng.Range(0, FlowerColors.Length)];
+                    for (int i = 0; i < 14; i++)
+                    {
+                        var b = blobs[rng.Range(0, blobs.Count)];
+                        Vector3 d = Random3(rng);
+                        if (d.y < 0) d.y = -d.y;
+                        mb.Sphere(new Vector3(b.x, b.y, b.z) + d * b.w * 0.95f, 0.06f, fc, 4, 6);
+                    }
+                }
+                mb.Wind = 0f;
+                return mb;
+            });
+        }
+
+        /// <summary>A patch of grass tufts, combined into one mesh (wind sways the tips).</summary>
+        public static void AddGrassTuft(MeshBuilder mb, Vector3 pos, Rng rng, Color baseCol, Color tipCol, float scale = 1f)
+        {
+            int blades = rng.Range(4, 7);
+            for (int i = 0; i < blades; i++)
+            {
+                float a = rng.Range(0, Mathf.PI * 2);
+                float h = rng.Range(0.22f, 0.42f) * scale;
+                float w = 0.045f * scale;
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                Vector3 side = Vector3.Cross(dir, Vector3.up) * w;
+                Vector3 b = pos + dir * rng.Range(0f, 0.08f) * scale;
+                Vector3 tip = b + Vector3.up * h + dir * h * rng.Range(0.2f, 0.45f);
+                float saved = mb.Wind;
+                int i0 = mb.AddVertex(b - side, Vector3.up, baseCol, Vector2.zero);
+                int i1 = mb.AddVertex(b + side, Vector3.up, baseCol, Vector2.right);
+                mb.Wind = 1f;
+                int i2 = mb.AddVertex(tip, Vector3.up, tipCol, Vector2.up);
+                mb.Wind = saved;
+                mb.AddTriangle(i0, i2, i1);
+                mb.AddTriangle(i0, i1, i2);
+            }
+        }
+
+        public static void AddFlower(MeshBuilder mb, Vector3 pos, Rng rng, Color petal, float scale = 1f)
+        {
+            float h = rng.Range(0.16f, 0.3f) * scale;
+            Color stem = ColorUtil.Hex("#4E8F35");
+            mb.Wind = 0.8f;
+            mb.Tube(new List<Vector3> { pos, pos + new Vector3(0, h, 0) }, new List<float> { 0.012f * scale, 0.01f * scale }, 4, (t, a) => stem, false, false);
+            Vector3 c = pos + new Vector3(0, h, 0);
+            int petals = 5;
+            for (int i = 0; i < petals; i++)
+            {
+                float a = i / (float)petals * Mathf.PI * 2f;
+                mb.Ellipsoid(c + new Vector3(Mathf.Cos(a), 0.1f, Mathf.Sin(a)) * 0.05f * scale, new Vector3(0.045f, 0.018f, 0.045f) * scale, 4, 6, _ => petal);
+            }
+            mb.Sphere(c + new Vector3(0, 0.012f, 0) * scale, 0.026f * scale, ColorUtil.Hex("#FFD23F"), 4, 6);
+            mb.Wind = 0f;
+        }
+
+        public static Mesh Mushroom(int variant, bool glowing)
+        {
+            return Cached($"mushroom_{variant}_{glowing}", () =>
+            {
+                var rng = new Rng(variant * 7 + 1);
+                var mb = new MeshBuilder();
+                float h = rng.Range(0.25f, 0.45f);
+                Color stem = ColorUtil.Hex("#F3E9D2");
+                Color cap = glowing ? ColorUtil.Hex("#5FD6FF") : ColorUtil.Hex("#E2483D");
+                mb.Lathe(new List<Vector2> { new Vector2(0.07f, 0), new Vector2(0.055f, h * 0.6f), new Vector2(0.06f, h) }, 8, (t, u) => stem);
+                mb.Lathe(new List<Vector2> { new Vector2(0.03f, h * 0.95f), new Vector2(0.2f, h * 0.98f), new Vector2(0.22f, h * 1.08f), new Vector2(0.16f, h * 1.3f), new Vector2(0.01f, h * 1.42f) }, 12, (t, u) => t < 0.15f ? stem.Darken(0.1f) : cap);
+                if (!glowing)
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i / 6f * Mathf.PI * 2f;
+                        mb.Ellipsoid(new Vector3(Mathf.Cos(a) * 0.12f, h * 1.3f, Mathf.Sin(a) * 0.12f), new Vector3(0.035f, 0.012f, 0.035f), 3, 5, _ => Color.white);
+                    }
+                return mb;
+            });
+        }
+
+        // ------------------------------------------------------------------ village props
+
+        public static void LampPost(Transform parent, Vector3 pos, float yaw)
+        {
+            var body = Cached("lamp_body", () =>
+            {
+                var mb = new MeshBuilder();
+                Color iron = ColorUtil.Hex("#2F3440");
+                mb.Lathe(new List<Vector2> { new Vector2(0.16f, 0), new Vector2(0.14f, 0.18f), new Vector2(0.07f, 0.25f), new Vector2(0.055f, 2.4f), new Vector2(0.08f, 2.45f), new Vector2(0.03f, 2.5f) }, 8, (t, u) => iron);
+                var arm = new List<Vector3>();
+                var ar = new List<float>();
+                for (int i = 0; i <= 8; i++)
+                {
+                    float a = i / 8f * Mathf.PI * 0.75f;
+                    arm.Add(new Vector3(0, 2.3f + Mathf.Sin(a) * 0.25f, (1f - Mathf.Cos(a)) * 0.3f));
+                    ar.Add(0.025f);
+                }
+                mb.Tube(arm, ar, 5, (t, a) => iron);
+                // Lantern frame hanging from the end of the arm (glass mesh fills it).
+                mb.Matrix = Matrix4x4.Translate(new Vector3(0, 2.0f, 0.5f));
+                mb.Lathe(new List<Vector2> { new Vector2(0.06f, -0.06f), new Vector2(0.14f, -0.01f), new Vector2(0.13f, 0.02f) }, 6, (t, u) => iron);
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i / 4f * Mathf.PI * 2f + Mathf.PI / 4f;
+                    mb.Box(new Vector3(Mathf.Cos(a) * 0.125f, 0.16f, Mathf.Sin(a) * 0.125f), new Vector3(0.025f, 0.32f, 0.025f), iron);
+                }
+                mb.Lathe(new List<Vector2> { new Vector2(0.17f, 0.31f), new Vector2(0.2f, 0.35f), new Vector2(0.03f, 0.48f) }, 6, (t, u) => iron);
+                mb.ResetMatrix();
+                return mb;
+            });
+            var glass = Cached("lamp_glass", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Matrix = Matrix4x4.Translate(new Vector3(0, 2.0f, 0.5f));
+                mb.Lathe(new List<Vector2> { new Vector2(0.1f, 0f), new Vector2(0.12f, 0.15f), new Vector2(0.1f, 0.32f) }, 6, (t, u) => Color.white);
+                return mb;
+            });
+            var go = Spawn("Lamp", body, MaterialLibrary.VertexToon(0.8f), pos, Quaternion.Euler(0, yaw, 0), Vector3.one, parent);
+            Spawn("Glass", glass, MaterialLibrary.Emissive("lamp_glass", ColorUtil.Hex("#FFE7A8"), ColorUtil.Hex("#FFB648") * 1.4f), Vector3.zero, Quaternion.identity, Vector3.one, go.transform, false);
+            var col = go.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0, 1.2f, 0);
+            col.radius = 0.18f;
+            col.height = 2.4f;
+        }
+
+        public static Mesh Bench()
+        {
+            return Cached("bench", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#A36A3C"), iron = ColorUtil.Hex("#2F3440");
+                for (int i = 0; i < 3; i++) mb.Box(new Vector3(0, 0.45f, -0.15f + i * 0.15f), new Vector3(1.6f, 0.06f, 0.12f), wood, wood.Lighten(0.1f));
+                for (int i = 0; i < 2; i++) mb.Box(new Vector3(0, 0.7f + i * 0.17f, -0.28f), new Vector3(1.6f, 0.1f, 0.05f), wood, wood.Lighten(0.1f));
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    mb.Box(new Vector3(0.7f * s, 0.22f, -0.15f), new Vector3(0.06f, 0.44f, 0.06f), iron);
+                    mb.Box(new Vector3(0.7f * s, 0.22f, 0.15f), new Vector3(0.06f, 0.44f, 0.06f), iron);
+                    mb.Box(new Vector3(0.7f * s, 0.7f, -0.3f), new Vector3(0.06f, 0.6f, 0.06f), iron);
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh FenceSegment(float length)
+        {
+            return Cached($"fence_{length:0.0}", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#9B6B40");
+                mb.Box(new Vector3(0, 0.5f, 0), new Vector3(0.14f, 1.0f, 0.14f), wood.Darken(0.1f), wood.Lighten(0.1f));
+                mb.Box(new Vector3(length * 0.5f, 0.75f, 0), new Vector3(length, 0.09f, 0.07f), wood, wood.Lighten(0.12f));
+                mb.Box(new Vector3(length * 0.5f, 0.4f, 0), new Vector3(length, 0.09f, 0.07f), wood, wood.Lighten(0.12f));
+                return mb;
+            });
+        }
+
+        public static Mesh StoneRailing(float length)
+        {
+            return Cached($"railing_{length:0.0}", () =>
+            {
+                var mb = new MeshBuilder();
+                Color stone = ColorUtil.Hex("#D8CDB8");
+                mb.Box(new Vector3(0, 0.45f, 0), new Vector3(0.32f, 0.9f, 0.32f), stone.Darken(0.05f), stone.Lighten(0.1f));
+                mb.Box(new Vector3(0, 0.95f, 0), new Vector3(0.38f, 0.1f, 0.38f), stone.Lighten(0.08f));
+                int balusters = Mathf.Max(2, Mathf.RoundToInt(length / 0.32f));
+                for (int i = 1; i < balusters; i++)
+                {
+                    float x = length * i / balusters;
+                    mb.Matrix = Matrix4x4.Translate(new Vector3(x, 0.1f, 0));
+                    mb.Lathe(new List<Vector2> { new Vector2(0.07f, 0), new Vector2(0.05f, 0.2f), new Vector2(0.09f, 0.4f), new Vector2(0.05f, 0.62f), new Vector2(0.07f, 0.7f) }, 6, (t, u) => stone);
+                    mb.ResetMatrix();
+                }
+                mb.Box(new Vector3(length * 0.5f, 0.86f, 0), new Vector3(length, 0.12f, 0.24f), stone, stone.Lighten(0.12f));
+                mb.Box(new Vector3(length * 0.5f, 0.06f, 0), new Vector3(length, 0.12f, 0.26f), stone.Darken(0.08f));
+                return mb;
+            });
+        }
+
+        public static Mesh SignPost()
+        {
+            return Cached("signpost", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#8A5A32");
+                mb.Box(new Vector3(0, 1.1f, 0), new Vector3(0.14f, 2.2f, 0.14f), wood.Darken(0.1f), wood);
+                mb.Box(new Vector3(0, 2.25f, 0), new Vector3(0.22f, 0.12f, 0.22f), wood.Lighten(0.1f));
+                return mb;
+            });
+        }
+
+        /// <summary>Arrow board for a signpost pointing along local +X.</summary>
+        public static Mesh SignArrow(Color color)
+        {
+            return Cached($"signarrow_{color}", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Box(new Vector3(0.45f, 0, 0), new Vector3(0.8f, 0.26f, 0.06f), color, color.Lighten(0.15f));
+                mb.Triangle(new Vector3(0.85f, 0.18f, 0.031f), new Vector3(1.05f, 0, 0.031f), new Vector3(0.85f, -0.18f, 0.031f), color, color, color, true);
+                mb.Triangle(new Vector3(0.85f, 0.18f, -0.031f), new Vector3(1.05f, 0, -0.031f), new Vector3(0.85f, -0.18f, -0.031f), color, color, color, true);
+                return mb;
+            });
+        }
+
+        public static Mesh NoticeBoard()
+        {
+            return Cached("noticeboard", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#8A5A32"), board = ColorUtil.Hex("#C49A6C"), roof = ColorUtil.Hex("#B5452E");
+                mb.Box(new Vector3(-0.9f, 1.1f, 0), new Vector3(0.14f, 2.2f, 0.14f), wood);
+                mb.Box(new Vector3(0.9f, 1.1f, 0), new Vector3(0.14f, 2.2f, 0.14f), wood);
+                mb.Box(new Vector3(0, 1.45f, 0), new Vector3(1.8f, 1.1f, 0.08f), board, board);
+                mb.GableRoof(new Vector3(0, 2.15f, 0), 2.0f, 0.3f, 0.35f, 0.08f, roof, wood);
+                var rng = new Rng(5);
+                Color[] papers = { ColorUtil.Hex("#FFF8E1"), ColorUtil.Hex("#FFE9A8"), ColorUtil.Hex("#E3F2FD") };
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 c = new Vector3(-0.6f + i * 0.3f + rng.Range(-0.05f, 0.05f), 1.45f + rng.Range(-0.25f, 0.25f), 0.05f);
+                    mb.Box(c, new Vector3(0.26f, 0.32f, 0.01f), papers[i % papers.Length]);
+                    mb.Sphere(c + new Vector3(0, 0.13f, 0.01f), 0.02f, ColorUtil.Hex("#E2483D"), 3, 4);
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh Crate()
+        {
+            return Cached("crate", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#B07A45");
+                mb.Box(new Vector3(0, 0.35f, 0), new Vector3(0.7f, 0.7f, 0.7f), wood, wood.Lighten(0.1f));
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    mb.Box(new Vector3(0, 0.35f, 0.36f * s), new Vector3(0.72f, 0.1f, 0.02f), wood.Darken(0.25f));
+                    mb.Box(new Vector3(0.36f * s, 0.35f, 0), new Vector3(0.02f, 0.1f, 0.72f), wood.Darken(0.25f));
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh Barrel()
+        {
+            return Cached("barrel", () =>
+            {
+                var mb = new MeshBuilder();
+                Color wood = ColorUtil.Hex("#9C6638"), band = ColorUtil.Hex("#3B3B44");
+                mb.Lathe(new List<Vector2> { new Vector2(0.3f, 0), new Vector2(0.36f, 0.25f), new Vector2(0.38f, 0.45f), new Vector2(0.36f, 0.65f), new Vector2(0.3f, 0.9f) }, 12,
+                    (t, u) => (Mathf.Abs(t - 0.15f) < 0.04f || Mathf.Abs(t - 0.85f) < 0.04f) ? band : wood);
+                mb.Disc(new Vector3(0, 0.9f, 0), 0.3f, 12, wood.Lighten(0.1f), true);
+                return mb;
+            });
+        }
+
+        public static Mesh Planter(float radius)
+        {
+            return Cached($"planter_{radius:0.0}", () =>
+            {
+                var mb = new MeshBuilder();
+                Color stone = ColorUtil.Hex("#D2C6AE");
+                mb.Lathe(new List<Vector2> { new Vector2(radius, 0), new Vector2(radius + 0.05f, 0.4f), new Vector2(radius + 0.12f, 0.45f), new Vector2(radius - 0.12f, 0.45f), new Vector2(radius - 0.12f, 0.3f) }, 20, (t, u) => t > 0.3f ? stone.Lighten(0.1f) : stone);
+                mb.Disc(new Vector3(0, 0.33f, 0), radius - 0.1f, 20, ColorUtil.Hex("#6B4A2E"), true);
+                var rng = new Rng((int)(radius * 100));
+                for (int i = 0; i < 18; i++)
+                {
+                    Vector2 p = rng.InsideCircle() * (radius - 0.25f);
+                    AddFlower(mb, new Vector3(p.x, 0.33f, p.y), rng, FlowerColors[rng.Range(0, FlowerColors.Length)], 1.4f);
+                }
+                for (int i = 0; i < 10; i++)
+                {
+                    Vector2 p = rng.InsideCircle() * (radius - 0.2f);
+                    AddGrassTuft(mb, new Vector3(p.x, 0.33f, p.y), rng, ColorUtil.Hex("#4E8F35"), ColorUtil.Hex("#9ED86A"), 1.3f);
+                }
+                return mb;
+            });
+        }
+
+        // ------------------------------------------------------------------ gatherables
+
+        public static Mesh SunpetalFlower(out Mesh glow)
+        {
+            glow = Cached("sunpetal_glow", () =>
+            {
+                var mb = new MeshBuilder();
+                mb.Sphere(new Vector3(0, 0.52f, 0), 0.07f, Color.white, 6, 8);
+                return mb;
+            });
+            return Cached("sunpetal", () =>
+            {
+                var mb = new MeshBuilder();
+                Color stem = ColorUtil.Hex("#4E8F35");
+                mb.Wind = 0.5f;
+                mb.Tube(new List<Vector3> { Vector3.zero, new Vector3(0.03f, 0.25f, 0), new Vector3(0, 0.5f, 0) }, new List<float> { 0.025f, 0.022f, 0.02f }, 5, (t, a) => stem);
+                for (int i = 0; i < 2; i++)
+                {
+                    float a = i * Mathf.PI + 0.4f;
+                    mb.Ellipsoid(new Vector3(Mathf.Cos(a) * 0.1f, 0.18f + i * 0.08f, Mathf.Sin(a) * 0.1f), new Vector3(0.11f, 0.02f, 0.05f), 4, 6, _ => stem.Lighten(0.2f));
+                }
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i / 8f * Mathf.PI * 2f;
+                    mb.Ellipsoid(new Vector3(Mathf.Cos(a) * 0.12f, 0.52f + 0.02f, Mathf.Sin(a) * 0.12f), new Vector3(0.09f, 0.025f, 0.09f), 4, 6, _ => i % 2 == 0 ? ColorUtil.Hex("#FFC93C") : ColorUtil.Hex("#FFB020"));
+                }
+                mb.Wind = 0f;
+                return mb;
+            });
+        }
+
+        public static Mesh Dewleaf()
+        {
+            return Cached("dewleaf", () =>
+            {
+                var mb = new MeshBuilder();
+                var rng = new Rng(3);
+                Color leaf = ColorUtil.Hex("#3FB58A"), tip = ColorUtil.Hex("#A6F0C6");
+                mb.Wind = 0.6f;
+                for (int i = 0; i < 7; i++)
+                {
+                    float a = i / 7f * Mathf.PI * 2f;
+                    var rot = Quaternion.Euler(-50f + rng.Range(-10, 10), a * Mathf.Rad2Deg, 0);
+                    int n = 5;
+                    for (int j = 0; j < n; j++)
+                    {
+                        float t0 = j / (float)n, t1 = (j + 1) / (float)n;
+                        float w0 = Mathf.Sin(t0 * Mathf.PI) * 0.09f, w1 = Mathf.Sin(t1 * Mathf.PI) * 0.09f;
+                        mb.Quad(rot * new Vector3(-w0, t0 * 0.45f, 0), rot * new Vector3(-w1, t1 * 0.45f, 0), rot * new Vector3(w1, t1 * 0.45f, 0), rot * new Vector3(w0, t0 * 0.45f, 0), Color.Lerp(leaf, tip, t0), true);
+                    }
+                }
+                mb.Wind = 0f;
+                return mb;
+            });
+        }
+
+        public static Mesh DewDrops()
+        {
+            return Cached("dewdrops", () =>
+            {
+                var mb = new MeshBuilder();
+                var rng = new Rng(8);
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = rng.Range(0, Mathf.PI * 2);
+                    mb.Sphere(new Vector3(Mathf.Cos(a) * 0.18f, rng.Range(0.2f, 0.32f), Mathf.Sin(a) * 0.18f), 0.03f, Color.white, 4, 6);
+                }
+                return mb;
+            });
+        }
+
+        public static Mesh CrystalCluster(int variant, Color baseColor, Color tipColor)
+        {
+            return Cached($"crystals_{variant}_{baseColor}", () =>
+            {
+                var rng = new Rng(variant + 91);
+                var mb = new MeshBuilder();
+                int n = rng.Range(4, 7);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = rng.Range(0, Mathf.PI * 2);
+                    float tilt = i == 0 ? 0 : rng.Range(15f, 40f);
+                    float h = i == 0 ? 0.75f : rng.Range(0.3f, 0.6f);
+                    float r = h * 0.2f;
+                    mb.Matrix = Matrix4x4.TRS(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (i == 0 ? 0 : 0.12f), Quaternion.Euler(tilt * Mathf.Sin(a), 0, -tilt * Mathf.Cos(a)), Vector3.one);
+                    mb.Lathe(new List<Vector2> { new Vector2(r * 0.7f, -0.05f), new Vector2(r, h * 0.2f), new Vector2(r * 0.9f, h * 0.75f), new Vector2(0.001f, h) }, 6, (t, u) => Color.Lerp(baseColor, tipColor, t));
+                }
+                mb.ResetMatrix();
+                mb.FlatShade();
+                return mb;
+            });
+        }
+
+        static Vector3 Random3(Rng rng)
+        {
+            Vector3 v;
+            do { v = new Vector3(rng.Range(-1f, 1f), rng.Range(-1f, 1f), rng.Range(-1f, 1f)); } while (v.sqrMagnitude > 1f || v.sqrMagnitude < 0.01f);
+            return v.normalized;
+        }
+    }
+}

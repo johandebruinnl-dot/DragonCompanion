@@ -1,0 +1,275 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace DragonCompanion
+{
+    /// <summary>
+    /// Event-driven audio: a small music state machine (exploration → alert → combat → victory → exploration)
+    /// with crossfades, zone ambience blending (plaza / glade), 3D fountain & waterfall loops, pooled SFX,
+    /// per-character voices with ducking, and volume categories (master/music/sfx/voice/ambience).
+    /// Audio is synthesised on a background thread at startup so it never blocks the first frame.
+    /// </summary>
+    public class AudioDirector : MonoBehaviour
+    {
+        public SettingsData Settings;
+        public bool Ready { get; private set; }
+
+        readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
+        AudioSource _musicA, _musicB, _stinger, _ambMeadow, _ambGlade, _voice;
+        readonly List<AudioSource> _sfx = new List<AudioSource>();
+        readonly List<AudioSource> _sfx3d = new List<AudioSource>();
+        AudioSource _activeMusic;
+        MusicState _state = MusicState.Exploration;
+        string _pendingMusic;
+        float _duck = 1f;
+        Task<List<SynthAudio.ClipData>> _task;
+        int _sfxIndex, _sfx3dIndex;
+        Transform _listener;
+        readonly List<AudioSource> _emitters = new List<AudioSource>();
+        readonly Dictionary<string, float> _lastPlayed = new Dictionary<string, float>();
+
+        public static AudioDirector Create(SettingsData settings)
+        {
+            var go = new GameObject("AudioDirector");
+            var ad = go.AddComponent<AudioDirector>();
+            ad.Settings = settings;
+            ad._musicA = ad.Source("MusicA", true);
+            ad._musicB = ad.Source("MusicB", true);
+            ad._stinger = ad.Source("Stinger", false);
+            ad._ambMeadow = ad.Source("AmbMeadow", true);
+            ad._ambGlade = ad.Source("AmbGlade", true);
+            ad._voice = ad.Source("Voice", false);
+            for (int i = 0; i < 10; i++) ad._sfx.Add(ad.Source("Sfx" + i, false));
+            for (int i = 0; i < 10; i++)
+            {
+                var s = ad.Source("Sfx3D" + i, false);
+                s.spatialBlend = 1f;
+                s.rolloffMode = AudioRolloffMode.Linear;
+                s.minDistance = 3f;
+                s.maxDistance = 38f;
+                s.dopplerLevel = 0f;
+                ad._sfx3d.Add(s);
+            }
+            ad._activeMusic = ad._musicA;
+            ad.Subscribe();
+            ad.StartGeneration();
+            return ad;
+        }
+
+        AudioSource Source(string name, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var s = go.AddComponent<AudioSource>();
+            s.playOnAwake = false;
+            s.loop = loop;
+            s.spatialBlend = 0f;
+            return s;
+        }
+
+        void Subscribe()
+        {
+            GameEvents.UiSound += id => PlaySfx(id);
+            GameEvents.ItemCollected += (id, n) => PlaySfx("pickup");
+            GameEvents.RankChanged += r => PlaySfx("quest_done");
+        }
+
+        void StartGeneration()
+        {
+            var pitches = new Dictionary<ElementId, float>();
+            foreach (var kv in GameData.Dragons) pitches[kv.Key] = kv.Value.voicePitch;
+            _task = Task.Run(() =>
+            {
+                var list = new List<SynthAudio.ClipData>
+                {
+                    SynthAudio.ExplorationMusic(), SynthAudio.CombatMusic(), SynthAudio.AlertStinger(), SynthAudio.VictoryJingle(),
+                    SynthAudio.MeadowAmbience(), SynthAudio.GladeAmbience(), SynthAudio.WaterLoop(false), SynthAudio.WaterLoop(true)
+                };
+                list.AddRange(SynthAudio.Sfx());
+                foreach (var kv in pitches) list.AddRange(SynthAudio.DragonVoice(kv.Key, kv.Value));
+                return list;
+            });
+        }
+
+        void Update()
+        {
+            if (!Ready && _task != null && _task.IsCompleted)
+            {
+                if (_task.Exception != null) Debug.LogError("[AudioDirector] Synthesis failed: " + _task.Exception);
+                else
+                {
+                    foreach (var c in _task.Result)
+                    {
+                        var clip = AudioClip.Create(c.Name, c.Samples.Length, 1, SynthAudio.Rate, false);
+                        clip.SetData(c.Samples, 0);
+                        _clips[c.Name] = clip;
+                    }
+                    Ready = true;
+                    _ambMeadow.clip = Clip("amb_meadow");
+                    _ambGlade.clip = Clip("amb_glade");
+                    _ambMeadow.Play();
+                    _ambGlade.Play();
+                    foreach (var e in _emitters) { e.clip = Clip(e.name == "Fountain" ? "amb_fountain" : "amb_waterfall"); e.Play(); }
+                    if (_pendingMusic != null) StartMusic(_pendingMusic, true);
+                    Debug.Log($"[AudioDirector] {_clips.Count} procedural clips ready.");
+                }
+            }
+            if (_listener == null && Camera.main != null) _listener = Camera.main.transform;
+
+            float master = Settings != null ? Settings.master : 1f;
+            float music = Settings != null ? Settings.music : 1f;
+            float amb = Settings != null ? Settings.ambience : 1f;
+            float voiceVol = Settings != null ? Settings.voice : 1f;
+            float dt = Time.unscaledDeltaTime;
+
+            // Duck music/ambience under dialogue voice.
+            float duckTarget = _voice.isPlaying ? 0.55f : 1f;
+            _duck = Mathf.MoveTowards(_duck, duckTarget, dt * 2f);
+
+            // Music crossfade.
+            var other = _activeMusic == _musicA ? _musicB : _musicA;
+            float baseMusic = master * music * 0.55f * _duck;
+            _activeMusic.volume = Mathf.MoveTowards(_activeMusic.volume, baseMusic, dt * 0.6f);
+            other.volume = Mathf.MoveTowards(other.volume, 0f, dt * 0.8f);
+            if (other.volume <= 0.001f && other.isPlaying) other.Stop();
+            _stinger.volume = master * music * 0.8f;
+
+            // Zone ambience: glade layer fades in near the Mossy Glade.
+            float glade = 0f;
+            var session = GameSession.Instance;
+            if (session != null && session.Player != null)
+            {
+                float d = Vector3.Distance(session.Player.transform.position, MotherIslandLayout.GladeCenter);
+                glade = 1f - Mathf.Clamp01((d - 10f) / 12f);
+            }
+            _ambMeadow.volume = master * amb * 0.5f * (1f - glade * 0.5f) * _duck;
+            _ambGlade.volume = master * amb * 0.55f * glade * _duck;
+            foreach (var e in _emitters) e.volume = master * amb * 0.9f;
+            _voice.volume = master * voiceVol;
+        }
+
+        public AudioClip Clip(string name) => _clips.TryGetValue(name, out var c) ? c : null;
+
+        /// <summary>Adds a looping 3D ambience emitter (fountain, waterfall).</summary>
+        public void AddEmitter(string kind, Vector3 pos)
+        {
+            var go = new GameObject(kind);
+            go.transform.SetParent(transform, false);
+            go.transform.position = pos;
+            var s = go.AddComponent<AudioSource>();
+            s.loop = true;
+            s.spatialBlend = 1f;
+            s.rolloffMode = AudioRolloffMode.Linear;
+            s.minDistance = kind == "Fountain" ? 2f : 4f;
+            s.maxDistance = kind == "Fountain" ? 16f : 30f;
+            s.dopplerLevel = 0f;
+            s.playOnAwake = false;
+            _emitters.Add(s);
+            if (Ready) { s.clip = Clip(kind == "Fountain" ? "amb_fountain" : "amb_waterfall"); s.Play(); }
+        }
+
+        // ------------------------------------------------------------------ music state machine
+
+        public void SetMusic(MusicState s, bool immediate = false)
+        {
+            var prev = _state;
+            _state = s;
+            switch (s)
+            {
+                case MusicState.Exploration: StartMusic("music_explore", immediate); break;
+                case MusicState.Alert:
+                    PlayStinger("stinger_alert");
+                    StartMusic("music_combat", false);
+                    break;
+                case MusicState.Combat:
+                case MusicState.Boss:
+                    if (prev != MusicState.Alert) StartMusic("music_combat", false);
+                    break;
+                case MusicState.Victory:
+                    PlayStinger("jingle_victory");
+                    StartMusic("music_explore", false);
+                    break;
+            }
+        }
+
+        void StartMusic(string name, bool immediate)
+        {
+            if (!Ready) { _pendingMusic = name; return; }
+            var clip = Clip(name);
+            if (clip == null) return;
+            if (_activeMusic.clip == clip && _activeMusic.isPlaying) return;
+            var next = _activeMusic == _musicA ? _musicB : _musicA;
+            next.clip = clip;
+            next.volume = immediate ? (Settings != null ? Settings.master * Settings.music * 0.55f : 0.5f) : 0f;
+            next.Play();
+            if (immediate) _activeMusic.Stop();
+            _activeMusic = next;
+        }
+
+        void PlayStinger(string name)
+        {
+            var c = Clip(name);
+            if (c == null) return;
+            _stinger.Stop();
+            _stinger.clip = c;
+            _stinger.Play();
+        }
+
+        // ------------------------------------------------------------------ one-shots
+
+        public void PlaySfx(string id, Vector3? pos = null, float volume = 1f, float pitch = 1f)
+        {
+            if (!Ready || string.IsNullOrEmpty(id)) return;
+            if (id == "alert") id = "shroom_alert";
+            var clip = Clip(id);
+            if (clip == null) return;
+            // Prevent harsh stacking of identical sounds in the same instant.
+            if (_lastPlayed.TryGetValue(id, out float last) && Time.unscaledTime - last < 0.04f) return;
+            _lastPlayed[id] = Time.unscaledTime;
+            float vol = (Settings != null ? Settings.master * Settings.sfx : 1f) * volume;
+            AudioSource s;
+            if (pos.HasValue)
+            {
+                s = _sfx3d[_sfx3dIndex++ % _sfx3d.Count];
+                s.transform.position = pos.Value;
+            }
+            else s = _sfx[_sfxIndex++ % _sfx.Count];
+            s.pitch = pitch * Random.Range(0.96f, 1.04f);
+            s.PlayOneShot(clip, vol);
+        }
+
+        public void PlayFootstep(bool stone, Vector3 pos, float volume)
+        {
+            PlaySfx((stone ? "step_stone" : "step_grass") + Random.Range(0, 3), pos, volume * 0.55f, Random.Range(0.92f, 1.08f));
+        }
+
+        public void PlayDragonVocal(string kind, ElementId element, float pitch, Vector3 pos)
+        {
+            if (!Ready) return;
+            string name = "dragon_" + element + "_" + kind;
+            if (kind == "happy" && Random.value > 0.5f) name = "dragon_" + element + "_happy2";
+            var clip = Clip(name);
+            if (clip == null) return;
+            var s = _sfx3d[_sfx3dIndex++ % _sfx3d.Count];
+            s.transform.position = pos;
+            s.pitch = Random.Range(0.95f, 1.06f);
+            s.PlayOneShot(clip, (Settings != null ? Settings.master * Settings.voice : 1f) * 0.9f);
+        }
+
+        /// <summary>Plays a short babble for a speaking character (subtitles always carry the words).</summary>
+        public void PlayVoice(string speakerId, float pitch, string text)
+        {
+            if (!Ready) return;
+            int syl = Mathf.Clamp(string.IsNullOrEmpty(text) ? 3 : text.Length / 7, 3, 14);
+            var data = SynthAudio.Babble(pitch, syl, (speakerId + text).GetHashCode());
+            var clip = AudioClip.Create("voice", data.Length, 1, SynthAudio.Rate, false);
+            clip.SetData(data, 0);
+            _voice.Stop();
+            if (_voice.clip != null && _voice.clip.name == "voice") Destroy(_voice.clip);
+            _voice.clip = clip;
+            _voice.pitch = 1f;
+            _voice.Play();
+        }
+    }
+}

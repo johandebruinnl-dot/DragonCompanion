@@ -1,0 +1,11 @@
+{
+  "_status": "Creature name, stats, rewards and respawn timing are [PROPOSED]. Default children's mode: defeated creatures are 'calmed' and wander off, never hurt graphically.",
+  "enemies": [
+    {
+      "id": "shroomling", "displayName": "Grumpy Shroomling", "element": "Forest", "rank": "F",
+      "stats": { "health": 55, "power": 8, "defense": 3, "mana": 0, "stamina": 100, "moveSpeed": 2.6 },
+      "aggroRadius": 6.0, "leashRadius": 13.0, "attackAbility": "spore_puff", "xpReward": 25, "respawnSeconds": 20,
+      "drops": [ { "item": "glowcap", "chance": 0.85, "min": 1, "max": 2 }, { "item": "dewleaf", "chance": 0.3, "min": 1, "max": 1 } ]
+    }
+  ]
+}

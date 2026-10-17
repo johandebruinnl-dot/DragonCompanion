@@ -1,0 +1,21 @@
+{
+  "_status": "All eight starters are CONFIRMED selectable. Names, personalities, stats and skills are [PROPOSED].",
+  "dragons": [
+    { "element": "Fire", "defaultName": "Ember", "title": "Fire Dragon", "personality": "Brave & bold", "description": "Ember is brave, a little hot-headed and always first to say hello.", "basicAbility": "dragon_bite", "skillAbility": "ember_burst", "voicePitch": 1.05,
+      "stats": { "health": 95, "power": 13, "defense": 4, "mana": 40, "stamina": 100, "moveSpeed": 5.0 } },
+    { "element": "Ice", "defaultName": "Frost", "title": "Ice Dragon", "personality": "Calm & curious", "description": "Frost is calm, curious and loves watching snowflakes.", "basicAbility": "dragon_bite", "skillAbility": "frost_breath", "voicePitch": 1.2,
+      "stats": { "health": 105, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8 } },
+    { "element": "Forest", "defaultName": "Sprout", "title": "Forest Dragon", "personality": "Gentle & playful", "description": "Sprout is gentle and playful and makes flowers bloom when happy.", "basicAbility": "dragon_bite", "skillAbility": "leaf_volley", "voicePitch": 1.15,
+      "stats": { "health": 110, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8 } },
+    { "element": "Ghost", "defaultName": "Shade", "title": "Shadow Dragon", "personality": "Shy & mysterious", "description": "Shade is shy at first, but glows warmly once you are friends.", "basicAbility": "dragon_bite", "skillAbility": "shade_wisp", "voicePitch": 0.95,
+      "stats": { "health": 90, "power": 13, "defense": 4, "mana": 45, "stamina": 100, "moveSpeed": 5.2 } },
+    { "element": "Rock", "defaultName": "Pebble", "title": "Rock Dragon", "personality": "Sturdy & loyal", "description": "Pebble is stubborn, sturdy and the most loyal friend you could ask for.", "basicAbility": "dragon_bite", "skillAbility": "pebble_slam", "voicePitch": 0.85,
+      "stats": { "health": 125, "power": 10, "defense": 9, "mana": 35, "stamina": 100, "moveSpeed": 4.4 } },
+    { "element": "Mechanical", "defaultName": "Cog", "title": "Clockwork Dragon", "personality": "Clever tinkerer", "description": "Cog ticks and whirs and loves to solve every puzzle it finds.", "basicAbility": "dragon_bite", "skillAbility": "gear_shot", "voicePitch": 1.0,
+      "stats": { "health": 105, "power": 12, "defense": 7, "mana": 40, "stamina": 100, "moveSpeed": 4.6 } },
+    { "element": "Lightning", "defaultName": "Zap", "title": "Lightning Dragon", "personality": "Zippy & excitable", "description": "Zap can't sit still for a second and fizzes with excitement.", "basicAbility": "dragon_bite", "skillAbility": "spark_zap", "voicePitch": 1.3,
+      "stats": { "health": 90, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.4 } },
+    { "element": "Air", "defaultName": "Breeze", "title": "Air Dragon", "personality": "Dreamy free spirit", "description": "Breeze is a dreamy free spirit who chases every passing cloud.", "basicAbility": "dragon_bite", "skillAbility": "gust", "voicePitch": 1.25,
+      "stats": { "health": 95, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.2 } }
+  ]
+}
