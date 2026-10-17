@@ -617,7 +617,8 @@ namespace DragonCompanion
             Check("Enemy attacks were telegraphed", _telegraphs > 0, _telegraphs + " telegraphs");
             Check("XP awarded for victories", _s.Progress.Xp - xp0 >= 75, "+" + (_s.Progress.Xp - xp0) + " XP");
             Check("Same-rank wins counted", _s.Progress.SameRankWins - wins0 >= 3, _s.Progress.SameRankWins + "/" + _s.Progress.WinsRequired);
-            Check("Creature drops collected", _s.Ring.Count("glowcap") > 0, "glowcap x" + _s.Ring.Count("glowcap"));
+            // Drops are random (Glowcap 85%, Dewleaf 30% per Shroomling); either one counts.
+            Check("Creature drops collected", _s.Ring.Count("glowcap") > 0 || _s.Ring.Count("dewleaf") > 0, "glowcap x" + _s.Ring.Count("glowcap") + ", dewleaf x" + _s.Ring.Count("dewleaf"));
             Metric("player_side_hits_taken", playerHits.ToString());
             yield return Wait(1.5f);
             yield return Shot("10_after_battle");

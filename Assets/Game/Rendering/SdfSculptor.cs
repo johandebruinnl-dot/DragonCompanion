@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace DragonCompanion
@@ -182,19 +183,24 @@ namespace DragonCompanion
             int nx = Mathf.CeilToInt((max.x - min.x) / h) + 1, ny = Mathf.CeilToInt((max.y - min.y) / h) + 1, nz = Mathf.CeilToInt((max.z - min.z) / h) + 1;
             var f = new float[nx * ny * nz];
             int Idx(int x, int y, int z) => (z * ny + y) * nx + x;
-            var slab = new List<SdfModel.Prim>();
-            for (int z = 0; z < nz; z++)
+            // Pure math on read-only primitives, so slabs are evaluated in parallel (same result as serial).
+            var allPrims = m.Prims;
+            float groundY = m.GroundY;
+            Vector3 fmin = min;
+            Parallel.For(0, nz, z =>
             {
-                float pz = min.z + z * h;
-                slab.Clear();
-                foreach (var q in m.Prims) if (pz >= q.Min.z - h && pz <= q.Max.z + h) slab.Add(q);
+                float pz = fmin.z + z * h;
+                var slab = new List<SdfModel.Prim>();
+                foreach (var q in allPrims) if (pz >= q.Min.z - h && pz <= q.Max.z + h) slab.Add(q);
+                int baseIdx = z * ny * nx;
                 for (int y = 0; y < ny; y++)
                 {
-                    float py = min.y + y * h;
+                    float py = fmin.y + y * h;
+                    int row = baseIdx + y * nx;
                     for (int x = 0; x < nx; x++)
-                        f[Idx(x, y, z)] = slab.Count == 0 ? far : Field(new Vector3(min.x + x * h, py, pz), slab, far, m.GroundY);
+                        f[row + x] = slab.Count == 0 ? far : Field(new Vector3(fmin.x + x * h, py, pz), slab, far, groundY);
                 }
-            }
+            });
 
             // Surface Nets.
             var cellVert = new int[(nx - 1) * (ny - 1) * (nz - 1)];
@@ -243,7 +249,8 @@ namespace DragonCompanion
 
             // Project onto the surface, smooth normals from the gradient.
             var prims = m.Prims;
-            var normals = new Vector3[verts.Count];
+            var vArr = verts.ToArray();
+            var normals = new Vector3[vArr.Length];
             float eps = h * 0.25f;
             Vector3 Grad(Vector3 p)
             {
@@ -253,51 +260,60 @@ namespace DragonCompanion
                 var g = new Vector3(dx, dy, dz);
                 return g.sqrMagnitude < 1e-14f ? Vector3.up : g.normalized;
             }
-            for (int i = 0; i < verts.Count; i++)
+            Parallel.For(0, vArr.Length, i =>
             {
-                Vector3 p = verts[i];
-                p -= Grad(p) * Field(p, prims, far, m.GroundY);
-                verts[i] = p;
+                Vector3 p = vArr[i];
+                p -= Grad(p) * Field(p, prims, far, groundY);
+                vArr[i] = p;
                 normals[i] = Grad(p);
-            }
+            });
             for (int t = 0; t < tris.Count; t += 3)
             {
-                Vector3 a = verts[tris[t]], b = verts[tris[t + 1]], c = verts[tris[t + 2]];
+                Vector3 a = vArr[tris[t]], b = vArr[tris[t + 1]], c = vArr[tris[t + 2]];
                 Vector3 nn = normals[tris[t]] + normals[tris[t + 1]] + normals[tris[t + 2]];
                 if (Vector3.Dot(Vector3.Cross(b - a, c - a), nn) < 0f) { int tmp = tris[t + 1]; tris[t + 1] = tris[t + 2]; tris[t + 2] = tmp; }
             }
 
             // Colours, smoothness and skin weights from the nearest primitives.
-            int nv = verts.Count;
-            var r = new Result { Vertices = verts.ToArray(), Normals = normals, Triangles = tris.ToArray(), Colors = new Color[nv], Uv1 = new Vector2[nv], Weights = new BoneWeight[nv] };
-            var boneW = new float[Mathf.Max(1, boneCount)];
-            for (int v = 0; v < nv; v++)
+            int nv = vArr.Length;
+            var r = new Result { Vertices = vArr, Normals = normals, Triangles = tris.ToArray(), Colors = new Color[nv], Uv1 = new Vector2[nv], Weights = new BoneWeight[nv] };
+            var primLinear = new Color[prims.Count];
+            for (int i = 0; i < prims.Count; i++) primLinear[i] = prims[i].Color.linear;
+            var paints = m.Paints;
+            var paintLinear = new Color[paints.Count];
+            for (int i = 0; i < paints.Count; i++) paintLinear[i] = paints[i].Color.linear;
+            Color grayLinear = Color.gray.linear;
+            int boneSlots = Mathf.Max(1, boneCount);
+            Parallel.For(0, nv, () => new float[boneSlots], (v, _, boneW) =>
             {
-                Vector3 p = r.Vertices[v];
+                Vector3 p = vArr[v];
                 for (int b = 0; b < boneW.Length; b++) boneW[b] = 0f;
                 Color col = Color.black; float cw = 0f, smooth = 0f;
-                foreach (var q in prims)
+                for (int qi = 0; qi < prims.Count; qi++)
                 {
+                    var q = prims[qi];
                     if (q.Subtract) continue;
                     float d = Mathf.Max(0f, Dist(q, p));
                     float soft = q.K * 0.6f + h * 1.5f;
                     float w = Mathf.Exp(-d / soft);
                     if (w < 1e-4f) continue;
-                    col += q.Color.linear * w; cw += w; smooth += q.Smooth * w;
+                    col += primLinear[qi] * w; cw += w; smooth += q.Smooth * w;
                     float bw = Mathf.Exp(-d / (q.K * 0.9f + h * 2f));
                     if (q.Bone >= 0 && q.Bone < boneW.Length) boneW[q.Bone] += bw;
                 }
-                Color c = cw > 0f ? col / cw : Color.gray.linear;
-                foreach (var pt in m.Paints)
+                Color c = cw > 0f ? col / cw : grayLinear;
+                for (int pi = 0; pi < paints.Count; pi++)
                 {
+                    var pt = paints[pi];
                     float k = PaintWeight(pt, p);
                     if (pt.Mirror) k = Mathf.Max(k, PaintWeight(pt, new Vector3(-p.x, p.y, p.z)));
-                    if (k > 0f) c = Color.Lerp(c, pt.Color.linear, k);
+                    if (k > 0f) c = Color.Lerp(c, paintLinear[pi], k);
                 }
                 r.Colors[v] = c.WithAlpha(1f);
                 r.Uv1[v] = new Vector2(cw > 0f ? smooth / cw : 1f, 0f);
                 r.Weights[v] = TopFour(boneW);
-            }
+                return boneW;
+            }, _ => { });
             if (key != null) Cache[key] = r;
             return r;
         }

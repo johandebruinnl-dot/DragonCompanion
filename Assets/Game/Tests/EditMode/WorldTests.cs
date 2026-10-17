@@ -365,3 +365,42 @@ namespace DragonCompanion.Tests
         }
     }
 }
+
+namespace DragonCompanion.Tests
+{
+    public class SculptTests
+    {
+        static SdfModel Sample()
+        {
+            var m = new SdfModel { GroundY = 0.004f };
+            m.Ellipsoid(new Vector3(0, 0.5f, 0), new Vector3(0.3f, 0.28f, 0.35f), 0, Color.green, 0.08f);
+            m.Ellipsoid(new Vector3(0, 0.95f, 0.1f), new Vector3(0.16f, 0.15f, 0.15f), 1, Color.green, 0.04f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                m.Cone(new Vector3(0.15f * s, 0.35f, 0), new Vector3(0.17f * s, 0.05f, 0.03f), 0.11f, 0.09f, s > 0 ? 2 : 3, Color.yellow, 0.04f);
+                m.Cone(new Vector3(0.36f * s, 0.7f, 0), new Vector3(0.48f * s, 0.3f, 0.1f), 0.09f, 0.1f, 1, Color.green, 0.03f);
+            }
+            m.PaintEllipsoid(new Vector3(0, 0.45f, 0.25f), new Vector3(0.2f, 0.2f, 0.1f), Color.white, 0.5f);
+            return m;
+        }
+
+        [Test]
+        public void ParallelSculptIsDeterministic()
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var a = SdfSculptor.Build(null, Sample(), 4, 110);
+            long ms = sw.ElapsedMilliseconds;
+            var b = SdfSculptor.Build(null, Sample(), 4, 110);
+            Debug.Log($"[SculptTests] {a.Vertices.Length} vertices in {ms} ms");
+            Assert.Greater(a.Vertices.Length, 1000);
+            Assert.AreEqual(a.Vertices.Length, b.Vertices.Length);
+            CollectionAssert.AreEqual(a.Triangles, b.Triangles);
+            for (int i = 0; i < a.Vertices.Length; i++)
+            {
+                Assert.AreEqual(a.Vertices[i], b.Vertices[i]);
+                Assert.AreEqual(a.Colors[i], b.Colors[i]);
+                Assert.AreEqual(a.Weights[i], b.Weights[i]);
+            }
+        }
+    }
+}
