@@ -1,72 +1,75 @@
-# Resume notes (updated 2026-10-17 evening)
+# Resume notes (updated 2026-10-17, late evening)
 
 Desktop shortcut **Resume Dragon Companion** resumes this conversation in the Claude Code CLI. Close the desktop-app
 session first. The CLI cannot message the parallel sessions, but it can check their branches with git.
 
 ## Main branch: `world-expansion` (D:\ClaudeCode\MMORPG), nothing pushed
 
+**All four parallel branches are merged.** The game now has all 8 elemental isles, the full Mother Island
+(districts, Bank, Auction House, 7 element shops, Portal Terrace, Sanctuary) and rifts.
+
 | Commit | What |
 |---|---|
 | 75ac6aa | World foundation: zones, isle template, fog of war, creatures, bosses, quests, Save v3, Forest Isle |
 | 819c10c | Research, studies and evolution |
-| 4e4f8df | Parallel creature sculpting |
 | 3f8e1da | Rank decides fights (every value doubles per rank); starter screen shows eggs |
-| fb868da | Autotest: life stage restored after higher-rank isle tests; research step works without forest_isle |
 | e1c8f2e | Quest tracker follows the isle you arrive on; egg card names fit |
+| 810a648 / bf74555 / 1690195 / 8b2e46d | Merges: isle-fire-ice, isle-ghost-rock (incl. Rock stone polish 81af07d), isle-mech-lightning-air, mother-island |
+| bafd02a | After the merge: unique fox ability ids; tracker falls back to the current isle's quests; Mother tests work with `-isles` |
 
-Last verified on e1c8f2e:
-- EditMode: 53/53.
-- Autotest: 96/96. Forest Isle builds in 0.67 s and runs at 120 FPS.
+Last verified on bafd02a (quiet machine):
+- EditMode: **78/78**.
+- Full autotest: **334/334**, 0 exceptions (all 8 isles, Mother Island, rifts). Screenshots are in
+  `D:\ClaudeCode\_logs\merge_auto3`.
+- Isle builds take 0.53–0.79 s (target < 3 s); 94–111 FPS everywhere (target 60+).
+- Game size: the Windows build is **110 MB** (55 MB game data, 37 MB Unity player). Everything is generated in
+  code, so the 8 isles added almost nothing.
 
-## Parallel branches (own worktrees, nothing pushed)
+Disk use on D: (development only, not the game):
 
-| Branch | Worktree | State at end of day | Autotest |
-|---|---|---|---|
-| isle-fire-ice | D:\ClaudeCode\MMORPG-fire-ice | **done**, 5cea63e (has e1c8f2e) | 119/119 |
-| isle-mech-lightning-air | D:\ClaudeCode\MMORPG-mech-lightning-air | **done**, d7b0acb (has fb868da) | 132/132 |
-| isle-ghost-rock | D:\ClaudeCode\MMORPG-ghost-rock | done at cf51ba7 (113/113); **owner asked for Rock stone polish, in progress** (uncommitted) | re-test owed |
-| mother-island | D:\ClaudeCode\MMORPG-mother | **done**, a253ade (has e1c8f2e); EditMode 77/77; rank-E rifts won with real skills | 176/176 |
+| Folder | Size |
+|---|---|
+| Main folder | 7.2 GB (of which 6.0 GB is the Unity cache, `Library`) |
+| Four merged worktrees | 7.6 GB |
+| Test logs and screenshots (`_logs`) | 5.5 GB |
 
-Logs and screenshots: `D:\ClaudeCode\_logs\{fireice,ghostrock,mla}` and `_logs\main_*`.
+The worktrees and old logs can be removed now that the branches are merged (owner OK first).
 
-## Pending results (check first tomorrow)
+## To do next (in order)
 
-1. **Ghost/Rock, Rock polish.** The Mountain Colossus and Crystal Golem should read as stone: grey-brown,
-   cracks, chunkier faceted shapes. Check:
-   - it is committed on isle-ghost-rock;
-   - the Ghost+Rock autotest passes;
-   - the close-up and guardian screenshots look right.
+1. **Clean up (owner OK first):**
+   - archive the four finished sessions;
+   - remove their worktrees (`git worktree remove`, about 7.6 GB);
+   - prune old `_logs` runs (keep `merge_auto3`).
+   - The branches stay in git.
+2. **Android build compiles**: the one plan verification item not yet done.
+3. **Creature polish:** these still read as smooth one-colour blobs, as Rock did before its polish:
+   - Storm Elemental: cloud body, crackling arcs;
+   - Ember Fox: fur tufts, flame tail tip;
+   - Clockwork Wolf: metal plates, rivets, wind-up key;
+   - Forest guardian and boarlet: toy-like.
+4. **Close-up camera:** it sits too near big creatures (Sky Ray, Ember Fox fill the frame). Pull back by the
+   creature's size.
+5. **Small fixes found in the art tour:**
+   - Inside a rift the arrival banner says "Mother Island / Home, sweet home." The rift pocket isn't in
+     `GameData.Isle`, so `TravelRoutine` falls back to the Mother Island name.
+   - On Market Row, NPC name labels overlap the district label ("Ember" over "Market Row").
+   - Isle arrival shots show only plaza paving; frame them to show a bit of the isle.
+6. **Shared mesh guard:** the flat-shading helper gives near-zero-area triangles NaN normals, which bloom blows
+   up into white blobs (found by the Rock polish). Skip or repair degenerate triangles.
 
-## To do (in order)
-
-1. **Review the mother-island branch.** It is large (~7,000 lines: districts, Bank, Auction House, 7 element
-   shops, Portal Terrace, Sanctuary, rifts). Review the diff, its EditMode tests (MotherTests.cs) and screenshots.
-2. **Merge all four branches into world-expansion.** The owner said to merge them together once all are done.
-   - Known conflict: `Assets/Game/Enemies/Creatures.meta` (add/add, different GUIDs). Keep one.
-   - Fire/Ice and Ghost/Rock made the same `AutoTest.Isles.cs` explorer-mode edit, which merges cleanly.
-   - Normalise line endings to the index before committing (`git ls-files --eol -m`).
-3. **Full verification on a quiet machine** (no other builds running, so build times and FPS are fair):
-   - EditMode tests;
-   - a full `-autotest` over all 8 isles plus Mother Island and the rifts;
-   - targets: every isle builds in under 3 s, 60+ FPS.
-4. **Art tour:** arrival, terraces, creature close-ups and the boss arena for every isle, plus the new Mother
-   Island districts and a rift.
-5. **Archive the four finished sessions** after the merge (owner OK first).
-6. **Android build compiles**: the one plan verification item not yet done.
-
-## Backlog (main branch, after the merge)
+## Backlog
 
 - **Potions:** they heal fixed amounts, so they are weak at high ranks after rank doubling. Add higher-tier
   potions or heal by percentage.
 - **Spell-variant names** fit Forest only; give each element its own names (research.json, generated by the
   scratchpad gen_research.py).
 - **Research path materials** need a per-element rebalance now that every isle has its own materials.
-- **Creature polish:**
-  - the Forest guardian and boarlet look toy-like;
-  - Ice Isle is very white and low in contrast.
+- **Ice Isle** is very white and low in contrast.
 - **Quest banners** lag behind events.
 - **Boss music:** there is no own track; it falls back to the combat music.
-- **Arrival screenshots** show only the plaza paving; frame them to show a bit of the isle.
+- **Repo size:** Mother Island added 11 showcase PNGs (25.5 MB) to `docs/screenshots`. Consider
+  JPG/half-size for future ones.
 - **Later, per plan:**
   - research tiers C/B/A/S;
   - caves and lifts on isles;
