@@ -335,7 +335,7 @@ namespace DragonCompanion
                 {
                     float t = (i + 0.5f) / planks;
                     Vector2 p = b.A + ab * t;
-                    float sag = Mathf.Sin(t * Mathf.PI) * Mathf.Min(0.6f, len * 0.025f);
+                    float sag = IsleShape.BridgeSag(b, t);
                     float y = Mathf.Lerp(b.HA, b.HB, t) + 0.05f - sag;
                     mb.Matrix = Matrix4x4.TRS(new Vector3(p.x, y, p.y), Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)), Vector3.one);
                     mb.Box(Vector3.zero, new Vector3(b.Width, 0.14f, 0.44f), i % 3 == 0 ? woodDark : wood);
@@ -349,7 +349,7 @@ namespace DragonCompanion
                     {
                         float t = i / 16f;
                         Vector2 p = b.A + ab * t + side * (b.Width * 0.5f + 0.05f) * s;
-                        float sag = Mathf.Sin(t * Mathf.PI) * Mathf.Min(0.6f, len * 0.025f);
+                        float sag = IsleShape.BridgeSag(b, t);
                         rail.Add(new Vector3(p.x, Mathf.Lerp(b.HA, b.HB, t) + 0.95f - sag * 1.2f, p.y));
                         radii.Add(b.Style == "stone" ? 0.12f : 0.045f);
                     }
@@ -358,29 +358,43 @@ namespace DragonCompanion
                     {
                         float t = i / 4f;
                         Vector2 p = b.A + ab * t + side * (b.Width * 0.5f + 0.05f) * s;
-                        float sag = Mathf.Sin(t * Mathf.PI) * Mathf.Min(0.6f, len * 0.025f);
+                        float sag = IsleShape.BridgeSag(b, t);
                         float y = Mathf.Lerp(b.HA, b.HB, t) - sag;
                         mb.Box(new Vector3(p.x, y + 0.5f, p.y), new Vector3(0.16f, 1.1f, 0.16f), woodDark);
                     }
                 }
                 var mat = MaterialLibrary.Toon("bridge_wood", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.6f, Paint = 0.7f, Shade = new Color(0.66f, 0.68f, 0.8f), Grime = 0.3f });
                 MeshObject("Deck", root, mb.ToMesh("BridgeDeck"), mat, true, true);
-                // Walkable deck collider (ground layer) and side rails (boundary).
-                var deck = new GameObject("DeckCollider");
-                deck.transform.SetParent(root, false);
+                // Walkable deck collider (ground layer), in segments that follow the sag of the planks, and side
+                // rails (boundary).
                 Vector2 mid = (b.A + b.B) * 0.5f;
                 float slope = Mathf.Atan2(b.HB - b.HA, len) * Mathf.Rad2Deg;
-                deck.transform.localPosition = new Vector3(mid.x, (b.HA + b.HB) * 0.5f - 0.05f, mid.y);
-                deck.transform.localRotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)) * Quaternion.Euler(-slope, 0, 0);
-                var bc = deck.AddComponent<BoxCollider>();
-                bc.size = new Vector3(b.Width, 0.2f, len + 1.5f);
-                deck.layer = IslandBuilder.GroundLayer;
+                int pieces = Mathf.Max(4, Mathf.CeilToInt(len / 2.5f));
+                for (int i = 0; i < pieces; i++)
+                {
+                    float t0 = i / (float)pieces, t1 = (i + 1f) / pieces;
+                    float y0 = Mathf.Lerp(b.HA, b.HB, t0) - IsleShape.BridgeSag(b, t0), y1 = Mathf.Lerp(b.HA, b.HB, t1) - IsleShape.BridgeSag(b, t1);
+                    float segLen = len / pieces;
+                    float extra = (i == 0 ? 0.75f : 0.1f) + (i == pieces - 1 ? 0.75f : 0.1f);
+                    float shift = (i == pieces - 1 ? 0.75f : 0.1f) - (i == 0 ? 0.75f : 0.1f);
+                    Vector2 c = b.A + ab * ((t0 + t1) * 0.5f) + dir * (shift * 0.5f);
+                    float pieceSlope = Mathf.Atan2(y1 - y0, segLen) * Mathf.Rad2Deg;
+                    var piece = new GameObject("DeckCollider");
+                    piece.transform.SetParent(root, false);
+                    piece.transform.localPosition = new Vector3(c.x, (y0 + y1) * 0.5f - 0.05f + (y1 - y0) / segLen * shift * 0.5f, c.y);
+                    piece.transform.localRotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)) * Quaternion.Euler(-pieceSlope, 0, 0);
+                    var bc = piece.AddComponent<BoxCollider>();
+                    bc.size = new Vector3(b.Width, 0.2f, segLen + extra);
+                    piece.layer = IslandBuilder.GroundLayer;
+                }
+                Vector3 deckMid = new Vector3(mid.x, (b.HA + b.HB) * 0.5f - 0.05f, mid.y);
+                Quaternion deckRot = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)) * Quaternion.Euler(-slope, 0, 0);
                 for (int s = -1; s <= 1; s += 2)
                 {
                     var wall = new GameObject("Rail");
                     wall.transform.SetParent(root, false);
-                    wall.transform.localPosition = deck.transform.localPosition + new Vector3(side.x, 0, side.y) * (b.Width * 0.5f + 0.2f) * s + Vector3.up * 1f;
-                    wall.transform.localRotation = deck.transform.localRotation;
+                    wall.transform.localPosition = deckMid + new Vector3(side.x, 0, side.y) * (b.Width * 0.5f + 0.2f) * s + Vector3.up * 1f;
+                    wall.transform.localRotation = deckRot;
                     var wc = wall.AddComponent<BoxCollider>();
                     wc.size = new Vector3(0.3f, 2.2f, len);
                     wall.layer = IslandBuilder.BoundaryLayer;

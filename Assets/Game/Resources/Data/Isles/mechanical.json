@@ -1,0 +1,243 @@
+{
+  "_status": "Mechanical Isle, built from the Forest Isle template. Layout coordinates, area names, creature names, stats, abilities, the guide NPC (Tinker Tock), quest text, items (Aether Cog, Charged Alloy, Power Core, Golden Mainspring) and rewards are [PROPOSED]. The Grand Gearkeeper as the isle guardian and its guardianId are [PROPOSED]; it is not yet a rank gate in ranks.json. Rank band C and slot 6 are the [PROPOSED] template values. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "mechanical_isle",
+    "element": "Mechanical",
+    "displayName": "Mechanical Isle",
+    "subtitle": "Tick, tock, the Gearworks never stop",
+    "rankBand": "C",
+    "minRank": "C",
+    "unlockQuest": "",
+    "slot": 6,
+    "seed": 61,
+    "size": 1.0,
+    "kit": "Mechanical",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.11, "depth": 36,
+        "lobes": [ { "x": 0, "z": 0, "r": 48 }, { "x": -34, "z": -18, "r": 28 }, { "x": 34, "z": -14, "r": 28 }, { "x": -26, "z": 32, "r": 26 }, { "x": 28, "z": 30, "r": 26 }, { "x": 2, "z": -42, "r": 24 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": 6, "z": 10, "radius": 30, "height": 4.5, "noise": 0.06, "seed": 5, "cliff": 1.8 },
+      { "id": "sanctum", "x": 10, "z": 20, "radius": 12.5, "height": 9.0, "noise": 0.05, "seed": 9, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": -6, "z0": -23, "x1": 2.7, "z1": -13.3, "width": 4.5 },
+      { "x0": 5.1, "z0": 1.6, "x1": 9.8, "z1": 13, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [],
+    "paths": [
+      { "width": 3.2, "points": [ -4, -43, -5, -33, -6, -23, 2.7, -13.3, 4, -5, 5.1, 1.6, 9.8, 13 ] },
+      { "width": 2.6, "points": [ -5, -33, -15, -31, -25, -30, -30, -28 ] },
+      { "width": 2.6, "points": [ -4.5, -37, 8, -37, 19, -35, 28, -31 ] },
+      { "width": 2.4, "points": [ 4, -5, 13, -3, 21, 3, 24, 6 ] },
+      { "width": 2.4, "points": [ -15, -31, -26, -16, -31, 0, -30, 16, -27, 28 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Copper Outskirts", "rank": "C", "x": -2, "z": -30, "radius": 34,
+        "spawns": [
+          { "enemy": "clockwork_wolf", "count": 3, "x": -24, "z": -14, "radius": 5 },
+          { "enemy": "gear_beetle", "count": 3, "x": 18, "z": -24, "radius": 5 },
+          { "enemy": "clockwork_wolf", "count": 2, "x": -38, "z": 12, "radius": 4 },
+          { "enemy": "gear_beetle", "count": 2, "x": 42, "z": -6, "radius": 4 }
+        ] },
+      { "id": "heartland", "displayName": "Gearworks Terrace", "rank": "C", "x": 4, "z": 6, "radius": 24,
+        "unlock": { "quest": "mi_02_tinker", "hint": "A big gear-gate is locked tight. Tinker Tock has the winding key." },
+        "barriers": [ { "x": -6.67, "z": -23.74, "yaw": 41.9, "width": 6.5, "style": "gears" } ],
+        "spawns": [
+          { "enemy": "automaton", "count": 2, "x": -14, "z": 4, "radius": 4 },
+          { "enemy": "automaton", "count": 1, "x": 20, "z": -4, "radius": 3 },
+          { "enemy": "gear_beetle", "count": 2, "x": -8, "z": 24, "radius": 3 },
+          { "enemy": "clockwork_wolf", "count": 2, "x": -6, "z": -4, "radius": 3 }
+        ] },
+      { "id": "sanctum", "displayName": "Clockwork Crown", "rank": "C", "x": 10, "z": 20, "radius": 11,
+        "unlock": { "quest": "mi_04_core", "hint": "Brass bars block the last ramp. The great clock needs Power Cores to wind them open." },
+        "barriers": [ { "x": 4.72, "z": 0.67, "yaw": 22.4, "width": 6, "style": "bars" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "aether_cog", "count": 7, "area": "outskirts" },
+      { "item": "charged_alloy", "count": 3, "area": "outskirts" },
+      { "item": "charged_alloy", "count": 4, "area": "heartland" },
+      { "item": "power_core", "count": 4, "area": "heartland" }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": -4, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "clock_tower", "label": "Tick-Tock Tower", "icon": "Mechanical", "x": 28, "z": 8 },
+      { "id": "great_gearwheel", "label": "The Great Gearwheel", "icon": "Mechanical", "x": 34, "z": -32 },
+      { "id": "steam_gardens", "label": "Steam Gardens", "icon": "Mechanical", "x": -34, "z": -28 },
+      { "id": "tinker_workshop", "label": "Tinker's Workshop", "icon": "Mechanical", "x": -27, "z": 36 }
+    ],
+    "npcs": [ { "npc": "tinker_tock", "outfit": "Guide", "x": 1.5, "z": -45.5, "yaw": -125, "top": "#B8733A", "trim": "#F2C24A", "hair": "#3A2A22", "accent": "#4FD4FF" } ],
+    "boss": { "enemy": "grand_gearkeeper", "x": 10, "z": 20, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFDDAA", "sunIntensity": 1.45, "sunPitch": 36, "sunYaw": -48,
+      "ambientSky": "#A6C2D8", "ambientEquator": "#E2CCA8", "ambientGround": "#8C6E48",
+      "terminator": "#FF9450", "haze": "#D9C8AA", "fogSun": "#FFD6A0", "fogDensity": 0.0058,
+      "skyZenith": "#3D78BE", "skyHorizon": "#EBD6B4", "skyWarm": "#FFD49A", "skyGround": "#B9A68A",
+      "cloud": "#FFF7EA", "cloudShade": "#C4AC92", "cloudCover": 0.42, "veil": "#E3D7C2"
+    },
+    "audio": { "ambience": "amb_fountain", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "clockwork_wolf", "displayName": "Clockwork Wolf", "element": "Mechanical", "rank": "C",
+      "summary": "A wind-up wolf pup with a brass key on its back. It ticks happily when it's calm.",
+      "bodyPlan": "Quadruped", "size": 1.1,
+      "look": { "primary": "#D9A653", "secondary": "#B8673A", "belly": "#F4E0B0", "accent": "#E8B84A", "eye": "#1F5E8A", "glow": "#5FE0FF",
+                "features": [ "gears", "antenna", "shortSnout" ], "bodyLength": 1.05, "bodyWidth": 0.95, "headSize": 1.12, "legLength": 1.0, "tailLength": 0.9, "earSize": 1.15 },
+      "stats": { "health": 70, "power": 9, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 3.4 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "wolf_nip", "abilities": [ "wind_up_dash" ],
+      "xpReward": 60, "respawnSeconds": 25,
+      "drops": [ { "item": "aether_cog", "chance": 0.45, "min": 1, "max": 1 }, { "item": "charged_alloy", "chance": 0.2, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "gear_beetle", "displayName": "Gear Beetle", "element": "Mechanical", "rank": "C",
+      "summary": "A shiny beetle with a spinning cog on its shell. It rolls little gears at anyone who gets too close.",
+      "bodyPlan": "Crawler", "size": 1.05,
+      "look": { "primary": "#C77A3E", "secondary": "#3E9C92", "belly": "#F0C98E", "accent": "#E8B84A", "eye": "#2B2B3A",
+                "features": [ "gears", "shell", "noEars" ], "bodyLength": 1.0, "bodyWidth": 1.05, "headSize": 1.15, "legLength": 1.0 },
+      "stats": { "health": 60, "power": 8, "defense": 7, "mana": 0, "stamina": 100, "moveSpeed": 2.6 },
+      "aggroRadius": 6.0, "leashRadius": 12.0, "attackAbility": "beetle_pinch", "abilities": [ "cog_roll" ],
+      "xpReward": 60, "respawnSeconds": 25,
+      "drops": [ { "item": "aether_cog", "chance": 0.5, "min": 1, "max": 2 } ]
+    },
+    {
+      "id": "automaton", "displayName": "Automaton", "element": "Mechanical", "rank": "C",
+      "summary": "A friendly-looking brass helper robot with a glowing heart-core. Grumpy when its springs are wound too tight.",
+      "bodyPlan": "Brute", "size": 1.35,
+      "look": { "primary": "#CFA052", "secondary": "#8A5A2E", "belly": "#EBCB86", "accent": "#E8B84A", "eye": "#2AA8FF", "glow": "#4FD4FF",
+                "features": [ "gears", "glowEyes", "noEars" ], "bodyWidth": 1.0, "headSize": 1.05, "legLength": 0.95 },
+      "stats": { "health": 95, "power": 10, "defense": 7, "mana": 0, "stamina": 100, "moveSpeed": 2.2 },
+      "aggroRadius": 6.5, "leashRadius": 13.0, "attackAbility": "automaton_bonk", "abilities": [ "piston_slam" ],
+      "xpReward": 75, "respawnSeconds": 30,
+      "drops": [ { "item": "charged_alloy", "chance": 0.5, "min": 1, "max": 1 }, { "item": "power_core", "chance": 0.25, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "grand_gearkeeper", "displayName": "Grand Gearkeeper", "element": "Mechanical", "rank": "C",
+      "summary": "The great clockwork keeper of Mechanical Isle. A clock ticks in its chest and keeps every gear on the isle in time.",
+      "bodyPlan": "Brute", "size": 2.6, "isBoss": true, "guardianId": "grand_gearkeeper",
+      "calmLine": "lets out a happy whistle of steam. Every gear on the isle ticks in time again!",
+      "look": { "primary": "#C0783A", "secondary": "#6E4A2A", "belly": "#EBCB86", "accent": "#F2C24A", "eye": "#2AA8FF", "glow": "#4FD4FF",
+                "features": [ "gears", "glowEyes", "noEars" ], "bodyWidth": 1.15, "headSize": 1.0, "legLength": 1.0 },
+      "stats": { "health": 600, "power": 10, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 2.1 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "gear_punch", "abilities": [ "sweeping_beam", "gear_stomp" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "gear_punch", "sweeping_beam", "gear_stomp" ] },
+        { "hpBelow": 0.66, "abilities": [ "gear_punch", "sweeping_beam", "gear_stomp", "cog_shower" ], "summon": "gear_beetle", "summonCount": 2, "banner": "Gear Beetles scuttle out to help!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "gear_punch", "sweeping_beam", "steam_burst" ], "hazard": "steam_burst", "hazardEvery": 6, "banner": "It's overheating! Steam hisses from the floor. It slows down, so watch the vents!", "speedMultiplier": 0.7 }
+      ],
+      "xpReward": 800, "respawnSeconds": 99999,
+      "drops": [ { "item": "power_core", "chance": 1.0, "min": 2, "max": 2 }, { "item": "aether_cog", "chance": 1.0, "min": 3, "max": 4 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "wolf_nip", "displayName": "Tick Nip", "element": "Mechanical", "kind": "Melee", "power": 8, "cooldown": 1.5, "range": 1.2, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A clicky little nip." },
+    { "id": "wind_up_dash", "displayName": "Wind-Up Dash", "element": "Mechanical", "kind": "Line", "power": 11, "cooldown": 7, "range": 6.5, "width": 1.7, "windup": 1.1, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "Its key winds round and round, then it zooms straight ahead. Step aside!" },
+    { "id": "beetle_pinch", "displayName": "Pinch", "element": "Mechanical", "kind": "Melee", "power": 7, "cooldown": 1.6, "range": 1.1, "windup": 0.45, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A tiny metal pinch." },
+    { "id": "cog_roll", "displayName": "Cog Roll", "element": "Mechanical", "kind": "Projectile", "power": 8, "cooldown": 4, "range": 7, "windup": 0.6, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 8, "icon": "Mechanical", "description": "Rolls a spinning cog along the ground." },
+    { "id": "automaton_bonk", "displayName": "Bonk", "element": "Mechanical", "kind": "Melee", "power": 9, "cooldown": 1.8, "range": 1.5, "windup": 0.55, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "A clanky bonk with a brass fist." },
+    { "id": "piston_slam", "displayName": "Piston Slam", "element": "Mechanical", "kind": "AreaAroundSelf", "power": 12, "cooldown": 7, "range": 0, "windup": 1.2, "radius": 3.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "Pistons pump, then it slams the ground all around itself." },
+    { "id": "gear_punch", "displayName": "Gear Punch", "element": "Mechanical", "kind": "Melee", "power": 13, "cooldown": 1.8, "range": 2.4, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "A big whirring punch." },
+    { "id": "sweeping_beam", "displayName": "Sweeping Beam", "element": "Mechanical", "kind": "Line", "power": 14, "cooldown": 7, "range": 11, "width": 2.0, "windup": 1.3, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "spark", "description": "Its lamp-eyes flash and a bright beam sweeps across the floor." },
+    { "id": "gear_stomp", "displayName": "Gear Stomp", "element": "Mechanical", "kind": "AreaAroundSelf", "power": 15, "cooldown": 7, "range": 0, "windup": 1.3, "radius": 4.2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "A huge stomp that makes every cog jump." },
+    { "id": "cog_shower", "displayName": "Cog Shower", "element": "Mechanical", "kind": "MultiArea", "power": 11, "cooldown": 9, "range": 12, "windup": 1.3, "radius": 1.8, "count": 3, "spread": 4.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "Little cogs rain down in glowing circles." },
+    { "id": "steam_burst", "displayName": "Steam Vents", "element": "Mechanical", "kind": "MultiArea", "power": 12, "cooldown": 8, "range": 14, "windup": 1.5, "radius": 2.0, "count": 4, "spread": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Mechanical", "description": "Puffs of hot steam hiss up from the floor vents." }
+  ],
+  "items": [
+    { "id": "aether_cog", "displayName": "Aether Cog", "description": "A little brass cog that hums with sky-energy. Tinkers love them.", "type": "Material", "element": "Mechanical", "rarity": "Common", "stackLimit": 20, "value": 7, "icon": "Mechanical", "node": "ore", "nodeColor": "#E8B84A", "nodeGlow": "#FFE08A" },
+    { "id": "charged_alloy", "displayName": "Charged Alloy", "description": "A bar of copper alloy that tingles with stored energy.", "type": "Material", "element": "Mechanical", "rarity": "Uncommon", "stackLimit": 20, "value": 12, "icon": "spark", "node": "ore", "nodeColor": "#3FBFB0", "nodeGlow": "#7FF2E0" },
+    { "id": "power_core", "displayName": "Power Core", "description": "A glowing blue crystal that can run a whole clock for a year.", "type": "Material", "element": "Mechanical", "rarity": "Rare", "stackLimit": 20, "value": 22, "icon": "gem", "node": "crystal", "nodeColor": "#3FB8F0", "nodeGlow": "#A8ECFF" },
+    { "id": "golden_mainspring", "displayName": "Golden Mainspring", "description": "A tiny golden spring the Grand Gearkeeper gave you. It never stops ticking.", "type": "Material", "element": "Mechanical", "rarity": "Rare", "stackLimit": 20, "value": 60, "icon": "star" }
+  ],
+  "npcs": [
+    { "id": "tinker_tock", "displayName": "Tinker Tock", "role": "Mechanical Isle Guide", "voicePitch": 1.12, "idleDialogue": "tock_idle" }
+  ],
+  "quests": [
+    { "id": "mi_01_arrive", "title": "Hello, Mechanical Isle!", "category": "Story", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "Meet Tinker Tock by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "mi_02_tinker",
+      "prereqZone": "mechanical_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "tinker_tock", "count": 1, "text": "Talk to Tinker Tock", "dialogue": "tock_intro" } ],
+      "rewardXp": 60, "rewardCoins": 20, "rewardItems": [], "rewardBond": 0 },
+    { "id": "mi_02_tinker", "title": "The Tinker's Toolbox", "category": "Story", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "Help Tinker Tock: collect Aether Cogs and calm the over-wound creatures of the Copper Outskirts.",
+      "startDialogue": "tock_request", "completeDialogue": "tock_request_done", "turnInNpc": "tinker_tock", "next": "mi_03_works",
+      "objectives": [
+        { "type": "Gather", "target": "aether_cog", "count": 4, "text": "Collect Aether Cogs", "location": "mechanical_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:mechanical_isle", "count": 4, "text": "Calm over-wound creatures on Mechanical Isle" } ],
+      "rewardXp": 240, "rewardCoins": 60, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "mi_03_works", "title": "Into the Gearworks", "category": "Story", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "The gear-gate is open! Climb up to the Gearworks Terrace.",
+      "startDialogue": "tock_works", "completeDialogue": "tock_works_done", "turnInNpc": "tinker_tock", "next": "mi_04_core",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore the Gearworks Terrace", "location": "mechanical_isle:heartland" },
+        { "type": "Gather", "target": "charged_alloy", "count": 3, "text": "Collect Charged Alloy", "location": "mechanical_isle:heartland" },
+        { "type": "Defeat", "target": "automaton", "count": 2, "text": "Calm Automatons" } ],
+      "rewardXp": 320, "rewardCoins": 70, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "mi_04_core", "title": "Wind Up the Clock", "category": "Story", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "Chase the mist away by exploring Mechanical Isle, and bring Tinker Tock two Power Cores.",
+      "startDialogue": "tock_core", "completeDialogue": "tock_core_done", "turnInNpc": "tinker_tock", "next": "mi_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "mechanical_isle", "count": 60, "text": "Explore Mechanical Isle" },
+        { "type": "Deliver", "target": "power_core", "count": 2, "text": "Bring Tinker Tock 2 Power Cores" } ],
+      "rewardXp": 300, "rewardCoins": 80, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "mi_05_guardian", "title": "The Grand Gearkeeper", "category": "Story", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "The Grand Gearkeeper is wound up far too tight. Calm it at the Clockwork Crown on top of the isle.",
+      "startDialogue": "tock_guardian", "completeDialogue": "tock_guardian_done", "turnInNpc": "tinker_tock", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "grand_gearkeeper", "count": 1, "text": "Calm the Grand Gearkeeper", "location": "mechanical_isle:boss_arena" } ],
+      "rewardXp": 600, "rewardCoins": 160, "rewardItems": [ { "item": "golden_mainspring", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "mi_s1_wolves", "title": "Wind-Up Wolves", "category": "Side", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "The Clockwork Wolves are zooming about and bumping into everything. Calm a few of them down.",
+      "startDialogue": "tock_wolves", "completeDialogue": "tock_wolves_done", "turnInNpc": "tinker_tock", "next": "",
+      "prereqQuests": [ "mi_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "clockwork_wolf", "count": 3, "text": "Calm Clockwork Wolves" } ],
+      "rewardXp": 160, "rewardCoins": 50, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "mi_s2_parts", "title": "Spare Parts", "category": "Side", "giver": "tinker_tock", "zone": "mechanical_isle",
+      "summary": "Tock is building a music box. Bring four Aether Cogs for its little drum.",
+      "startDialogue": "tock_parts", "completeDialogue": "tock_parts_done", "turnInNpc": "tinker_tock", "next": "",
+      "prereqQuests": [ "mi_02_tinker" ],
+      "objectives": [ { "type": "Deliver", "target": "aether_cog", "count": 4, "text": "Bring Tinker Tock 4 Aether Cogs" } ],
+      "rewardXp": 140, "rewardCoins": 60, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "tock_intro", "lines": [
+      { "speaker": "tinker_tock", "text": "Tick-tock, hello! A tamer through the portal! Welcome to Mechanical Isle. I'm Tinker Tock." },
+      { "speaker": "tinker_tock", "text": "And this must be {dragon}. What a fine pair of wings! Do they need oiling? Just joking!" },
+      { "speaker": "dragon", "text": "*curious chirp*" },
+      { "speaker": "tinker_tock", "text": "The mist hides most of the isle. Walk about and it clears, like wiping a dusty window." } ], "choices": [] },
+    { "id": "tock_request", "lines": [
+      { "speaker": "tinker_tock", "text": "Someone wound up all the creatures far too tight! They zoom and clank and grumble." },
+      { "speaker": "tinker_tock", "text": "Could you and {dragon} calm a few of them? And pick up some Aether Cogs in the Copper Outskirts, please." } ], "choices": [] },
+    { "id": "tock_request_done", "lines": [
+      { "speaker": "tinker_tock", "text": "Perfect cogs! Now, a twist here, a click there..." },
+      { "speaker": "tinker_tock", "text": "Listen! The gear-gate on the big ramp is turning. The Gearworks Terrace is open!" } ], "choices": [] },
+    { "id": "tock_works", "lines": [
+      { "speaker": "tinker_tock", "text": "The Gearworks is where the isle's machines live. Tick-Tock Tower stands up there too." },
+      { "speaker": "tinker_tock", "text": "Bring me three bars of Charged Alloy, and say hello to the Automatons. Gently. They're shy under all that brass." } ], "choices": [] },
+    { "id": "tock_works_done", "lines": [
+      { "speaker": "tinker_tock", "text": "Charged Alloy! It tingles. Thank you, {player}!" } ], "choices": [] },
+    { "id": "tock_core", "lines": [
+      { "speaker": "tinker_tock", "text": "Right at the top is the Clockwork Crown. Brass bars lock it tight." },
+      { "speaker": "tinker_tock", "text": "Explore most of the isle and bring me two Power Cores. Then the great clock can wind the bars open." } ], "choices": [] },
+    { "id": "tock_core_done", "lines": [
+      { "speaker": "tinker_tock", "text": "Click, whirr, ding! The bars are open. The Grand Gearkeeper is waiting up there." } ], "choices": [] },
+    { "id": "tock_guardian", "lines": [
+      { "speaker": "tinker_tock", "text": "The Grand Gearkeeper keeps every gear in time, but its springs are wound so tight it can't stop spinning." },
+      { "speaker": "tinker_tock", "text": "Watch the glowing lines and circles on the floor and step out of them. When it overheats, it slows down. That's your chance!" } ], "choices": [] },
+    { "id": "tock_guardian_done", "lines": [
+      { "speaker": "tinker_tock", "text": "You did it! Hear that? Every clock on the isle is ticking together again." },
+      { "speaker": "tinker_tock", "text": "Tell Master Rowan what you did here. You two make a brilliant team!" },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "tock_wolves", "lines": [
+      { "speaker": "tinker_tock", "text": "The Clockwork Wolves keep zooming into my workbench! When a wolf's key spins fast, it's about to dash, so hop to the side." } ], "choices": [] },
+    { "id": "tock_wolves_done", "lines": [
+      { "speaker": "tinker_tock", "text": "Peace and quiet... well, quiet ticking. Here, some treats for {dragon}." } ], "choices": [] },
+    { "id": "tock_parts", "lines": [
+      { "speaker": "tinker_tock", "text": "I'm building a music box that plays a lullaby for the whole isle. Could you bring me four Aether Cogs?" } ], "choices": [] },
+    { "id": "tock_parts_done", "lines": [
+      { "speaker": "tinker_tock", "text": "Ting-ting-ting! Hear that? It plays! Thank you, {player}." } ], "choices": [] },
+    { "id": "tock_idle", "lines": [
+      { "speaker": "tinker_tock", "text": "Walking clears the mist. Your map (M) shows every corner you've explored. Tick-tock!" } ], "choices": [] }
+  ],
+  "shops": []
+}

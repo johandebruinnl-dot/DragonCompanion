@@ -1,0 +1,244 @@
+{
+  "_status": "Lightning Isle, built from the Forest Isle template. Layout coordinates, area names, creature names, stats, abilities, the guide NPC (Stormkeeper Juno), quest text, items (Storm Crystal, Thundergrass, Conductive Ore, Sovereign's Spark) and rewards are [PROPOSED]. The Tempest Sovereign as the isle guardian and its guardianId are [PROPOSED]; it is not yet a rank gate in ranks.json. Rank band B and slot 7 are the [PROPOSED] template values. Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "lightning_isle",
+    "element": "Lightning",
+    "displayName": "Lightning Isle",
+    "subtitle": "Where the friendly storms play",
+    "rankBand": "B",
+    "minRank": "B",
+    "unlockQuest": "",
+    "slot": 7,
+    "seed": 71,
+    "size": 1.0,
+    "kit": "Lightning",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.15, "depth": 38,
+        "lobes": [ { "x": 0, "z": 0, "r": 46 }, { "x": 30, "z": -27, "r": 28 }, { "x": -30, "z": -23, "r": 30 }, { "x": -26, "z": 30, "r": 26 }, { "x": 26, "z": 26, "r": 26 }, { "x": 40, "z": 4, "r": 22 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": -4, "z": 8, "radius": 30, "height": 4.5, "noise": 0.1, "seed": 4, "cliff": 1.8 },
+      { "id": "sanctum", "x": -10, "z": 16, "radius": 12, "height": 9.0, "noise": 0.06, "seed": 8, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": 23.2, "z0": -14.8, "x1": 9.8, "z1": -11.7, "width": 4.5 },
+      { "x0": -0.5, "z0": -0.45, "x1": -8.8, "z1": 9.1, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [],
+    "paths": [
+      { "width": 3.2, "points": [ 34.5, -25, 29, -19.5, 23.2, -14.8, 9.8, -11.7, 4, -6, -0.5, -0.45, -8.8, 9.1 ] },
+      { "width": 2.6, "points": [ 29, -19.5, 20, -26, 10, -30, 4, -30 ] },
+      { "width": 2.4, "points": [ 10, -30, -6, -34, -20, -32, -29, -27 ] },
+      { "width": 2.4, "points": [ 4, -6, -8, -6, -17, -3, -21, -1 ] },
+      { "width": 2.4, "points": [ 29, -19.5, 36, -6, 36, 8, 31, 20, 27, 26 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Crackle Flats", "rank": "B", "x": 14, "z": -22, "radius": 34,
+        "spawns": [
+          { "enemy": "spark_cat", "count": 3, "x": 14, "z": -32, "radius": 4 },
+          { "enemy": "thunder_hawk_chick", "count": 3, "x": -24, "z": -22, "radius": 5 },
+          { "enemy": "spark_cat", "count": 2, "x": 40, "z": 10, "radius": 4 },
+          { "enemy": "thunder_hawk_chick", "count": 2, "x": 34, "z": 24, "radius": 4 }
+        ] },
+      { "id": "heartland", "displayName": "Stormcrest Heights", "rank": "B", "x": -6, "z": 4, "radius": 24,
+        "unlock": { "quest": "li_02_rods", "hint": "A crackling storm wall blocks the ramp. Stormkeeper Juno knows how to calm it." },
+        "barriers": [ { "x": 24.17, "z": -15.03, "yaw": -77.0, "width": 6.5, "style": "storm" } ],
+        "spawns": [
+          { "enemy": "storm_elemental", "count": 2, "x": -18, "z": -4, "radius": 4 },
+          { "enemy": "storm_elemental", "count": 1, "x": 10, "z": 6, "radius": 3 },
+          { "enemy": "spark_cat", "count": 2, "x": 10, "z": 20, "radius": 3 },
+          { "enemy": "thunder_hawk_chick", "count": 2, "x": -10, "z": -8, "radius": 3 }
+        ] },
+      { "id": "sanctum", "displayName": "Tempest Throne", "rank": "B", "x": -10, "z": 16, "radius": 11,
+        "unlock": { "quest": "li_04_crystals", "hint": "A wall of storm light seals the throne. The lightning rods need charged Storm Crystals." },
+        "barriers": [ { "x": 0.16, "z": -1.2, "yaw": -41.0, "width": 6, "style": "storm" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "thundergrass", "count": 7, "area": "outskirts" },
+      { "item": "storm_crystal", "count": 3, "area": "outskirts" },
+      { "item": "conductive_ore", "count": 5, "area": "heartland" },
+      { "item": "storm_crystal", "count": 4, "area": "heartland" }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 40, "z": -30, "yaw": -50 },
+    "points": [
+      { "id": "thunder_spire", "label": "Thunder Spire", "icon": "Lightning", "x": -26, "z": 0 },
+      { "id": "rod_circle", "label": "Rod Circle", "icon": "Lightning", "x": -36, "z": -27 },
+      { "id": "storm_pools", "label": "Storm Pools", "icon": "Lightning", "x": 2, "z": -30 },
+      { "id": "crystal_grove", "label": "Crystal Grove", "icon": "Lightning", "x": 24, "z": 32 }
+    ],
+    "npcs": [ { "npc": "stormkeeper_juno", "outfit": "Guide", "x": 36.4, "z": -23.8, "yaw": 150, "top": "#5B4FC8", "trim": "#FFE45C", "hair": "#2A2A44", "accent": "#FFF27A" } ],
+    "boss": { "enemy": "tempest_sovereign", "x": -10, "z": 16, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#E6E2FF", "sunIntensity": 1.4, "sunPitch": 50, "sunYaw": -35,
+      "ambientSky": "#7E88D0", "ambientEquator": "#8C8EC2", "ambientGround": "#454A72",
+      "terminator": "#B07CFF", "haze": "#4A4688", "fogSun": "#C8B4FF", "fogDensity": 0.0062,
+      "skyZenith": "#191446", "skyHorizon": "#5A4AA0", "skyWarm": "#C890FF", "skyGround": "#2E2A62",
+      "cloud": "#8A80C4", "cloudShade": "#363070", "cloudCover": 0.78, "veil": "#4C4686"
+    },
+    "audio": { "ambience": "amb_waterfall", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "spark_cat", "displayName": "Spark Cat", "element": "Lightning", "rank": "B",
+      "summary": "A fizzy little cat with a zig-zag tail. Its fur stands up and crackles when it's excited.",
+      "bodyPlan": "Quadruped", "size": 1.0,
+      "look": { "primary": "#FFCF3A", "secondary": "#7B5BD6", "belly": "#FFF4C2", "accent": "#FFB020", "eye": "#5A2E8A", "glow": "#FFF27A", "pattern": "stripes",
+                "features": [ "shortSnout" ], "bodyLength": 0.95, "bodyWidth": 0.92, "headSize": 1.18, "legLength": 0.95, "tailLength": 1.25, "earSize": 1.35 },
+      "stats": { "health": 60, "power": 9, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 3.8 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "spark_swipe", "abilities": [ "static_pounce" ],
+      "xpReward": 90, "respawnSeconds": 25,
+      "drops": [ { "item": "thundergrass", "chance": 0.4, "min": 1, "max": 1 }, { "item": "storm_crystal", "chance": 0.15, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "thunder_hawk_chick", "displayName": "Thunder Hawk Chick", "element": "Lightning", "rank": "B",
+      "summary": "A round, fluffy hawk chick with a zig-zag crest. It chirps tiny sparks at anyone who comes near.",
+      "bodyPlan": "Flyer", "size": 0.95,
+      "look": { "primary": "#FFD84A", "secondary": "#5B6FE0", "belly": "#FFF8DC", "accent": "#FF8A1E", "eye": "#2B2B3A",
+                "features": [ "featherWings", "beak" ], "headSize": 1.25, "bodyWidth": 1.1, "tailLength": 0.9 },
+      "stats": { "health": 48, "power": 9, "defense": 3, "mana": 0, "stamina": 100, "moveSpeed": 3.4 },
+      "aggroRadius": 7.5, "leashRadius": 14.0, "attackAbility": "static_chirp", "abilities": [ "spark_flutter" ],
+      "xpReward": 90, "respawnSeconds": 25,
+      "drops": [ { "item": "storm_crystal", "chance": 0.25, "min": 1, "max": 1 }, { "item": "thundergrass", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "storm_elemental", "displayName": "Storm Elemental", "element": "Lightning", "rank": "B",
+      "summary": "A puffy storm cloud on two stumpy legs, with glowing crystals on its back. It rumbles when it's grumpy.",
+      "bodyPlan": "Brute", "size": 1.4,
+      "look": { "primary": "#8E9AE0", "secondary": "#5E66B8", "belly": "#D2DAFF", "accent": "#FFE45C", "eye": "#2B2B3A", "glow": "#FFF27A",
+                "features": [ "crystals", "noEars" ], "bodyWidth": 1.08, "headSize": 1.05, "legLength": 0.9 },
+      "stats": { "health": 90, "power": 10, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.3 },
+      "aggroRadius": 6.5, "leashRadius": 13.0, "attackAbility": "storm_thump", "abilities": [ "thunderclap" ],
+      "xpReward": 110, "respawnSeconds": 30,
+      "drops": [ { "item": "conductive_ore", "chance": 0.5, "min": 1, "max": 1 }, { "item": "storm_crystal", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "tempest_sovereign", "displayName": "Tempest Sovereign", "element": "Lightning", "rank": "B",
+      "summary": "The great thunder-lion of Lightning Isle and the Spark Cats' guardian. Its crystal crown calls the storms.",
+      "bodyPlan": "Quadruped", "size": 2.5, "isBoss": true, "guardianId": "tempest_sovereign",
+      "calmLine": "purrs like distant thunder and curls up. The storm clouds turn soft and sparkly!",
+      "look": { "primary": "#FFD23F", "secondary": "#6A4FC8", "belly": "#FFF2B4", "accent": "#FFFFFF", "eye": "#3A1E6A", "glow": "#FFF27A", "pattern": "stripes",
+                "features": [ "crystals", "glowEyes", "shortSnout", "roundEars" ], "bodyLength": 1.1, "bodyWidth": 1.1, "headSize": 1.2, "legLength": 1.0, "tailLength": 1.3, "earSize": 1.0 },
+      "stats": { "health": 560, "power": 9, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 2.4 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "thunder_swipe", "abilities": [ "charged_grid" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "thunder_swipe", "charged_grid" ], "hazard": "charged_grid", "hazardEvery": 7 },
+        { "hpBelow": 0.66, "abilities": [ "thunder_swipe", "chain_bolt", "bolt_line" ], "hazard": "charged_grid", "hazardEvery": 9, "banner": "Chain bolts! Keep moving and watch the lines!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "thunder_swipe", "bolt_line", "storm_burst", "chain_bolt" ], "hazard": "storm_rain", "hazardEvery": 5, "banner": "The storm is at its peak! Sparks rain down all over the throne!", "speedMultiplier": 1.2 }
+      ],
+      "xpReward": 1100, "respawnSeconds": 99999,
+      "drops": [ { "item": "storm_crystal", "chance": 1.0, "min": 2, "max": 3 }, { "item": "conductive_ore", "chance": 1.0, "min": 2, "max": 2 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "spark_swipe", "displayName": "Spark Swipe", "element": "Lightning", "kind": "Melee", "power": 8, "cooldown": 1.4, "range": 1.2, "windup": 0.35, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A fizzy paw swipe." },
+    { "id": "static_pounce", "displayName": "Static Pounce", "element": "Lightning", "kind": "Line", "power": 11, "cooldown": 6.5, "range": 5.5, "width": 1.5, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "Its fur crackles, then it pounces straight ahead. Step aside!" },
+    { "id": "static_chirp", "displayName": "Static Chirp", "element": "Lightning", "kind": "Projectile", "power": 8, "cooldown": 2.2, "range": 7, "windup": 0.5, "radius": 0.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 11, "icon": "Lightning", "description": "A chirp that fizzes through the air." },
+    { "id": "spark_flutter", "displayName": "Spark Flutter", "element": "Lightning", "kind": "Cone", "power": 10, "cooldown": 7, "range": 4, "angle": 60, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "It flaps hard and sends a fan of sparks." },
+    { "id": "storm_thump", "displayName": "Storm Thump", "element": "Lightning", "kind": "Melee", "power": 9, "cooldown": 1.8, "range": 1.6, "windup": 0.55, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "A puffy, rumbly thump." },
+    { "id": "thunderclap", "displayName": "Thunderclap", "element": "Lightning", "kind": "AreaAroundSelf", "power": 12, "cooldown": 7, "range": 0, "windup": 1.2, "radius": 3.4, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "It claps its cloudy hands and the air goes BOOM all around it." },
+    { "id": "thunder_swipe", "displayName": "Thunder Swipe", "element": "Lightning", "kind": "Melee", "power": 13, "cooldown": 1.8, "range": 2.6, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "A big, crackling paw swipe." },
+    { "id": "charged_grid", "displayName": "Charged Ground", "element": "Lightning", "kind": "MultiArea", "power": 12, "cooldown": 8, "range": 14, "windup": 1.5, "radius": 1.7, "count": 5, "spread": 5.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "Patches of ground fill with sparks. Hop out before they crackle!" },
+    { "id": "chain_bolt", "displayName": "Chain Bolt", "element": "Lightning", "kind": "Projectile", "power": 12, "cooldown": 3.5, "range": 11, "windup": 0.8, "radius": 0.7, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 12, "icon": "spark", "description": "A ball of lightning hops through the air." },
+    { "id": "bolt_line", "displayName": "Bolt Line", "element": "Lightning", "kind": "Line", "power": 14, "cooldown": 7, "range": 12, "width": 1.8, "windup": 1.2, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "A bolt of lightning races along a straight line." },
+    { "id": "storm_burst", "displayName": "Storm Burst", "element": "Lightning", "kind": "AreaAroundSelf", "power": 15, "cooldown": 9, "range": 0, "windup": 1.5, "radius": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "It roars and a ring of storm light bursts out around it." },
+    { "id": "storm_rain", "displayName": "Spark Rain", "element": "Lightning", "kind": "MultiArea", "power": 11, "cooldown": 7, "range": 14, "windup": 1.5, "radius": 1.8, "count": 6, "spread": 6.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Lightning", "description": "Sparks rain down in glowing circles all over the throne." }
+  ],
+  "items": [
+    { "id": "thundergrass", "displayName": "Thundergrass", "description": "Blue-green grass that tingles your fingers. Spark Cats love to nibble it.", "type": "Material", "element": "Lightning", "rarity": "Common", "stackLimit": 20, "value": 8, "icon": "Lightning", "node": "herb", "nodeColor": "#4FD0E0", "nodeGlow": "#BFF6FF" },
+    { "id": "storm_crystal", "displayName": "Storm Crystal", "description": "A yellow crystal with a tiny storm swirling inside.", "type": "Material", "element": "Lightning", "rarity": "Uncommon", "stackLimit": 20, "value": 16, "icon": "gem", "node": "crystal", "nodeColor": "#FFE45C", "nodeGlow": "#FFFBD0" },
+    { "id": "conductive_ore", "displayName": "Conductive Ore", "description": "Coppery ore with glowing yellow veins. Lightning loves to run through it.", "type": "Material", "element": "Lightning", "rarity": "Uncommon", "stackLimit": 20, "value": 14, "icon": "spark", "node": "ore", "nodeColor": "#FFD23F", "nodeGlow": "#FFF6A0" },
+    { "id": "sovereign_spark", "displayName": "Sovereign's Spark", "description": "A tiny, friendly bit of lightning in a glass bead. A gift from the Tempest Sovereign.", "type": "Material", "element": "Lightning", "rarity": "Rare", "stackLimit": 20, "value": 70, "icon": "star" }
+  ],
+  "npcs": [
+    { "id": "stormkeeper_juno", "displayName": "Stormkeeper Juno", "role": "Lightning Isle Guide", "voicePitch": 1.18, "idleDialogue": "juno_idle" }
+  ],
+  "quests": [
+    { "id": "li_01_arrive", "title": "Hello, Lightning Isle!", "category": "Story", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "Meet Stormkeeper Juno by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "li_02_rods",
+      "prereqZone": "lightning_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "stormkeeper_juno", "count": 1, "text": "Talk to Stormkeeper Juno", "dialogue": "juno_intro" } ],
+      "rewardXp": 90, "rewardCoins": 30, "rewardItems": [], "rewardBond": 0 },
+    { "id": "li_02_rods", "title": "Calm Before the Storm", "category": "Story", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "Help Stormkeeper Juno: pick Thundergrass and calm the over-excited creatures of the Crackle Flats.",
+      "startDialogue": "juno_request", "completeDialogue": "juno_request_done", "turnInNpc": "stormkeeper_juno", "next": "li_03_heights",
+      "objectives": [
+        { "type": "Gather", "target": "thundergrass", "count": 4, "text": "Pick Thundergrass", "location": "lightning_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:lightning_isle", "count": 4, "text": "Calm over-excited creatures on Lightning Isle" } ],
+      "rewardXp": 360, "rewardCoins": 90, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "li_03_heights", "title": "Up to Stormcrest", "category": "Story", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "The storm wall has faded! Climb up to Stormcrest Heights.",
+      "startDialogue": "juno_heights", "completeDialogue": "juno_heights_done", "turnInNpc": "stormkeeper_juno", "next": "li_04_crystals",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore Stormcrest Heights", "location": "lightning_isle:heartland" },
+        { "type": "Gather", "target": "conductive_ore", "count": 3, "text": "Collect Conductive Ore", "location": "lightning_isle:heartland" },
+        { "type": "Defeat", "target": "storm_elemental", "count": 2, "text": "Calm Storm Elementals" } ],
+      "rewardXp": 480, "rewardCoins": 100, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "li_04_crystals", "title": "Charge the Rods", "category": "Story", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "Chase the mist away by exploring Lightning Isle, and bring Stormkeeper Juno two Storm Crystals.",
+      "startDialogue": "juno_crystals", "completeDialogue": "juno_crystals_done", "turnInNpc": "stormkeeper_juno", "next": "li_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "lightning_isle", "count": 60, "text": "Explore Lightning Isle" },
+        { "type": "Deliver", "target": "storm_crystal", "count": 2, "text": "Bring Stormkeeper Juno 2 Storm Crystals" } ],
+      "rewardXp": 450, "rewardCoins": 120, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "li_05_guardian", "title": "The Tempest Sovereign", "category": "Story", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "The Tempest Sovereign is too stormy to rest. Calm it on the Tempest Throne at the top of the isle.",
+      "startDialogue": "juno_guardian", "completeDialogue": "juno_guardian_done", "turnInNpc": "stormkeeper_juno", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "tempest_sovereign", "count": 1, "text": "Calm the Tempest Sovereign", "location": "lightning_isle:boss_arena" } ],
+      "rewardXp": 900, "rewardCoins": 240, "rewardItems": [ { "item": "sovereign_spark", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "li_s1_chicks", "title": "Fizzy Chicks", "category": "Side", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "The Thunder Hawk Chicks are too fizzy to go back to their nests. Calm a few of them.",
+      "startDialogue": "juno_chicks", "completeDialogue": "juno_chicks_done", "turnInNpc": "stormkeeper_juno", "next": "",
+      "prereqQuests": [ "li_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "thunder_hawk_chick", "count": 3, "text": "Calm Thunder Hawk Chicks" } ],
+      "rewardXp": 240, "rewardCoins": 70, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "li_s2_snacks", "title": "Spark Snacks", "category": "Side", "giver": "stormkeeper_juno", "zone": "lightning_isle",
+      "summary": "Juno feeds the Spark Cats a tingly treat. Bring her five bunches of Thundergrass.",
+      "startDialogue": "juno_snacks", "completeDialogue": "juno_snacks_done", "turnInNpc": "stormkeeper_juno", "next": "",
+      "prereqQuests": [ "li_02_rods" ],
+      "objectives": [ { "type": "Deliver", "target": "thundergrass", "count": 5, "text": "Bring Stormkeeper Juno 5 Thundergrass" } ],
+      "rewardXp": 210, "rewardCoins": 80, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "juno_intro", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Whoa, nice landing! Welcome to Lightning Isle. I'm Juno, the Stormkeeper." },
+      { "speaker": "stormkeeper_juno", "text": "Don't worry about the rumbling. The storms here are friendly. They just love to show off!" },
+      { "speaker": "dragon", "text": "*excited squeak*" },
+      { "speaker": "stormkeeper_juno", "text": "{dragon} has sparkly eyes already! The mist hides the isle, but it clears wherever you walk." } ], "choices": [] },
+    { "id": "juno_request", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Everyone's far too fizzy today. The Spark Cats are zooming and the chicks won't stop chirping!" },
+      { "speaker": "stormkeeper_juno", "text": "Could you calm a few of them? And pick me some Thundergrass in the Crackle Flats. It helps the storm wall settle." } ], "choices": [] },
+    { "id": "juno_request_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "That tingly smell! The storm wall on the big ramp is fading." },
+      { "speaker": "stormkeeper_juno", "text": "You can climb up to Stormcrest Heights now. Mind the puddles, they sparkle!" } ], "choices": [] },
+    { "id": "juno_heights", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Stormcrest is where the Thunder Spire hums. The Storm Elementals float about up there." },
+      { "speaker": "stormkeeper_juno", "text": "Bring me three chunks of Conductive Ore, and calm two Storm Elementals. They're just puffy clouds with big feelings." } ], "choices": [] },
+    { "id": "juno_heights_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Great ore! My lightning rods will love this. Thank you, {player}!" } ], "choices": [] },
+    { "id": "juno_crystals", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "At the very top is the Tempest Throne, behind a wall of storm light." },
+      { "speaker": "stormkeeper_juno", "text": "Explore most of the isle and bring me two Storm Crystals. With them I can charge the rods and open the way." } ], "choices": [] },
+    { "id": "juno_crystals_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Bzzzt! The rods are charged and the storm light is gone. The Tempest Sovereign is waiting." } ], "choices": [] },
+    { "id": "juno_guardian", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "The Tempest Sovereign looks after every Spark Cat on the isle. Right now it's too stormy to rest." },
+      { "speaker": "stormkeeper_juno", "text": "When the ground starts to glow, hop out of it. Watch for the bolt lines too. Stay close to {dragon} and you'll be fine!" } ], "choices": [] },
+    { "id": "juno_guardian_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "You calmed the Tempest Sovereign! Look, the clouds are sparkling instead of rumbling." },
+      { "speaker": "stormkeeper_juno", "text": "Master Rowan will want to hear all about this. You two are a real storm team!" },
+      { "speaker": "dragon", "text": "*happy crackly roar*" } ], "choices": [] },
+    { "id": "juno_chicks", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "The Thunder Hawk Chicks are bouncing everywhere! When one flaps hard it sends out a fan of sparks, so step to the side." } ], "choices": [] },
+    { "id": "juno_chicks_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "They're snuggled back in their nests. Here, a few treats for {dragon}!" } ], "choices": [] },
+    { "id": "juno_snacks", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Spark Cats purr like little engines after a Thundergrass snack. Could you bring me five bunches?" } ], "choices": [] },
+    { "id": "juno_snacks_done", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "Hear that buzzy purring? That's a happy Spark Cat. Thank you!" } ], "choices": [] },
+    { "id": "juno_idle", "lines": [
+      { "speaker": "stormkeeper_juno", "text": "The mist clears wherever you walk. Open your map (M) to see where you've been. Stay sparky!" } ], "choices": [] }
+  ],
+  "shops": []
+}
