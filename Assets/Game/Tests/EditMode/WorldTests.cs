@@ -365,3 +365,76 @@ namespace DragonCompanion.Tests
         }
     }
 }
+
+namespace DragonCompanion.Tests
+{
+    public class SculptTests
+    {
+        static SdfModel Sample()
+        {
+            var m = new SdfModel { GroundY = 0.004f };
+            m.Ellipsoid(new Vector3(0, 0.5f, 0), new Vector3(0.3f, 0.28f, 0.35f), 0, Color.green, 0.08f);
+            m.Ellipsoid(new Vector3(0, 0.95f, 0.1f), new Vector3(0.16f, 0.15f, 0.15f), 1, Color.green, 0.04f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                m.Cone(new Vector3(0.15f * s, 0.35f, 0), new Vector3(0.17f * s, 0.05f, 0.03f), 0.11f, 0.09f, s > 0 ? 2 : 3, Color.yellow, 0.04f);
+                m.Cone(new Vector3(0.36f * s, 0.7f, 0), new Vector3(0.48f * s, 0.3f, 0.1f), 0.09f, 0.1f, 1, Color.green, 0.03f);
+            }
+            m.PaintEllipsoid(new Vector3(0, 0.45f, 0.25f), new Vector3(0.2f, 0.2f, 0.1f), Color.white, 0.5f);
+            return m;
+        }
+
+        [Test]
+        public void ParallelSculptIsDeterministic()
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var a = SdfSculptor.Build(null, Sample(), 4, 110);
+            long ms = sw.ElapsedMilliseconds;
+            var b = SdfSculptor.Build(null, Sample(), 4, 110);
+            Debug.Log($"[SculptTests] {a.Vertices.Length} vertices in {ms} ms");
+            Assert.Greater(a.Vertices.Length, 1000);
+            Assert.AreEqual(a.Vertices.Length, b.Vertices.Length);
+            CollectionAssert.AreEqual(a.Triangles, b.Triangles);
+            for (int i = 0; i < a.Vertices.Length; i++)
+            {
+                Assert.AreEqual(a.Vertices[i], b.Vertices[i]);
+                Assert.AreEqual(a.Colors[i], b.Colors[i]);
+                Assert.AreEqual(a.Weights[i], b.Weights[i]);
+            }
+        }
+    }
+}
+
+namespace DragonCompanion.Tests
+{
+    public class RankBalanceTests
+    {
+        static readonly AbilityDef Bolt = new AbilityDef { id = "bolt", element = "Neutral", kind = "Projectile", power = 10, cooldown = 1, range = 10, windup = 0.1f, projectileSpeed = 20 };
+
+        [Test]
+        public void EqualRanksFightTheSameAtEveryRankButLowerRanksCannotWin()
+        {
+            GameData.Clear();
+            GameData.LoadAll();
+            var sim = new CombatSimulation(new ElementMatrix(), id => Bolt, 7) { RankMultiplier = GameData.RankMultiplier };
+            var baseStats = new StatBlock { health = 100, power = 10, defense = 5, mana = 50, stamina = 100 };
+            Combatant Make(Rank r, Faction f) => sim.Register(r.ToString(), f, ElementId.Neutral, r, GameData.Scaled(baseStats, r), null);
+            float Avg(Combatant a, Combatant t)
+            {
+                float sum = 0; for (int i = 0; i < 50; i++) sum += sim.ComputeDamage(a, t, Bolt, 1f, out _);
+                return sum / 50f;
+            }
+            var fA = Make(Rank.F, Faction.Player); var fB = Make(Rank.F, Faction.Enemy);
+            var aA = Make(Rank.A, Faction.Player); var aB = Make(Rank.A, Faction.Enemy);
+            Assert.AreEqual(GameData.Scaled(baseStats, Rank.E).health, 200, "pools double each rank");
+            // Equal ranks: hits needed to calm are the same at F and at A.
+            float hitsF = fB.MaxHp / Avg(fA, fB), hitsA = aB.MaxHp / Avg(aA, aB);
+            Assert.AreEqual(hitsF, hitsA, hitsF * 0.12f, "equal-rank fights take the same number of hits");
+            // F against A: hopeless. A against F: one or two hits.
+            float hitsUp = aB.MaxHp / Avg(fA, aB);
+            float hitsDown = fB.MaxHp / Avg(aA, fB);
+            Assert.Greater(hitsUp, hitsF * 100f, "an F team barely scratches an A creature");
+            Assert.Less(hitsDown, 1.5f, "an A creature knocks out an F tamer almost at once");
+        }
+    }
+}

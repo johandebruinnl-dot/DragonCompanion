@@ -1,0 +1,1459 @@
+{
+ "_status": "All names, numbers and costs are [PROPOSED]. Path and spell-variant names adapt ideas from the earlier Dragon Companion design notes (no code reused). You and your dragon may each commit to at most 2 of 4 paths; respec at the Academy costs coins and refunds research points (not materials). Materials are placeholders from Mother Island / Forest Isle until each isle's materials are balanced in.",
+ "maxPaths": 2,
+ "respecCoins": 60,
+ "xpPerPoint": 150,
+ "milestoneCosts": [
+  {
+   "tier": 0,
+   "rank": "F",
+   "points": 1,
+   "materials": 2,
+   "studies": 0
+  },
+  {
+   "tier": 1,
+   "rank": "E",
+   "points": 2,
+   "materials": 4,
+   "studies": 1
+  },
+  {
+   "tier": 2,
+   "rank": "D",
+   "points": 3,
+   "materials": 6,
+   "studies": 2
+  }
+ ],
+ "studies": [
+  {
+   "id": "forest_basics",
+   "order": 1
+  },
+  {
+   "id": "dragon_lore_2",
+   "order": 2
+  },
+  {
+   "id": "dragon_lore_3",
+   "order": 3
+  }
+ ],
+ "paths": [
+  {
+   "id": "forest_offense",
+   "owner": "dragon",
+   "element": "Forest",
+   "role": "Offense",
+   "displayName": "Thornfang",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "forest_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "forest_guard",
+   "owner": "dragon",
+   "element": "Forest",
+   "role": "Guard",
+   "displayName": "Rootwarden",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "forest_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "forest_mystic",
+   "owner": "dragon",
+   "element": "Forest",
+   "role": "Mystic",
+   "displayName": "Lifesong",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "forest_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "forest_utility",
+   "owner": "dragon",
+   "element": "Forest",
+   "role": "Utility",
+   "displayName": "Trailkeeper",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "forest_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "fire_offense",
+   "owner": "dragon",
+   "element": "Fire",
+   "role": "Offense",
+   "displayName": "Flamefang",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "fire_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "fire_guard",
+   "owner": "dragon",
+   "element": "Fire",
+   "role": "Guard",
+   "displayName": "Cinderkeeper",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "fire_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "fire_mystic",
+   "owner": "dragon",
+   "element": "Fire",
+   "role": "Mystic",
+   "displayName": "Phoenix Heart",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "fire_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "fire_utility",
+   "owner": "dragon",
+   "element": "Fire",
+   "role": "Utility",
+   "displayName": "Hearthkeeper",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "fire_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "ice_offense",
+   "owner": "dragon",
+   "element": "Ice",
+   "role": "Offense",
+   "displayName": "Frostfang",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ice_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ice_guard",
+   "owner": "dragon",
+   "element": "Ice",
+   "role": "Guard",
+   "displayName": "Glacier Guard",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ice_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ice_mystic",
+   "owner": "dragon",
+   "element": "Ice",
+   "role": "Mystic",
+   "displayName": "Crystal Heart",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ice_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ice_utility",
+   "owner": "dragon",
+   "element": "Ice",
+   "role": "Utility",
+   "displayName": "Snowguide",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ice_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "ghost_offense",
+   "owner": "dragon",
+   "element": "Ghost",
+   "role": "Offense",
+   "displayName": "Nightfang",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ghost_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ghost_guard",
+   "owner": "dragon",
+   "element": "Ghost",
+   "role": "Guard",
+   "displayName": "Veilwarden",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ghost_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ghost_mystic",
+   "owner": "dragon",
+   "element": "Ghost",
+   "role": "Mystic",
+   "displayName": "Moonweaver",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ghost_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ghost_utility",
+   "owner": "dragon",
+   "element": "Ghost",
+   "role": "Utility",
+   "displayName": "Duskguide",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "ghost_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock_offense",
+   "owner": "dragon",
+   "element": "Rock",
+   "role": "Offense",
+   "displayName": "Stonebreaker",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "rock_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock_guard",
+   "owner": "dragon",
+   "element": "Rock",
+   "role": "Guard",
+   "displayName": "Mountain Guard",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "rock_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock_mystic",
+   "owner": "dragon",
+   "element": "Rock",
+   "role": "Mystic",
+   "displayName": "Deep Resonance",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "rock_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock_utility",
+   "owner": "dragon",
+   "element": "Rock",
+   "role": "Utility",
+   "displayName": "Earthkeeper",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "rock_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "mechanical_offense",
+   "owner": "dragon",
+   "element": "Mechanical",
+   "role": "Offense",
+   "displayName": "Overdrive",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "mechanical_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "mechanical_guard",
+   "owner": "dragon",
+   "element": "Mechanical",
+   "role": "Guard",
+   "displayName": "Iron Defender",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "mechanical_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "mechanical_mystic",
+   "owner": "dragon",
+   "element": "Mechanical",
+   "role": "Mystic",
+   "displayName": "Repair Circuit",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "mechanical_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "mechanical_utility",
+   "owner": "dragon",
+   "element": "Mechanical",
+   "role": "Utility",
+   "displayName": "Field Engineer",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "mechanical_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "lightning_offense",
+   "owner": "dragon",
+   "element": "Lightning",
+   "role": "Offense",
+   "displayName": "Stormfang",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "lightning_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "lightning_guard",
+   "owner": "dragon",
+   "element": "Lightning",
+   "role": "Guard",
+   "displayName": "Voltshield",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "lightning_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "lightning_mystic",
+   "owner": "dragon",
+   "element": "Lightning",
+   "role": "Mystic",
+   "displayName": "Arcweaver",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "lightning_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "lightning_utility",
+   "owner": "dragon",
+   "element": "Lightning",
+   "role": "Utility",
+   "displayName": "Stormguide",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "lightning_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "air_offense",
+   "owner": "dragon",
+   "element": "Air",
+   "role": "Offense",
+   "displayName": "Gale Striker",
+   "description": "A fierce friend whose special move hits like a falling oak. Hits harder. Fragile if it takes too many knocks.",
+   "material": "heartwood",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "air_offense_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "air_guard",
+   "owner": "dragon",
+   "element": "Air",
+   "role": "Guard",
+   "displayName": "Windwall",
+   "description": "A steadfast shield that sends back part of every hit. Tough and steady. Calms creatures a little slower.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 10,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "air_guard_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "air_mystic",
+   "owner": "dragon",
+   "element": "Air",
+   "role": "Mystic",
+   "displayName": "Skyweaver",
+   "description": "Soothing magic that heals your dragon with every special move. Its magic heals while it helps. Less burst power.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 6,
+      "power": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "air_mystic_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 6,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "air_utility",
+   "owner": "dragon",
+   "element": "Air",
+   "role": "Utility",
+   "displayName": "Cloud Courier",
+   "description": "A nimble scout whose special move patches up you both. Quick on its feet and looks after you both.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 8,
+      "moveSpeed": 0.3
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "air_utility_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 10,
+      "moveSpeed": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "tamer_assault",
+   "owner": "tamer",
+   "element": "",
+   "role": "Assault",
+   "displayName": "Assault",
+   "description": "Sharper Spark Bolts.",
+   "material": "glowcap",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "power": 2
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "tamer_assault_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "tamer_warden",
+   "owner": "tamer",
+   "element": "",
+   "role": "Warden",
+   "displayName": "Warden",
+   "description": "Tougher, with a ward that sends back hits.",
+   "material": "verdant_shard",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "health": 12,
+      "defense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "tamer_warden_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "health": 14,
+      "defense": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "tamer_scholar",
+   "owner": "tamer",
+   "element": "",
+   "role": "Scholar",
+   "displayName": "Scholar",
+   "description": "More magic energy and clever spells.",
+   "material": "dewleaf",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "mana": 8
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "tamer_scholar_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "mana": 8,
+      "power": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "tamer_commander",
+   "owner": "tamer",
+   "element": "",
+   "role": "Commander",
+   "displayName": "Commander",
+   "description": "Helps your dragon stand strong.",
+   "material": "sunpetal",
+   "milestones": [
+    {
+     "tier": 0,
+     "rank": "F",
+     "stats": {
+      "mana": 4,
+      "dragonDefense": 1
+     }
+    },
+    {
+     "tier": 1,
+     "rank": "E",
+     "variant": "tamer_commander_v"
+    },
+    {
+     "tier": 2,
+     "rank": "D",
+     "stats": {
+      "mana": 4,
+      "dragonDefense": 1
+     }
+    }
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "id": "forest_offense_v",
+   "displayName": "Thorn Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "forest_guard_v",
+   "displayName": "Lifeleaf",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "forest_mystic_v",
+   "displayName": "Thorn Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "forest_utility_v",
+   "displayName": "Bloom Shelter",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "fire_offense_v",
+   "displayName": "Flare Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "fire_guard_v",
+   "displayName": "Phoenix Spark",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "fire_mystic_v",
+   "displayName": "Cinder Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "fire_utility_v",
+   "displayName": "Warm Shelter",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "ice_offense_v",
+   "displayName": "Frost Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "ice_guard_v",
+   "displayName": "Healing Frost",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "ice_mystic_v",
+   "displayName": "Ice Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "ice_utility_v",
+   "displayName": "Snow Shelter",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "ghost_offense_v",
+   "displayName": "Night Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "ghost_guard_v",
+   "displayName": "Moon Mend",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "ghost_mystic_v",
+   "displayName": "Veil Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "ghost_utility_v",
+   "displayName": "Moon Shelter",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "rock_offense_v",
+   "displayName": "Boulder Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "rock_guard_v",
+   "displayName": "Living Stone",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "rock_mystic_v",
+   "displayName": "Stone Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "rock_utility_v",
+   "displayName": "Earth Shelter",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "mechanical_offense_v",
+   "displayName": "Overdrive Burst",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "mechanical_guard_v",
+   "displayName": "Repair Pulse",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "mechanical_mystic_v",
+   "displayName": "Reactive Plating",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "mechanical_utility_v",
+   "displayName": "Repair Shield",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "lightning_offense_v",
+   "displayName": "Thunder Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "lightning_guard_v",
+   "displayName": "Vital Arc",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "lightning_mystic_v",
+   "displayName": "Voltage Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "lightning_utility_v",
+   "displayName": "Recovery Screen",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "air_offense_v",
+   "displayName": "Gale Lance",
+   "target": "dragonSkill",
+   "power": 1.25,
+   "cooldown": 1.15,
+   "text": "125% power, a little longer to recharge."
+  },
+  {
+   "id": "air_guard_v",
+   "displayName": "Breath of Life",
+   "target": "dragonSkill",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: takes 80% damage and sends 20% back."
+  },
+  {
+   "id": "air_mystic_v",
+   "displayName": "Gale Counter",
+   "target": "dragonSkill",
+   "power": 0.8,
+   "healOnHit": 0.35,
+   "text": "80% power; heals your dragon for part of the hit."
+  },
+  {
+   "id": "air_utility_v",
+   "displayName": "Restful Breeze",
+   "target": "dragonSkill",
+   "healOnCast": 10,
+   "text": "The special move also heals you and your dragon a little."
+  },
+  {
+   "id": "tamer_assault_v",
+   "displayName": "Charged Spark",
+   "target": "spark_bolt",
+   "power": 1.25,
+   "manaCost": 2,
+   "text": "Spark Bolt: 125% power, +2 mana."
+  },
+  {
+   "id": "tamer_warden_v",
+   "displayName": "Rebound Ward",
+   "target": "passive",
+   "passiveTaken": 0.8,
+   "passiveReflect": 0.2,
+   "text": "Passive: take 80% damage, send 20% back."
+  },
+  {
+   "id": "tamer_scholar_v",
+   "displayName": "Vital Spark",
+   "target": "spark_bolt",
+   "power": 0.85,
+   "healOnHit": 0.5,
+   "text": "Spark Bolt heals you for half the hit."
+  },
+  {
+   "id": "tamer_commander_v",
+   "displayName": "Rally Bloom",
+   "target": "healing_bloom",
+   "power": 1.3,
+   "text": "Healing Bloom heals 30% more."
+  }
+ ]
+}

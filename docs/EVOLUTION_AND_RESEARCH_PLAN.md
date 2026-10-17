@@ -1,4 +1,40 @@
-# Dragon evolution and research: plan (draft for review)
+# Dragon evolution and research: plan and status
+
+## Built so far (2026-10-17)
+
+Everything below is data in `Resources/Data/research.json`, `evolution.json` and `ranks.json` (studies), and is
+`[PROPOSED]`.
+
+- **Paths:** each element has four dragon paths (Offense, Guard, Mystic, Utility), and you have four tamer paths
+  (Assault, Warden, Scholar, Commander).
+  - Each of you may follow **two**.
+  - The names adapt the earlier project's design notes, e.g. Forest: Thornfang, Rootwarden, Lifesong, Trailkeeper.
+- **Three steps per path:**
+  - I (rank F) and III (rank D) give stat bonuses.
+  - II (rank E) unlocks a **spell variant**: heavy burst, healing attack, counter guard or mending.
+  - You switch a variant on yourself; it never turns on by itself.
+  - Steps cost research points and the path's material, and need Academy studies (II: 1 study, III: 2 studies).
+- **Research points:** 1 per 150 XP, plus quest rewards (`rewardResearch`) and rifts later. Old saves get their
+  points back-filled from XP.
+- **Studies:** Forest Studies I (F), Dragon Lore II (E, also needed for E → D) and Dragon Lore III (D, also needed
+  for D → C).
+- **Respec ("fresh start"):** costs 60 coins at the Academy, resets one side and refunds the research points
+  (materials are not refunded).
+- **Life stages:** Hatchling (F), Fledgling (E–D), Juvenile (C–B), Young adult (A) and Adult (S). Each stage
+  scales the size, wings, tail and crest.
+  - On promotion, an **evolution ceremony** plays at the Hatching Nest.
+  - A **battle form** makes the dragon bigger while it fights and returns it to companion size afterwards. It's
+    presentation only; the collider and NavMesh agent stay the same.
+- **Academy panel:** rebuilt as a research tree with Studies, Dragon paths and Tamer paths tabs.
+- **Code:**
+  - rules: `ResearchService`, `EvolutionService` (pure C#);
+  - session wiring: `GameSession.Research.cs`;
+  - UI: `UI/AcademyPanel.cs`;
+  - tests: `Tests/EditMode/ResearchTests.cs` and the autotest step in `Testing/AutoTest.Research.cs`.
+- **Still to do:** tiers C/B/A/S, bond gates, combo skills, the adult ride form, and rebalancing path materials
+  per element once every isle's materials are merged.
+
+## Original plan (draft for review)
 
 Status: **design proposal**. Everything not already in the brief (`DESIGN_CONTEXT_v3.1.txt` §5–§6) is `[PROPOSED]` and
 will live in editable JSON data, not code. The two earlier projects were read for *ideas only*. No code or movement
