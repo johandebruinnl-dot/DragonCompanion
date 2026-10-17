@@ -157,7 +157,7 @@ namespace DragonCompanion
         public float LocalHeight(Vector2 p)
         {
             foreach (var b in Bridges)
-                if (OnBridge(b, p, 0f, out float t) && !InsideLand(p, 0.6f)) return Mathf.Lerp(b.HA, b.HB, t) + 0.12f;
+                if (OnBridge(b, p, 0f, out float t) && !InsideLand(p, 0.6f)) return Mathf.Lerp(b.HA, b.HB, t) + 0.12f - BridgeSag(b, t);
             float h = Ground(p, true);
             foreach (var r in Ramps)
             {
@@ -239,6 +239,9 @@ namespace DragonCompanion
             }
             return false;
         }
+
+        /// <summary>How far a bridge deck dips below the straight line between its ends at t (0..1).</summary>
+        public static float BridgeSag(BridgeSeg b, float t) => Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI) * Mathf.Min(0.6f, (b.B - b.A).magnitude * 0.025f);
 
         static bool OnBridge(BridgeSeg b, Vector2 p, float margin, out float t)
         {

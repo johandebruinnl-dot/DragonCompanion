@@ -1,0 +1,255 @@
+{
+  "_status": "Air Isle, built from the Forest Isle template. Four floating landmasses joined by bridges, layout coordinates, area names, creature names, stats, abilities, the guide NPC (Skyherd Lark), quest text, items (Sky Lily, Windstone, Feather Quartz, Skywatcher's Plume) and rewards are [PROPOSED]. The Skywatcher as the isle guardian and its guardianId are [PROPOSED]; it is not yet a rank gate in ranks.json. Rank band A and slot 8 are the [PROPOSED] template values. Terrace heights are added to their landmass's baseHeight (main isle base 3 m). Children's mode: creatures are calmed, never hurt.",
+  "isle": {
+    "id": "air_isle",
+    "element": "Air",
+    "displayName": "Air Isle",
+    "subtitle": "Floating gardens on the wind",
+    "rankBand": "A",
+    "minRank": "A",
+    "unlockQuest": "",
+    "slot": 8,
+    "seed": 81,
+    "size": 1.0,
+    "kit": "Air",
+    "landmasses": [
+      { "id": "south", "x": 0, "z": -50, "baseHeight": 0, "noise": 0.1, "depth": 26,
+        "lobes": [ { "x": 0, "z": 0, "r": 22 }, { "x": 13, "z": -6, "r": 14 }, { "x": -13, "z": -4, "r": 14 } ] },
+      { "id": "main", "x": 0, "z": 22, "baseHeight": 3, "noise": 0.1, "depth": 42,
+        "lobes": [ { "x": 0, "z": 0, "r": 35 }, { "x": -20, "z": 11, "r": 22 }, { "x": 20, "z": 9, "r": 22 }, { "x": 0, "z": 22, "r": 20 } ] },
+      { "id": "west", "x": -54, "z": -16, "baseHeight": 1.5, "noise": 0.12, "depth": 22,
+        "lobes": [ { "x": 0, "z": 0, "r": 15 }, { "x": -4, "z": 8, "r": 11 } ] },
+      { "id": "east", "x": 54, "z": -12, "baseHeight": 2, "noise": 0.12, "depth": 22,
+        "lobes": [ { "x": 0, "z": 0, "r": 15 }, { "x": 5, "z": -7, "r": 11 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": 0, "z": 30, "radius": 25, "height": 4.5, "noise": 0.07, "seed": 6, "cliff": 1.8 },
+      { "id": "sanctum", "x": 0, "z": 38, "radius": 11.5, "height": 9.0, "noise": 0.05, "seed": 10, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": 10, "z0": 1, "x1": 2, "z1": 12, "width": 4.5 },
+      { "x0": 16.9, "z0": 31.8, "x1": 6.4, "z1": 39.1, "width": 4.2 }
+    ],
+    "bridges": [
+      { "x0": 0, "z0": -31, "x1": 0, "z1": -10, "width": 3.6, "style": "stone" },
+      { "x0": -26.6, "z0": 4.3, "x1": -45, "z1": -8.7, "width": 3.2, "style": "planks" },
+      { "x0": 27, "z0": 5, "x1": 44, "z1": -6, "width": 3.2, "style": "planks" }
+    ],
+    "flats": [],
+    "paths": [
+      { "width": 3.2, "points": [ 0, -43, 0, -37, 0, -32 ] },
+      { "width": 3.2, "points": [ 0, -9, 3, -5, 7, -2, 10, 1, 2, 12, 8, 21, 16.9, 31.8, 6.4, 39.1 ] },
+      { "width": 2.6, "points": [ 0, -37, 10, -42, 16, -50 ] },
+      { "width": 2.4, "points": [ 3, -5, -6, -4, -16, -1, -26, 3.5 ] },
+      { "width": 2.4, "points": [ 7, -2, 16, 0, 26, 4.5 ] },
+      { "width": 2.4, "points": [ -46, -9.5, -50, -12, -53, -13 ] },
+      { "width": 2.4, "points": [ 45, -7, 50, -10, 53, -11 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Breezy Shores", "rank": "A", "x": 0, "z": -36, "radius": 30,
+        "spawns": [
+          { "enemy": "cloud_fox", "count": 2, "x": -12, "z": -40, "radius": 3 },
+          { "enemy": "wind_sprite", "count": 3, "x": -20, "z": 0, "radius": 3 },
+          { "enemy": "sky_ray", "count": 2, "x": 20, "z": 5, "radius": 3 },
+          { "enemy": "cloud_fox", "count": 3, "x": -54, "z": -8, "radius": 3 },
+          { "enemy": "wind_sprite", "count": 2, "x": 52, "z": -16, "radius": 3 }
+        ] },
+      { "id": "heartland", "displayName": "Windswept Terrace", "rank": "A", "x": 0, "z": 24, "radius": 22,
+        "unlock": { "quest": "ai_02_lilies", "hint": "A spinning wall of wind blocks the ramp. Skyherd Lark can ask the breeze to rest." },
+        "barriers": [ { "x": 10.59, "z": 0.19, "yaw": -36.0, "width": 6.5, "style": "wind" } ],
+        "spawns": [
+          { "enemy": "sky_ray", "count": 2, "x": -14, "z": 20, "radius": 3 },
+          { "enemy": "cloud_fox", "count": 2, "x": 12, "z": 20, "radius": 3 },
+          { "enemy": "wind_sprite", "count": 2, "x": -18, "z": 34, "radius": 2.5 }
+        ] },
+      { "id": "sanctum", "displayName": "Skywatch Perch", "rank": "A", "x": 0, "z": 38, "radius": 11,
+        "unlock": { "quest": "ai_04_quartz", "hint": "A whirlwind guards the perch. Bring Feather Quartz so Lark can calm it." },
+        "barriers": [ { "x": 17.72, "z": 31.23, "yaw": -55.2, "width": 6, "style": "wind" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "sky_lily", "count": 5, "area": "outskirts" },
+      { "item": "sky_lily", "count": 4, "x": -52, "z": -14, "radius": 9 },
+      { "item": "windstone", "count": 5, "area": "heartland" },
+      { "item": "feather_quartz", "count": 4, "area": "heartland" },
+      { "item": "feather_quartz", "count": 2, "x": 55, "z": -14, "radius": 7 }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 0, "z": -52, "yaw": 0 },
+    "points": [
+      { "id": "chime_tower", "label": "Windchime Tower", "icon": "Air", "x": 56, "z": -12 },
+      { "id": "lily_garden", "label": "Sky Lily Garden", "icon": "flower", "x": -55, "z": -15 },
+      { "id": "great_pinwheel", "label": "The Great Pinwheel", "icon": "Air", "x": 15, "z": -55 },
+      { "id": "feather_stones", "label": "Feather Stones", "icon": "Air", "x": -28, "z": 22 }
+    ],
+    "npcs": [ { "npc": "skyherd_lark", "outfit": "Guide", "x": 5.5, "z": -47.5, "yaw": -129, "top": "#7FB8E8", "trim": "#FFFFFF", "hair": "#E8D8B0", "accent": "#BFE6FF" } ],
+    "boss": { "enemy": "skywatcher", "x": 0, "z": 38, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#FFF4E0", "sunIntensity": 1.6, "sunPitch": 50, "sunYaw": -62,
+      "ambientSky": "#A0C6F2", "ambientEquator": "#D0E0F0", "ambientGround": "#86AC8E",
+      "terminator": "#FFB890", "haze": "#B6D4F2", "fogSun": "#FFF0D8", "fogDensity": 0.0034,
+      "skyZenith": "#2C7AD6", "skyHorizon": "#C6E2FF", "skyWarm": "#FFE6CC", "skyGround": "#98C4EE",
+      "cloud": "#FFFFFF", "cloudShade": "#B2CAEC", "cloudCover": 0.56, "veil": "#DCE8F6"
+    },
+    "audio": { "ambience": "amb_meadow", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "cloud_fox", "displayName": "Cloud Fox", "element": "Air", "rank": "A",
+      "summary": "A fluffy white fox with a tail like a cloud. It rides little gusts and dashes about on the breeze.",
+      "bodyPlan": "Quadruped", "size": 1.0,
+      "look": { "primary": "#F6F9FF", "secondary": "#5E9CE6", "belly": "#FFFFFF", "accent": "#9CCBFF", "eye": "#2A56B0",
+                "features": [ "fluffyTail", "longSnout" ], "bodyLength": 1.0, "bodyWidth": 0.95, "headSize": 1.12, "legLength": 1.0, "tailLength": 1.5, "earSize": 1.35 },
+      "stats": { "health": 62, "power": 8, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 4.0 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "fox_nip", "abilities": [ "gust_dash" ],
+      "xpReward": 130, "respawnSeconds": 25,
+      "drops": [ { "item": "sky_lily", "chance": 0.4, "min": 1, "max": 1 }, { "item": "windstone", "chance": 0.2, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "wind_sprite", "displayName": "Wind Sprite", "element": "Air", "rank": "A",
+      "summary": "A giggly puff of breeze with soft feather wings. It spins tiny whirlwinds for fun.",
+      "bodyPlan": "Flyer", "size": 0.95,
+      "look": { "primary": "#9CCFFF", "secondary": "#6AA8F0", "belly": "#FFFFFF", "accent": "#FF9ED2", "eye": "#24509E", "glow": "#BFE6FF",
+                "features": [ "featherWings" ], "headSize": 1.15, "tailLength": 1.2 },
+      "stats": { "health": 46, "power": 9, "defense": 3, "mana": 0, "stamina": 100, "moveSpeed": 3.6 },
+      "aggroRadius": 7.5, "leashRadius": 14.0, "attackAbility": "breeze_dart", "abilities": [ "sprite_whirl" ],
+      "xpReward": 130, "respawnSeconds": 25,
+      "drops": [ { "item": "feather_quartz", "chance": 0.2, "min": 1, "max": 1 }, { "item": "sky_lily", "chance": 0.3, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "sky_ray", "displayName": "Sky Ray", "element": "Air", "rank": "A",
+      "summary": "A gentle ray that glides low over the grass like a kite. It sweeps in long, smooth swoops.",
+      "bodyPlan": "Flyer", "size": 1.25,
+      "look": { "primary": "#6CB6EA", "secondary": "#4A8ECC", "belly": "#EAF6FF", "accent": "#FFFFFF", "eye": "#2B4A6A", "pattern": "spots",
+                "features": [ "ray", "lowHover" ], "bodyLength": 1.1, "bodyWidth": 1.45, "headSize": 1.1, "tailLength": 1.7 },
+      "stats": { "health": 70, "power": 9, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 3.0 },
+      "aggroRadius": 6.5, "leashRadius": 13.0, "attackAbility": "ray_bump", "abilities": [ "glide_sweep" ],
+      "xpReward": 150, "respawnSeconds": 30,
+      "drops": [ { "item": "windstone", "chance": 0.5, "min": 1, "max": 1 }, { "item": "feather_quartz", "chance": 0.25, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "skywatcher", "displayName": "Skywatcher", "element": "Air", "rank": "A",
+      "summary": "The great white owl who watches over Air Isle. It knows every wind that blows.",
+      "bodyPlan": "Flyer", "size": 2.6, "isBoss": true, "guardianId": "skywatcher",
+      "calmLine": "fluffs up its feathers and hoots softly. The winds of Air Isle hum a gentle tune!",
+      "look": { "primary": "#F4F6FC", "secondary": "#9AB6DC", "belly": "#FFFFFF", "accent": "#F2C24A", "eye": "#3A8DE0", "glow": "#9FE0FF",
+                "features": [ "featherWings", "beak", "glowEyes" ], "bodyWidth": 1.2, "bodyLength": 1.05, "headSize": 1.25, "tailLength": 1.1 },
+      "stats": { "health": 480, "power": 8, "defense": 3, "mana": 0, "stamina": 100, "moveSpeed": 2.4 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "talon_swipe", "abilities": [ "gust_push" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "talon_swipe", "gust_push" ] },
+        { "hpBelow": 0.66, "abilities": [ "talon_swipe", "gust_push", "feather_volley" ], "banner": "Feathers fly! Watch for the glowing circles!", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "talon_swipe", "feather_volley", "gust_push" ], "hazard": "tornado", "hazardEvery": 5, "banner": "It rises on a whirlwind! Little tornadoes spin across the perch!", "speedMultiplier": 1.25 }
+      ],
+      "xpReward": 1500, "respawnSeconds": 99999,
+      "drops": [ { "item": "feather_quartz", "chance": 1.0, "min": 2, "max": 3 }, { "item": "windstone", "chance": 1.0, "min": 2, "max": 2 } ]
+    }
+  ],
+  "abilities": [
+    { "id": "fox_nip", "displayName": "Fluffy Nip", "element": "Air", "kind": "Melee", "power": 8, "cooldown": 1.4, "range": 1.2, "windup": 0.35, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A quick, fluffy nip." },
+    { "id": "gust_dash", "displayName": "Gust Dash", "element": "Air", "kind": "Line", "power": 11, "cooldown": 6.5, "range": 6, "width": 1.6, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "It crouches, then zips forward on a gust. Step aside!" },
+    { "id": "breeze_dart", "displayName": "Breeze Dart", "element": "Air", "kind": "Projectile", "power": 8, "cooldown": 2.2, "range": 7.5, "windup": 0.5, "radius": 0.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 10, "icon": "Air", "description": "A little ball of wind." },
+    { "id": "sprite_whirl", "displayName": "Whirl", "element": "Air", "kind": "Knockback", "power": 9, "cooldown": 8, "range": 0, "windup": 0.9, "radius": 3.0, "knockback": 3.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "It spins a tiny whirlwind that pushes everyone back." },
+    { "id": "ray_bump", "displayName": "Glide Bump", "element": "Air", "kind": "Melee", "power": 9, "cooldown": 1.7, "range": 1.4, "windup": 0.5, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "A soft, swooping bump." },
+    { "id": "glide_sweep", "displayName": "Glide Sweep", "element": "Air", "kind": "Line", "power": 12, "cooldown": 7, "range": 7, "width": 2.2, "windup": 1.1, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "It swoops low in a long, straight line." },
+    { "id": "talon_swipe", "displayName": "Talon Swipe", "element": "Air", "kind": "Melee", "power": 13, "cooldown": 1.8, "range": 2.6, "windup": 0.7, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "A big feathery swipe." },
+    { "id": "gust_push", "displayName": "Great Gust", "element": "Air", "kind": "Knockback", "power": 12, "cooldown": 8, "range": 0, "windup": 1.2, "radius": 5.0, "knockback": 4.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "It beats its great wings and a gust pushes everyone back." },
+    { "id": "feather_volley", "displayName": "Feather Volley", "element": "Air", "kind": "MultiArea", "power": 12, "cooldown": 8, "range": 13, "windup": 1.3, "radius": 1.6, "count": 5, "spread": 5.0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "Glowing feathers float down in circles." },
+    { "id": "tornado", "displayName": "Little Tornadoes", "element": "Air", "kind": "MultiArea", "power": 11, "cooldown": 6, "range": 14, "windup": 1.5, "radius": 2.2, "count": 3, "spread": 3.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Air", "description": "Little tornadoes spin up. Step out of the circles!" }
+  ],
+  "items": [
+    { "id": "sky_lily", "displayName": "Sky Lily", "description": "A pale blue lily that grows only where the wind sings.", "type": "Material", "element": "Air", "rarity": "Common", "stackLimit": 20, "value": 10, "icon": "flower", "node": "bloom", "nodeColor": "#DCEAFF", "nodeGlow": "#FFE6A0" },
+    { "id": "windstone", "displayName": "Windstone", "description": "A smooth white stone with a little breeze swirling inside. Hold it to your ear!", "type": "Material", "element": "Air", "rarity": "Uncommon", "stackLimit": 20, "value": 18, "icon": "Air", "node": "ore", "nodeColor": "#9ED6F2", "nodeGlow": "#E2F8FF" },
+    { "id": "feather_quartz", "displayName": "Feather Quartz", "description": "Light as a feather and clear as the sky. It floats a little if you let go.", "type": "Material", "element": "Air", "rarity": "Uncommon", "stackLimit": 20, "value": 20, "icon": "gem", "node": "crystal", "nodeColor": "#F6D6F0", "nodeGlow": "#FFFFFF" },
+    { "id": "skywatcher_plume", "displayName": "Skywatcher's Plume", "description": "A shimmering white feather from the Skywatcher. It never touches the ground.", "type": "Material", "element": "Air", "rarity": "Rare", "stackLimit": 20, "value": 80, "icon": "star" }
+  ],
+  "npcs": [
+    { "id": "skyherd_lark", "displayName": "Skyherd Lark", "role": "Air Isle Guide", "voicePitch": 1.25, "idleDialogue": "lark_idle" }
+  ],
+  "quests": [
+    { "id": "ai_01_arrive", "title": "Hello, Air Isle!", "category": "Story", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "Meet Skyherd Lark by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "ai_02_lilies",
+      "prereqZone": "air_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "skyherd_lark", "count": 1, "text": "Talk to Skyherd Lark", "dialogue": "lark_intro" } ],
+      "rewardXp": 120, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0 },
+    { "id": "ai_02_lilies", "title": "Flowers on the Wind", "category": "Story", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "Help Skyherd Lark: pick Sky Lilies and calm the over-blown creatures of the Breezy Shores.",
+      "startDialogue": "lark_request", "completeDialogue": "lark_request_done", "turnInNpc": "skyherd_lark", "next": "ai_03_terrace",
+      "objectives": [
+        { "type": "Gather", "target": "sky_lily", "count": 4, "text": "Pick Sky Lilies", "location": "air_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:air_isle", "count": 4, "text": "Calm over-blown creatures on Air Isle" } ],
+      "rewardXp": 480, "rewardCoins": 120, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ai_03_terrace", "title": "The Windswept Terrace", "category": "Story", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "The wind wall has settled! Climb up to the Windswept Terrace.",
+      "startDialogue": "lark_terrace", "completeDialogue": "lark_terrace_done", "turnInNpc": "skyherd_lark", "next": "ai_04_quartz",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore the Windswept Terrace", "location": "air_isle:heartland" },
+        { "type": "Gather", "target": "windstone", "count": 3, "text": "Collect Windstones", "location": "air_isle:heartland" },
+        { "type": "Defeat", "target": "sky_ray", "count": 2, "text": "Calm Sky Rays" } ],
+      "rewardXp": 640, "rewardCoins": 140, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ai_04_quartz", "title": "Feathers and Quartz", "category": "Story", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "Chase the mist away by exploring the floating isles, and bring Skyherd Lark two Feather Quartz.",
+      "startDialogue": "lark_quartz", "completeDialogue": "lark_quartz_done", "turnInNpc": "skyherd_lark", "next": "ai_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "air_isle", "count": 60, "text": "Explore Air Isle" },
+        { "type": "Deliver", "target": "feather_quartz", "count": 2, "text": "Bring Skyherd Lark 2 Feather Quartz" } ],
+      "rewardXp": 600, "rewardCoins": 160, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "ai_05_guardian", "title": "The Skywatcher", "category": "Story", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "The Skywatcher is in a terrible flap. Calm it on the Skywatch Perch at the top of the isle.",
+      "startDialogue": "lark_guardian", "completeDialogue": "lark_guardian_done", "turnInNpc": "skyherd_lark", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "skywatcher", "count": 1, "text": "Calm the Skywatcher", "location": "air_isle:boss_arena" } ],
+      "rewardXp": 1200, "rewardCoins": 320, "rewardItems": [ { "item": "skywatcher_plume", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "ai_s1_foxes", "title": "Cloud Fox Chase", "category": "Side", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "The Cloud Foxes keep blowing Lark's washing off the line. Calm a few of them.",
+      "startDialogue": "lark_foxes", "completeDialogue": "lark_foxes_done", "turnInNpc": "skyherd_lark", "next": "",
+      "prereqQuests": [ "ai_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "cloud_fox", "count": 3, "text": "Calm Cloud Foxes" } ],
+      "rewardXp": 320, "rewardCoins": 90, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "ai_s2_chimes", "title": "Garlands for the Chimes", "category": "Side", "giver": "skyherd_lark", "zone": "air_isle",
+      "summary": "Lark hangs flower garlands on the Windchime Tower. Bring four Sky Lilies.",
+      "startDialogue": "lark_chimes", "completeDialogue": "lark_chimes_done", "turnInNpc": "skyherd_lark", "next": "",
+      "prereqQuests": [ "ai_02_lilies" ],
+      "objectives": [ { "type": "Deliver", "target": "sky_lily", "count": 4, "text": "Bring Skyherd Lark 4 Sky Lilies" } ],
+      "rewardXp": 280, "rewardCoins": 100, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "lark_intro", "lines": [
+      { "speaker": "skyherd_lark", "text": "Hello up there, I mean down there! Welcome to Air Isle. I'm Lark, and I herd the clouds." },
+      { "speaker": "skyherd_lark", "text": "Our isle is lots of little islands floating together. The bridges sway a bit, but they're very safe." },
+      { "speaker": "dragon", "text": "*happy flutter*" },
+      { "speaker": "skyherd_lark", "text": "{dragon} likes the breeze! The mist hides most of the isles, but it clears wherever you walk." } ], "choices": [] },
+    { "id": "lark_request", "lines": [
+      { "speaker": "skyherd_lark", "text": "The winds got all tangled up and now the creatures are in a flap. They zoom about and bump into everything!" },
+      { "speaker": "skyherd_lark", "text": "Could you calm a few of them? And pick some Sky Lilies on the Breezy Shores, please. Their smell calms the wind." } ], "choices": [] },
+    { "id": "lark_request_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "Mmm, Sky Lilies! Listen... the wind wall on the big ramp is going quiet." },
+      { "speaker": "skyherd_lark", "text": "The Windswept Terrace is open. Cross the stone bridge to the big isle and climb up!" } ], "choices": [] },
+    { "id": "lark_terrace", "lines": [
+      { "speaker": "skyherd_lark", "text": "Up on the terrace the Sky Rays glide about like kites. Gentle ones, mostly." },
+      { "speaker": "skyherd_lark", "text": "Bring me three Windstones and calm two Sky Rays. Hold a Windstone to your ear. It whistles!" } ], "choices": [] },
+    { "id": "lark_terrace_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "Hear that little whistle? Perfect Windstones. Thank you, {player}!" } ], "choices": [] },
+    { "id": "lark_quartz", "lines": [
+      { "speaker": "skyherd_lark", "text": "The Skywatcher lives on the perch at the very top, behind a spinning whirlwind." },
+      { "speaker": "skyherd_lark", "text": "Explore the floating isles, the little ones too, and bring me two Feather Quartz. Then I can calm the whirlwind." } ], "choices": [] },
+    { "id": "lark_quartz_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "Whoosh... the whirlwind is resting. The way to the Skywatch Perch is open!" } ], "choices": [] },
+    { "id": "lark_guardian", "lines": [
+      { "speaker": "skyherd_lark", "text": "The Skywatcher keeps all the winds in order, but now they've tangled round it and it's in a terrible flap." },
+      { "speaker": "skyherd_lark", "text": "When it beats its wings, a gust pushes you back. Watch for glowing circles and step out of them. You and {dragon} can do it!" } ], "choices": [] },
+    { "id": "lark_guardian_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "You calmed the Skywatcher! Listen to the chimes. The whole sky is singing." },
+      { "speaker": "skyherd_lark", "text": "Fly home and tell Master Rowan. You two are true friends of the wind!" },
+      { "speaker": "dragon", "text": "*proud little roar*" } ], "choices": [] },
+    { "id": "lark_foxes", "lines": [
+      { "speaker": "skyherd_lark", "text": "Those Cloud Foxes keep blowing my washing away! When one crouches low, it's about to dash, so hop aside." } ], "choices": [] },
+    { "id": "lark_foxes_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "My socks are safe at last! Here, some treats for {dragon}." } ], "choices": [] },
+    { "id": "lark_chimes", "lines": [
+      { "speaker": "skyherd_lark", "text": "I'm making flower garlands for the Windchime Tower. Could you bring me four Sky Lilies?" } ], "choices": [] },
+    { "id": "lark_chimes_done", "lines": [
+      { "speaker": "skyherd_lark", "text": "The chimes smell like flowers now. Ting, ting! Thank you!" } ], "choices": [] },
+    { "id": "lark_idle", "lines": [
+      { "speaker": "skyherd_lark", "text": "Walk across the bridges to clear the mist on every little isle. Your map (M) shows them all." } ], "choices": [] }
+  ],
+  "shops": []
+}
