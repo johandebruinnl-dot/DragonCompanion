@@ -1,0 +1,255 @@
+{
+  "_status": "Ghost Isle (slot 4). The design brief fixes the element, the black-violet spectral woods, mist, moonlit structures, glowing runes, the child-appropriate tone and the guardian name Veil Keeper (itself [PROPOSED] in the brief). Layout coordinates, area names, creature names, stats, abilities, the guide NPC, quest text, items, rewards and the D rank band are [PROPOSED]. The Veil Keeper is not wired into ranks.json as a rank gate yet. Children's mode: creatures are calmed, never hurt; the isle is cosy-spooky (lanterns, glowing spirits, moonlight), with no graves or skulls.",
+  "isle": {
+    "id": "ghost_isle",
+    "element": "Ghost",
+    "displayName": "Ghost Isle",
+    "subtitle": "Lantern-lit woods under a gentle moon",
+    "rankBand": "D",
+    "minRank": "D",
+    "unlockQuest": "",
+    "slot": 4,
+    "seed": 41,
+    "size": 1.0,
+    "kit": "Ghost",
+    "landmasses": [
+      { "id": "main", "x": 0, "z": 0, "baseHeight": 0, "noise": 0.14, "depth": 36,
+        "lobes": [ { "x": 2, "z": 2, "r": 48 }, { "x": -32, "z": -24, "r": 26 }, { "x": 30, "z": -24, "r": 26 }, { "x": 0, "z": -40, "r": 24 }, { "x": -28, "z": 28, "r": 24 }, { "x": 32, "z": 26, "r": 22 } ] }
+    ],
+    "terraces": [
+      { "id": "heartland", "x": 4, "z": 14, "radius": 28, "height": 4.5, "noise": 0.08, "seed": 5, "cliff": 1.8 },
+      { "id": "sanctum", "x": 10, "z": 22, "radius": 12, "height": 9.0, "noise": 0.06, "seed": 9, "cliff": 1.8 }
+    ],
+    "ramps": [
+      { "x0": -7.46, "z0": -17.48, "x1": -3.36, "z1": -6.2, "width": 4.5 },
+      { "x0": -4.15, "z0": 7.85, "x1": 4.34, "z1": 16.34, "width": 4.2 }
+    ],
+    "bridges": [],
+    "flats": [],
+    "paths": [
+      { "width": 3.2, "points": [ 0, -43, -4, -33, -9.5, -23.1, -7.46, -17.48, -3.36, -6.2, -6.6, 1.8, -4.15, 7.85, 4.34, 16.34 ] },
+      { "width": 2.6, "points": [ -4, -33, -16, -30, -25, -25.5, -30, -22 ] },
+      { "width": 2.6, "points": [ -1, -38, 9, -35, 19, -29, 27, -23 ] },
+      { "width": 2.4, "points": [ -6.6, 1.8, -11.5, 9, -13.5, 16, -14, 19.5 ] },
+      { "width": 2.4, "points": [ -3.36, -6.2, 5, -4.5, 12, -1, 17.5, 2.5 ] }
+    ],
+    "areas": [
+      { "id": "outskirts", "displayName": "Glimmerwood Outskirts", "rank": "D", "x": 0, "z": -28, "radius": 34,
+        "spawns": [
+          { "enemy": "lantern_wisp", "count": 3, "x": -24, "z": -32, "radius": 5 },
+          { "enemy": "spectral_fox", "count": 2, "x": 22, "z": -36, "radius": 4 },
+          { "enemy": "lantern_wisp", "count": 2, "x": 27, "z": -11, "radius": 4 },
+          { "enemy": "shade_bat", "count": 2, "x": -34, "z": -4, "radius": 4 }
+        ] },
+      { "id": "heartland", "displayName": "Moonlit Heartland", "rank": "D", "x": 2, "z": 12, "radius": 24,
+        "unlock": { "quest": "gi_02_lanterns", "hint": "A shimmering spirit veil hangs over the old stairs. Lamplighter Lune knows how to thin it." },
+        "barriers": [ { "x": -5.82, "z": -12.97, "yaw": 20.0, "width": 6.5, "style": "veil" } ],
+        "spawns": [
+          { "enemy": "shade_bat", "count": 3, "x": -7, "z": 25, "radius": 4 },
+          { "enemy": "spectral_fox", "count": 2, "x": 16, "z": -3, "radius": 4 },
+          { "enemy": "lantern_wisp", "count": 2, "x": -15, "z": 4, "radius": 4 }
+        ] },
+      { "id": "sanctum", "displayName": "Veil Sanctum", "rank": "D", "x": 10, "z": 22, "radius": 11,
+        "unlock": { "quest": "gi_04_veil", "hint": "A deep violet veil seals the Sanctum. Explore the isle and bring Lune three drops of Wisp Essence." },
+        "barriers": [ { "x": -0.75, "z": 11.25, "yaw": 45.0, "width": 6.2, "style": "veil_deep" } ],
+        "spawns": [] }
+    ],
+    "gather": [
+      { "item": "spirit_bloom", "count": 6, "area": "outskirts" },
+      { "item": "wisp_essence", "count": 4, "area": "outskirts" },
+      { "item": "shadow_quartz", "count": 5, "area": "heartland" },
+      { "item": "wisp_essence", "count": 3, "area": "heartland" }
+    ],
+    "arrival": { "id": "arrival", "label": "", "x": 0, "z": -50, "yaw": 0 },
+    "points": [
+      { "id": "lantern_hollow", "label": "Lantern Hollow", "icon": "Ghost", "x": -36, "z": -18 },
+      { "id": "moonlit_pool", "label": "Moonlit Pool", "icon": "Ghost", "x": 34, "z": -16 },
+      { "id": "moon_arches", "label": "Old Moon Arches", "icon": "star", "x": -16, "z": 24 },
+      { "id": "whisper_willow", "label": "Whisper Willow", "icon": "leaf", "x": 22, "z": 5 }
+    ],
+    "npcs": [ { "npc": "lamplighter_lune", "outfit": "Guide", "x": 5.5, "z": -45.5, "yaw": -120, "top": "#4B3A86", "trim": "#8FF3E6", "hair": "#E8E2FA", "accent": "#FFD27A" } ],
+    "boss": { "enemy": "veil_keeper", "x": 10, "z": 22, "arenaRadius": 7.5, "area": "sanctum" },
+    "atmosphere": {
+      "sun": "#F6F4FF", "sunIntensity": 1.3, "sunPitch": 48, "sunYaw": -50,
+      "ambientSky": "#B6B2D6", "ambientEquator": "#9CA4C0", "ambientGround": "#6E6A80",
+      "terminator": "#C8A0FF", "haze": "#7672AA", "fogSun": "#B8C6FF", "fogDensity": 0.0052,
+      "skyZenith": "#27245E", "skyHorizon": "#867AC4", "skyWarm": "#D4B8FF", "skyGround": "#484086",
+      "cloud": "#CCC6F2", "cloudShade": "#685CA0", "cloudCover": 0.36, "veil": "#9C90D0"
+    },
+    "audio": { "ambience": "amb_glade", "music": "" }
+  },
+  "enemies": [
+    {
+      "id": "lantern_wisp", "displayName": "Lantern Wisp", "element": "Ghost", "rank": "D",
+      "summary": "A little floating spirit that carries its own lantern everywhere. Flickers bright when it's startled.",
+      "bodyPlan": "Flyer", "size": 0.9,
+      "look": { "primary": "#C4F4EE", "secondary": "#86D8D0", "belly": "#F4FFFC", "accent": "#FFD27A", "eye": "#253456", "glow": "#FFD98A",
+                "features": [ "wisp" ], "headSize": 1.18, "bodyLength": 0.9, "tailLength": 1.25 },
+      "stats": { "health": 80, "power": 10, "defense": 4, "mana": 0, "stamina": 100, "moveSpeed": 3.0 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "wisp_spark", "abilities": [ "lantern_flash" ],
+      "xpReward": 55, "respawnSeconds": 25,
+      "drops": [ { "item": "wisp_essence", "chance": 0.45, "min": 1, "max": 1 }, { "item": "spirit_bloom", "chance": 0.2, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "spectral_fox", "displayName": "Spectral Fox", "element": "Ghost", "rank": "D",
+      "summary": "A pale, glowing fox that loves hide-and-seek. When it's grumpy it dashes in a straight line.",
+      "bodyPlan": "Quadruped", "size": 1.05,
+      "look": { "primary": "#DCCBF7", "secondary": "#A68ADB", "belly": "#FBF8FF", "accent": "#8FF3E6", "eye": "#33265A", "glow": "#C7A6FF",
+                "features": [ "fluffyTail" ], "bodyLength": 1.0, "bodyWidth": 0.92, "headSize": 1.12, "legLength": 1.05, "tailLength": 1.55, "earSize": 1.4 },
+      "stats": { "health": 95, "power": 11, "defense": 5, "mana": 0, "stamina": 100, "moveSpeed": 3.6 },
+      "aggroRadius": 6.5, "leashRadius": 14.0, "attackAbility": "fox_nip", "abilities": [ "phantom_dash" ],
+      "xpReward": 60, "respawnSeconds": 25,
+      "drops": [ { "item": "spirit_bloom", "chance": 0.4, "min": 1, "max": 1 }, { "item": "shadow_quartz", "chance": 0.15, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "shade_bat", "displayName": "Shade Bat", "element": "Ghost", "rank": "D",
+      "summary": "A round, fluffy bat with enormous ears. It squeaks wobbly sound waves when it wants to be left alone.",
+      "bodyPlan": "Flyer", "size": 0.85,
+      "look": { "primary": "#7E6AB8", "secondary": "#50407E", "belly": "#E2D6F8", "accent": "#FFD27A", "eye": "#1E1636",
+                "features": [ "batWings" ], "bodyWidth": 1.12, "headSize": 1.22, "earSize": 1.4 },
+      "stats": { "health": 70, "power": 10, "defense": 3, "mana": 0, "stamina": 100, "moveSpeed": 3.4 },
+      "aggroRadius": 7.0, "leashRadius": 14.0, "attackAbility": "bat_flap", "abilities": [ "echo_squeak" ],
+      "xpReward": 55, "respawnSeconds": 25,
+      "drops": [ { "item": "shadow_quartz", "chance": 0.3, "min": 1, "max": 1 }, { "item": "wisp_essence", "chance": 0.2, "min": 1, "max": 1 } ]
+    },
+    {
+      "id": "veil_keeper", "displayName": "Veil Keeper", "element": "Ghost", "rank": "D",
+      "summary": "The gentle guardian of Ghost Isle, a hooded spirit with a moon lantern. Its veil has got all tangled and it's very upset.",
+      "bodyPlan": "Flyer", "size": 2.4, "isBoss": true, "guardianId": "veil_keeper",
+      "calmLine": "lets out a long, sleepy sigh, and its lantern glows warm and golden. Ghost Isle is peaceful again!",
+      "look": { "primary": "#ECE4FF", "secondary": "#7A64C8", "belly": "#FBFAFF", "accent": "#8FF3E6", "eye": "#2A1E4A", "glow": "#B98CFF",
+                "features": [ "wisp" ], "bodyWidth": 1.3, "bodyLength": 1.1, "headSize": 1.12, "tailLength": 1.4 },
+      "stats": { "health": 850, "power": 12, "defense": 6, "mana": 0, "stamina": 100, "moveSpeed": 2.4 },
+      "aggroRadius": 9.0, "leashRadius": 10.0, "attackAbility": "shade_orb", "abilities": [ "shadow_orbs", "veil_sweep" ],
+      "phases": [
+        { "hpBelow": 1.0, "abilities": [ "shade_orb", "shadow_orbs", "veil_sweep" ] },
+        { "hpBelow": 0.66, "abilities": [ "shade_orb", "shadow_orbs", "veil_sweep", "echo_call" ], "summon": "veil_echo", "summonCount": 2, "banner": "Veil Echoes shimmer into the arena! Only one Keeper is real.", "speedMultiplier": 1.1 },
+        { "hpBelow": 0.33, "abilities": [ "shade_orb", "veil_blink", "moon_orbs", "veil_sweep" ], "hazard": "moon_orbs", "hazardEvery": 7, "banner": "The Veil Keeper flickers from place to place!", "speedMultiplier": 1.25 }
+      ],
+      "xpReward": 600, "respawnSeconds": 99999,
+      "drops": [ { "item": "shadow_quartz", "chance": 1.0, "min": 2, "max": 3 }, { "item": "wisp_essence", "chance": 1.0, "min": 2, "max": 2 } ]
+    },
+    {
+      "id": "veil_echo", "displayName": "Veil Echo", "element": "Ghost", "rank": "D", "model": "veil_keeper",
+      "summary": "A shimmering copy of the Veil Keeper. One spark and it pops like a soap bubble.",
+      "bodyPlan": "Flyer", "size": 1.35,
+      "look": { "primary": "#F4F0FF", "secondary": "#9A88D6", "belly": "#FFFFFF", "accent": "#BFFFF6", "eye": "#3A2E66",
+                "features": [ "wisp" ], "bodyWidth": 1.3, "bodyLength": 1.1, "headSize": 1.12, "tailLength": 1.4 },
+      "stats": { "health": 26, "power": 6, "defense": 1, "mana": 0, "stamina": 100, "moveSpeed": 3.0 },
+      "aggroRadius": 12.0, "leashRadius": 12.0, "attackAbility": "echo_orb", "abilities": [],
+      "xpReward": 8, "respawnSeconds": 99999,
+      "drops": []
+    }
+  ],
+  "abilities": [
+    { "id": "wisp_spark", "displayName": "Wisp Spark", "element": "Ghost", "kind": "Projectile", "power": 8, "cooldown": 2.2, "range": 7, "windup": 0.5, "radius": 0.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 9, "icon": "Ghost", "description": "A tiny ball of lantern light." },
+    { "id": "lantern_flash", "displayName": "Lantern Flash", "element": "Ghost", "kind": "AreaAroundSelf", "power": 11, "cooldown": 7, "range": 0, "windup": 1.0, "radius": 2.6, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Its lantern flashes bright all around it. Step back!" },
+    { "id": "fox_nip", "displayName": "Nip", "element": "Ghost", "kind": "Melee", "power": 9, "cooldown": 1.5, "range": 1.3, "windup": 0.4, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A cheeky little nip." },
+    { "id": "phantom_dash", "displayName": "Phantom Dash", "element": "Ghost", "kind": "Line", "power": 13, "cooldown": 7, "range": 6.5, "width": 1.6, "windup": 1.0, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Crouches, then zooms in a straight line. Step to the side!" },
+    { "id": "bat_flap", "displayName": "Wing Flap", "element": "Ghost", "kind": "Melee", "power": 8, "cooldown": 1.6, "range": 1.4, "windup": 0.45, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "bite", "description": "A fluttery bonk with a wing." },
+    { "id": "echo_squeak", "displayName": "Echo Squeak", "element": "Ghost", "kind": "Cone", "power": 12, "cooldown": 7, "range": 4.5, "angle": 60, "windup": 0.9, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Squeaks a wobbly sound wave in front of it." },
+    { "id": "shade_orb", "displayName": "Shade Orb", "element": "Ghost", "kind": "Projectile", "power": 12, "cooldown": 2.0, "range": 9, "windup": 0.6, "radius": 0.7, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 9, "icon": "Ghost", "description": "A slow, glowing orb. Step aside!" },
+    { "id": "shadow_orbs", "displayName": "Shadow Orbs", "element": "Ghost", "kind": "MultiArea", "power": 14, "cooldown": 8, "range": 12, "windup": 1.4, "radius": 1.8, "count": 3, "spread": 3.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Three soft shadow orbs drop onto glowing circles." },
+    { "id": "veil_sweep", "displayName": "Veil Sweep", "element": "Ghost", "kind": "Cone", "power": 14, "cooldown": 7, "range": 5, "angle": 80, "windup": 1.1, "radius": 0, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Sweeps its misty sleeve in front of it." },
+    { "id": "echo_call", "displayName": "Echo Call", "element": "Ghost", "kind": "Summon", "power": 0, "cooldown": 18, "range": 0, "windup": 1.0, "radius": 0, "summon": "veil_echo", "count": 2, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Calls shimmering copies of itself." },
+    { "id": "veil_blink", "displayName": "Veil Blink", "element": "Ghost", "kind": "Knockback", "power": 12, "cooldown": 9, "range": 0, "windup": 1.2, "radius": 5.0, "knockback": 3.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Fades into mist and pops back out, pushing everyone away." },
+    { "id": "moon_orbs", "displayName": "Moon Orbs", "element": "Ghost", "kind": "MultiArea", "power": 13, "cooldown": 9, "range": 14, "windup": 1.5, "radius": 1.7, "count": 5, "spread": 5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 0, "icon": "Ghost", "description": "Moon orbs rain down on five glowing circles." },
+    { "id": "echo_orb", "displayName": "Echo Orb", "element": "Ghost", "kind": "Projectile", "power": 5, "cooldown": 2.6, "range": 7, "windup": 0.6, "radius": 0.5, "manaCost": 0, "staminaCost": 0, "projectileSpeed": 8, "icon": "Ghost", "description": "A wobbly little orb." }
+  ],
+  "items": [
+    { "id": "spirit_bloom", "displayName": "Spirit Bloom", "description": "A pale flower that only opens in moonlight. It hums very softly.", "type": "Material", "element": "Ghost", "rarity": "Common", "stackLimit": 20, "value": 7, "icon": "flower", "node": "bloom", "nodeColor": "#E4D2FF", "nodeGlow": "#8FFFF0" },
+    { "id": "shadow_quartz", "displayName": "Shadow Quartz", "description": "A smooth violet crystal. Hold it up and you see tiny stars inside.", "type": "Material", "element": "Ghost", "rarity": "Uncommon", "stackLimit": 20, "value": 11, "icon": "gem", "node": "crystal", "nodeColor": "#6E50D0", "nodeGlow": "#D2B4FF" },
+    { "id": "wisp_essence", "displayName": "Wisp Essence", "description": "A drifting drop of soft light, left behind by happy wisps.", "type": "Material", "element": "Ghost", "rarity": "Uncommon", "stackLimit": 20, "value": 9, "icon": "mushroom", "node": "mushroom", "nodeColor": "#9FF5E8", "nodeGlow": "#7FFFE6" },
+    { "id": "moon_lantern", "displayName": "Moon Lantern", "description": "A tiny lantern the Veil Keeper gave you. It never runs out of light.", "type": "Material", "element": "Ghost", "rarity": "Rare", "stackLimit": 20, "value": 45, "icon": "star" }
+  ],
+  "npcs": [
+    { "id": "lamplighter_lune", "displayName": "Lamplighter Lune", "role": "Ghost Isle Guide", "voicePitch": 1.15, "idleDialogue": "lune_idle" }
+  ],
+  "quests": [
+    { "id": "gi_01_arrive", "title": "Hello, Ghost Isle!", "category": "Story", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "Meet Lamplighter Lune by the portal.", "startDialogue": "", "completeDialogue": "", "turnInNpc": "", "next": "gi_02_lanterns",
+      "prereqZone": "ghost_isle", "autoStart": true,
+      "objectives": [ { "type": "Talk", "target": "lamplighter_lune", "count": 1, "text": "Talk to Lamplighter Lune", "dialogue": "lune_intro" } ],
+      "rewardXp": 60, "rewardCoins": 20, "rewardItems": [], "rewardBond": 0 },
+    { "id": "gi_02_lanterns", "title": "Lantern Light", "category": "Story", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "Help Lune: pick Spirit Blooms for her lanterns and calm the restless spirits of the Glimmerwood.",
+      "startDialogue": "lune_request", "completeDialogue": "lune_request_done", "turnInNpc": "lamplighter_lune", "next": "gi_03_heart",
+      "objectives": [
+        { "type": "Gather", "target": "spirit_bloom", "count": 4, "text": "Pick Spirit Blooms", "location": "ghost_isle:outskirts" },
+        { "type": "DefeatAny", "target": "zone:ghost_isle", "count": 4, "text": "Calm restless spirits on Ghost Isle" } ],
+      "rewardXp": 200, "rewardCoins": 50, "rewardItems": [ { "item": "healing_tonic", "count": 2 } ], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "gi_03_heart", "title": "The Moonlit Heartland", "category": "Story", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "The veil on the old stairs has faded! Climb up to the Moonlit Heartland.",
+      "startDialogue": "lune_heart", "completeDialogue": "lune_heart_done", "turnInNpc": "lamplighter_lune", "next": "gi_04_veil",
+      "objectives": [
+        { "type": "Explore", "target": "heartland", "count": 1, "text": "Explore the Moonlit Heartland", "location": "ghost_isle:heartland" },
+        { "type": "Gather", "target": "shadow_quartz", "count": 3, "text": "Collect Shadow Quartz", "location": "ghost_isle:heartland" },
+        { "type": "Defeat", "target": "shade_bat", "count": 2, "text": "Calm Shade Bats" } ],
+      "rewardXp": 240, "rewardCoins": 55, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "gi_04_veil", "title": "Thin the Veil", "category": "Story", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "Chase away the mist by exploring Ghost Isle, and bring Lune three drops of Wisp Essence.",
+      "startDialogue": "lune_veil", "completeDialogue": "lune_veil_done", "turnInNpc": "lamplighter_lune", "next": "gi_05_guardian",
+      "objectives": [
+        { "type": "Explore", "target": "ghost_isle", "count": 60, "text": "Explore Ghost Isle" },
+        { "type": "Deliver", "target": "wisp_essence", "count": 3, "text": "Bring Lune 3 Wisp Essence" } ],
+      "rewardXp": 220, "rewardCoins": 60, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 },
+    { "id": "gi_05_guardian", "title": "The Veil Keeper", "category": "Story", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "The Veil Keeper's veil is all tangled and it's very upset. Calm it in the Veil Sanctum at the top of the isle.",
+      "startDialogue": "lune_guardian", "completeDialogue": "lune_guardian_done", "turnInNpc": "lamplighter_lune", "next": "",
+      "objectives": [ { "type": "DefeatGuardian", "target": "veil_keeper", "count": 1, "text": "Calm the Veil Keeper", "location": "ghost_isle:boss_arena" } ],
+      "rewardXp": 450, "rewardCoins": 120, "rewardItems": [ { "item": "moon_lantern", "count": 1 } ], "rewardBond": 10, "rewardResearch": 2 },
+    { "id": "gi_s1_foxes", "title": "Fox Hide-and-Seek", "category": "Side", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "The Spectral Foxes' game of hide-and-seek has got a bit too wild. Calm a few of them down.",
+      "startDialogue": "lune_foxes", "completeDialogue": "lune_foxes_done", "turnInNpc": "lamplighter_lune", "next": "",
+      "prereqQuests": [ "gi_01_arrive" ],
+      "objectives": [ { "type": "Defeat", "target": "spectral_fox", "count": 3, "text": "Calm Spectral Foxes" } ],
+      "rewardXp": 120, "rewardCoins": 35, "rewardItems": [ { "item": "dragon_treat", "count": 3 } ], "rewardBond": 0 },
+    { "id": "gi_s2_quartz", "title": "Star-Lamps", "category": "Side", "giver": "lamplighter_lune", "zone": "ghost_isle",
+      "summary": "Lune is making star-lamps for the little spirits. Bring her four pieces of Shadow Quartz.",
+      "startDialogue": "lune_quartz", "completeDialogue": "lune_quartz_done", "turnInNpc": "lamplighter_lune", "next": "",
+      "prereqQuests": [ "gi_03_heart" ],
+      "objectives": [ { "type": "Deliver", "target": "shadow_quartz", "count": 4, "text": "Bring Lune 4 Shadow Quartz" } ],
+      "rewardXp": 110, "rewardCoins": 40, "rewardItems": [], "rewardBond": 0, "rewardResearch": 1 }
+  ],
+  "dialogues": [
+    { "id": "lune_intro", "lines": [
+      { "speaker": "lamplighter_lune", "text": "Oh, hello! A tamer came through the portal! Welcome to Ghost Isle. I'm Lune, the lamplighter." },
+      { "speaker": "lamplighter_lune", "text": "And this must be {dragon}. Don't worry, little one. The spirits here are shy, not scary." },
+      { "speaker": "dragon", "text": "*curious chirp*" },
+      { "speaker": "lamplighter_lune", "text": "The mist hides the isle until you walk through it. Shall we light the way together?" } ], "choices": [] },
+    { "id": "lune_request", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The spirits are restless tonight, so they're a bit grumpy. Could you and {dragon} calm a few of them?" },
+      { "speaker": "lamplighter_lune", "text": "And please pick me some Spirit Blooms. They glow in my lanterns and help everyone feel safe." } ], "choices": [] },
+    { "id": "lune_request_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "Thank you! Look, the spirit veil on the old stairs is fading." },
+      { "speaker": "lamplighter_lune", "text": "The way up to the Moonlit Heartland is open. Mind the bats. They only want to play!" } ], "choices": [] },
+    { "id": "lune_heart", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The old moon arches stand in the Heartland. Shadow Quartz grows between their stones." },
+      { "speaker": "lamplighter_lune", "text": "Bring me three pieces, and say a gentle hello to the Shade Bats." } ], "choices": [] },
+    { "id": "lune_heart_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "Ooh, they twinkle like tiny night skies. Thank you, {player}!" } ], "choices": [] },
+    { "id": "lune_veil", "lines": [
+      { "speaker": "lamplighter_lune", "text": "At the very top is the Veil Sanctum, where the Veil Keeper lives. A thick veil keeps everyone out." },
+      { "speaker": "lamplighter_lune", "text": "Explore most of the isle and bring me three drops of Wisp Essence. Then I can thin the veil for you." } ], "choices": [] },
+    { "id": "lune_veil_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The veil is thin now. The Veil Keeper is waiting... and I think it's feeling lonely." } ], "choices": [] },
+    { "id": "lune_guardian", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The Veil Keeper looks after every spirit on the isle. Its veil got all tangled, and now it's upset." },
+      { "speaker": "lamplighter_lune", "text": "It makes copies of itself and pops from place to place. Step out of the glowing circles and stay close to {dragon}!" } ], "choices": [] },
+    { "id": "lune_guardian_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "You calmed the Veil Keeper! Listen... the whole isle is humming a lullaby." },
+      { "speaker": "lamplighter_lune", "text": "It left you this Moon Lantern. It will never run out of light." },
+      { "speaker": "dragon", "text": "*happy little hum*" } ], "choices": [] },
+    { "id": "lune_foxes", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The Spectral Foxes love hide-and-seek, but their game got a bit too wild. When one crouches, step aside. It zooms straight ahead!" } ], "choices": [] },
+    { "id": "lune_foxes_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The foxes are curled up and sleepy now. Here, some treats for {dragon}." } ], "choices": [] },
+    { "id": "lune_quartz", "lines": [
+      { "speaker": "lamplighter_lune", "text": "I'm making star-lamps for the little spirits. Could you bring me four pieces of Shadow Quartz?" } ], "choices": [] },
+    { "id": "lune_quartz_done", "lines": [
+      { "speaker": "lamplighter_lune", "text": "Look! Every lamp has its own little sky inside. Thank you!" } ], "choices": [] },
+    { "id": "lune_idle", "lines": [
+      { "speaker": "lamplighter_lune", "text": "The mist clears wherever you walk. Your map (M) shows where you've been." } ], "choices": [] }
+  ],
+  "shops": []
+}
