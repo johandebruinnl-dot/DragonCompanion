@@ -51,6 +51,10 @@ namespace DragonCompanion
                 case Outfit.Teacher: return "ProfessorLumi";
                 case Outfit.Shopkeeper: return "Fern";
                 case Outfit.Tamer: return "Tamer";
+                case Outfit.Banker: return "Banker";
+                case Outfit.Auctioneer: return "Auctioneer";
+                case Outfit.Merchant: return "Merchant";
+                case Outfit.Warden: return "PortalWarden";
                 default: return o.ToString();
             }
         }

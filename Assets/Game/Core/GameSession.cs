@@ -41,7 +41,8 @@ namespace DragonCompanion
         public readonly Dictionary<string, NpcController> Npcs = new Dictionary<string, NpcController>();
         public readonly List<EnemyController> Enemies = new List<EnemyController>();
         public readonly List<GatherableNode> Gatherables = new List<GatherableNode>();
-        /// <summary>Isle portals on Mother Island by isle id (the Portal Terrace replaces the single waystone later).</summary>
+        /// <summary>Isle portals on Mother Island: "waystone" is the Portal Stone at the heart of the Portal Terrace,
+        /// "arch_&lt;Element&gt;" the eight element arches around it.</summary>
         public readonly Dictionary<string, PortalFactory.Portal> MotherPortals = new Dictionary<string, PortalFactory.Portal>();
         /// <summary>Named places for quest pins: "glade", "academy", "forest_isle:heartland", ...</summary>
         public readonly Dictionary<string, (string zone, Vector3 pos)> Locations = new Dictionary<string, (string, Vector3)>();
@@ -72,9 +73,9 @@ namespace DragonCompanion
 
         public static readonly StatBlock PlayerStats = new StatBlock { health = 100, power = 8, defense = 4, mana = 60, stamina = 100, moveSpeed = 4.6f }; // [PROPOSED]
 
-        /// <summary>[PROPOSED] Waystone portal on Mother Island until the Portal Terrace district exists.</summary>
-        public static readonly Vector3 WaystonePos = MotherIslandLayout.WaystonePos;
-        public const float WaystoneYaw = -35f;
+        /// <summary>[PROPOSED] The Portal Stone in the middle of the Portal Terrace (it replaced the old Waystone).</summary>
+        public static Vector3 WaystonePos => MotherIslandLayout.TerraceCenter;
+        public static float WaystoneYaw => MotherIslandLayout.HubYaw;
 
         float _autosaveTimer = 60f;
         float _dragonRecoverTimer;
@@ -139,7 +140,7 @@ namespace DragonCompanion
             Locations["forest_shop"] = (m, Island.ForestShop.DoorPosition);
             Locations["overlook"] = (m, MotherIslandLayout.OverlookCenter);
             Locations["notice"] = (m, MotherIslandLayout.NoticeBoardPos);
-            Locations["portal"] = (m, IslandBuilder.OnGround(WaystonePos));
+            Locations["portal"] = (m, Island.Hub != null ? IslandBuilder.OnGround(Island.Hub.Front) : IslandBuilder.OnGround(WaystonePos));
         }
 
         void SpawnWorldActors()
@@ -156,13 +157,8 @@ namespace DragonCompanion
             AddPoint("fountain", "Rest at", "the Fountain", new Vector3(0, 0, -3.3f), 2.2f, RestAtFountain, "fountain");
             AddPoint("telescope", "Look through", "Telescope", IslandBuilder.OnGround(MotherIslandLayout.OverlookCenter + new Vector3(2.2f, 0, -1.5f)), 2.2f, () => StartCoroutine(TelescopeView()), "map");
 
-            // The waystone portal: travel to every attuned isle.
-            var way = PortalFactory.Arch(Island.Root.transform, IslandBuilder.OnGround(WaystonePos), WaystoneYaw, ColorUtil.Hex("#9FE7FF"), "Waystone");
-            MotherPortals["waystone"] = way;
-            AddPoint("portal", "Use", "the Waystone Portal", way.Front, 2.8f, () => OpenPortalPanel(), "map");
-            Island.Labels.Add(new WorldLabelInfo { Id = "waystone", Text = "Waystone Portal", Icon = "map", Position = IslandBuilder.OnGround(WaystonePos) + Vector3.up * 5.6f });
-            ZoneRegistry.Mother.AddSafeCircle(IslandBuilder.OnGround(WaystonePos), 6f);
-            MotherIslandShape.StonePads.Add(new Vector3(WaystonePos.x, 3.2f, WaystonePos.z));
+            // The Portal Terrace, Market Row, Coin Court and the Dragon Sanctuary (GameSession.Mother.cs).
+            SpawnMotherDistricts();
 
             // Gatherables.
             var gather = new GameObject("Gatherables").transform;
@@ -885,7 +881,7 @@ namespace DragonCompanion
             GameEvents.RaiseBanner("The Dragon's Head Isles", "Eight mysterious isles drift beyond the clouds...");
             yield return new WaitForSeconds(4.5f);
             Cam.SetOverride(c + new Vector3(0, 6f, 0), 30f, 4f, 62f, 0f);
-            GameEvents.RaiseNotice("Forest Isle is closest. The Waystone Portal will carry you there!", NoticeKind.Quest);
+            GameEvents.RaiseNotice("Forest Isle is closest. The Portal Terrace will carry you there!", NoticeKind.Quest);
             yield return new WaitForSeconds(3f);
             Cam.ClearOverride();
             InCutscene = false;
@@ -1356,6 +1352,7 @@ namespace DragonCompanion
                 var p = Player.transform.position;
                 d.px = p.x; d.py = p.y; d.pz = p.z; d.hasPosition = true;
             }
+            SanitizeRiftSave(d);
             return d;
         }
 

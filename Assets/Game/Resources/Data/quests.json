@@ -1,5 +1,5 @@
 {
-  "_status": "The tutorial flow follows the design doc order (mentor -> dragon -> gather -> ring -> shop/school -> small enemy -> rewards). Quest names, text and rewards are [PROPOSED]. Isle quests live in Resources/Data/Isles/*.json.",
+  "_status": "The tutorial flow follows the design doc order (mentor -> dragon -> gather -> ring -> shop/school -> small enemy -> rewards). Quest names, text and rewards are [PROPOSED]. Isle quests live in Resources/Data/Isles/*.json. The Mother Island district quests (q_m_*: bank, shop tour, Portal Terrace attunement, first rift, sanctuary care) start after q_portal through prerequisites and are [PROPOSED].",
   "quests": [
     {
       "id": "q_welcome",
@@ -165,7 +165,7 @@
       "title": "Beyond the Clouds",
       "category": "Story",
       "giver": "mentor",
-      "summary": "Master Rowan says the Waystone Portal near the Sky Overlook has woken up. Step through to Forest Isle!",
+      "summary": "Master Rowan says the Forest Isle arch on the Portal Terrace has woken up. Step through to Forest Isle!",
       "startDialogue": "mentor_portal",
       "completeDialogue": "",
       "turnInNpc": "",
@@ -179,7 +179,7 @@
           "type": "Discover",
           "target": "forest_isle",
           "count": 1,
-          "text": "Travel to Forest Isle through the Waystone Portal",
+          "text": "Travel to Forest Isle through the Portal Terrace",
           "location": "portal"
         }
       ],
@@ -188,6 +188,208 @@
       "rewardItems": [],
       "rewardBond": 0,
       "rewardResearch": 1
+    },
+    {
+      "id": "q_m_bank",
+      "title": "Coins in the Vault",
+      "category": "Mother Island",
+      "giver": "banker",
+      "summary": "Mr. Brass at Coin Court will show you how the Bank keeps your treasures safe.",
+      "startDialogue": "banker_bank_start",
+      "completeDialogue": "banker_bank_done",
+      "turnInNpc": "banker",
+      "next": "",
+      "prereqQuests": [
+        "q_portal"
+      ],
+      "autoStart": false,
+      "zone": "mother_island",
+      "objectives": [
+        {
+          "type": "Visit",
+          "target": "bank_deposit",
+          "count": 1,
+          "text": "Deposit something in your Bank",
+          "location": "bank"
+        },
+        {
+          "type": "Visit",
+          "target": "bank_withdraw",
+          "count": 1,
+          "text": "Take something back out",
+          "location": "bank"
+        }
+      ],
+      "rewardXp": 30,
+      "rewardCoins": 25,
+      "rewardItems": [
+        {
+          "item": "healing_tonic",
+          "count": 1
+        }
+      ],
+      "rewardBond": 0,
+      "rewardResearch": 0
+    },
+    {
+      "id": "q_m_shops",
+      "title": "Market Row Tour",
+      "category": "Mother Island",
+      "giver": "fern",
+      "summary": "Fern's friends opened element shops on Market Row. Visit three of them!",
+      "startDialogue": "fern_shops_start",
+      "completeDialogue": "fern_shops_done",
+      "turnInNpc": "fern",
+      "next": "",
+      "prereqQuests": [
+        "q_portal"
+      ],
+      "autoStart": false,
+      "zone": "mother_island",
+      "objectives": [
+        {
+          "type": "Visit",
+          "target": "shop:fire_shop",
+          "count": 1,
+          "text": "Visit the Fire Shop",
+          "location": "fire_shop"
+        },
+        {
+          "type": "Visit",
+          "target": "shop:ice_shop",
+          "count": 1,
+          "text": "Visit the Ice Shop",
+          "location": "ice_shop"
+        },
+        {
+          "type": "Visit",
+          "target": "shop:air_shop",
+          "count": 1,
+          "text": "Visit the Air Shop",
+          "location": "air_shop"
+        }
+      ],
+      "rewardXp": 40,
+      "rewardCoins": 15,
+      "rewardItems": [
+        {
+          "item": "dragon_treat",
+          "count": 3
+        },
+        {
+          "item": "berry_bun",
+          "count": 2
+        }
+      ],
+      "rewardBond": 0,
+      "rewardResearch": 0
+    },
+    {
+      "id": "q_m_terrace",
+      "title": "Attune the Portal Terrace",
+      "category": "Mother Island",
+      "giver": "portal_warden",
+      "summary": "Warden Sela asks you to touch the Portal Stone at the heart of the Portal Terrace.",
+      "startDialogue": "warden_attune_start",
+      "completeDialogue": "warden_attune_done",
+      "turnInNpc": "",
+      "next": "",
+      "prereqQuests": [
+        "q_portal"
+      ],
+      "autoStart": false,
+      "zone": "mother_island",
+      "objectives": [
+        {
+          "type": "Visit",
+          "target": "terrace_attune",
+          "count": 1,
+          "text": "Touch the Portal Stone",
+          "location": "portal"
+        }
+      ],
+      "rewardXp": 40,
+      "rewardCoins": 10,
+      "rewardItems": [],
+      "rewardBond": 0,
+      "rewardResearch": 1
+    },
+    {
+      "id": "q_m_rift",
+      "title": "Into the Rift",
+      "category": "Mother Island",
+      "giver": "portal_warden",
+      "summary": "Rifts of wild magic crack open around Mother Island. Step into one and clear its challenge!",
+      "startDialogue": "warden_rift_start",
+      "completeDialogue": "warden_rift_done",
+      "turnInNpc": "portal_warden",
+      "next": "",
+      "prereqQuests": [
+        "q_m_terrace"
+      ],
+      "autoStart": false,
+      "zone": "mother_island",
+      "objectives": [
+        {
+          "type": "CompleteRift",
+          "target": "any",
+          "count": 1,
+          "text": "Clear a rift challenge",
+          "location": "rift"
+        }
+      ],
+      "rewardXp": 80,
+      "rewardCoins": 30,
+      "rewardItems": [
+        {
+          "item": "rift_shard",
+          "count": 1
+        }
+      ],
+      "rewardBond": 0,
+      "rewardResearch": 2
+    },
+    {
+      "id": "q_m_care",
+      "title": "A Cozy Sanctuary",
+      "category": "Mother Island",
+      "giver": "caretaker",
+      "summary": "Hazel at the Dragon Sanctuary shows you how to care for your dragon.",
+      "startDialogue": "caretaker_care_start",
+      "completeDialogue": "caretaker_care_done",
+      "turnInNpc": "caretaker",
+      "next": "",
+      "prereqQuests": [
+        "q_portal"
+      ],
+      "autoStart": false,
+      "zone": "mother_island",
+      "objectives": [
+        {
+          "type": "Visit",
+          "target": "sanctuary_feed",
+          "count": 1,
+          "text": "Feed your dragon at the trough",
+          "location": "trough"
+        },
+        {
+          "type": "Visit",
+          "target": "sanctuary_nap",
+          "count": 1,
+          "text": "Let your dragon nap in the straw nest",
+          "location": "nap_spot"
+        }
+      ],
+      "rewardXp": 40,
+      "rewardCoins": 0,
+      "rewardItems": [
+        {
+          "item": "honey_cake",
+          "count": 2
+        }
+      ],
+      "rewardBond": 10,
+      "rewardResearch": 0
     }
   ]
 }

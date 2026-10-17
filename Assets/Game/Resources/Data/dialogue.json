@@ -1,5 +1,5 @@
 {
-  "_status": "All character names and dialogue are [PROPOSED] placeholder story text for ages 8-12. {player}, {dragon} and {element} are replaced at runtime.",
+  "_status": "All character names and dialogue are [PROPOSED] placeholder story text for ages 8-12. {player}, {dragon} and {element} are replaced at runtime. Mother Island district NPCs (banker, auctioneer, portal warden, caretaker, the seven element shopkeepers) and their lines are [PROPOSED].",
   "npcs": [
     {
       "id": "mentor",
@@ -25,6 +25,103 @@
       "idleDialogue": "lumi_hello",
       "service": "academy",
       "greeting": "lumi_hello"
+    },
+    {
+      "id": "banker",
+      "displayName": "Mr. Brass",
+      "role": "Banker",
+      "voicePitch": 0.85,
+      "idleDialogue": "banker_hello",
+      "service": "bank",
+      "greeting": "banker_hello"
+    },
+    {
+      "id": "auctioneer",
+      "displayName": "Madame Marigold",
+      "role": "Auctioneer",
+      "voicePitch": 1.2,
+      "idleDialogue": "auctioneer_hello",
+      "service": "auction",
+      "greeting": "auctioneer_hello"
+    },
+    {
+      "id": "portal_warden",
+      "displayName": "Warden Sela",
+      "role": "Portal Warden",
+      "voicePitch": 1.05,
+      "idleDialogue": "warden_hello",
+      "service": "portal",
+      "greeting": "warden_hello"
+    },
+    {
+      "id": "caretaker",
+      "displayName": "Hazel",
+      "role": "Sanctuary Caretaker",
+      "voicePitch": 1.25,
+      "idleDialogue": "caretaker_hello"
+    },
+    {
+      "id": "keeper_fire",
+      "displayName": "Ember",
+      "role": "Fire Shopkeeper",
+      "voicePitch": 1.15,
+      "idleDialogue": "keeper_fire_hello",
+      "service": "shop:fire_shop",
+      "greeting": "keeper_fire_hello"
+    },
+    {
+      "id": "keeper_ice",
+      "displayName": "Flurry",
+      "role": "Ice Shopkeeper",
+      "voicePitch": 1.3,
+      "idleDialogue": "keeper_ice_hello",
+      "service": "shop:ice_shop",
+      "greeting": "keeper_ice_hello"
+    },
+    {
+      "id": "keeper_ghost",
+      "displayName": "Mister Hush",
+      "role": "Ghost Shopkeeper",
+      "voicePitch": 0.8,
+      "idleDialogue": "keeper_ghost_hello",
+      "service": "shop:ghost_shop",
+      "greeting": "keeper_ghost_hello"
+    },
+    {
+      "id": "keeper_rock",
+      "displayName": "Granny Flint",
+      "role": "Rock Shopkeeper",
+      "voicePitch": 0.9,
+      "idleDialogue": "keeper_rock_hello",
+      "service": "shop:rock_shop",
+      "greeting": "keeper_rock_hello"
+    },
+    {
+      "id": "keeper_mechanical",
+      "displayName": "Tinker Cog",
+      "role": "Mechanical Shopkeeper",
+      "voicePitch": 1.1,
+      "idleDialogue": "keeper_mechanical_hello",
+      "service": "shop:mechanical_shop",
+      "greeting": "keeper_mechanical_hello"
+    },
+    {
+      "id": "keeper_lightning",
+      "displayName": "Zip",
+      "role": "Lightning Shopkeeper",
+      "voicePitch": 1.4,
+      "idleDialogue": "keeper_lightning_hello",
+      "service": "shop:lightning_shop",
+      "greeting": "keeper_lightning_hello"
+    },
+    {
+      "id": "keeper_air",
+      "displayName": "Skye",
+      "role": "Air Shopkeeper",
+      "voicePitch": 1.2,
+      "idleDialogue": "keeper_air_hello",
+      "service": "shop:air_shop",
+      "greeting": "keeper_air_hello"
     }
   ],
   "dialogues": [
@@ -192,7 +289,7 @@
         },
         {
           "speaker": "mentor",
-          "text": "And now for the best part: the old Waystone Portal by the Sky Overlook has started to glow! Well done, {player}!"
+          "text": "And now for the best part: the arches on the Portal Terrace have started to glow! Well done, {player}!"
         }
       ],
       "choices": []
@@ -232,11 +329,11 @@
       "lines": [
         {
           "speaker": "mentor",
-          "text": "Do you feel that tingle in the air, {player}? The Waystone Portal has woken up!"
+          "text": "Do you feel that tingle in the air, {player}? The Forest Isle arch on the Portal Terrace has woken up!"
         },
         {
           "speaker": "mentor",
-          "text": "It is the stone arch just east of the Sky Overlook. Step into its glow and it will carry you to Forest Isle."
+          "text": "The terrace is south-east of the plaza: follow the Portal Road up the stairs. Step into the green arch and it will carry you to Forest Isle."
         },
         {
           "speaker": "mentor",
@@ -245,6 +342,256 @@
         {
           "speaker": "dragon",
           "text": "*excited wing flaps*"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "banker_hello",
+      "lines": [
+        {
+          "speaker": "banker",
+          "text": "Good day, good day! Coins, keepsakes, curiosities: the Bank keeps them all safe and sound."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "banker_bank_start",
+      "lines": [
+        {
+          "speaker": "banker",
+          "text": "Ah, a new customer! Every tamer gets a bank page of twenty slots, free of charge."
+        },
+        {
+          "speaker": "banker",
+          "text": "Try it: put something in, then take it back out. Your treasures never get lost here."
+        },
+        {
+          "speaker": "banker",
+          "text": "Pages two and three cost a few coins, for tamers who collect a LOT of shiny things."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "banker_bank_done",
+      "lines": [
+        {
+          "speaker": "banker",
+          "text": "Splendid! You're a natural. Here's a little welcome gift from the Bank."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "auctioneer_hello",
+      "lines": [
+        {
+          "speaker": "auctioneer",
+          "text": "Welcome to the Auction House, darling! New treasures on the board every few minutes, and I pay well for your finds!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "warden_hello",
+      "lines": [
+        {
+          "speaker": "portal_warden",
+          "text": "The arches hum when an isle is ready for you. Touch the Portal Stone to see where you can go."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "warden_attune_start",
+      "lines": [
+        {
+          "speaker": "portal_warden",
+          "text": "Welcome to the Portal Terrace! I'm Warden Sela. I look after the eight arches."
+        },
+        {
+          "speaker": "portal_warden",
+          "text": "Each arch leads to one of the Dragon's Head Isles. They wake up as you and {dragon} grow stronger."
+        },
+        {
+          "speaker": "portal_warden",
+          "text": "Place your hand on the Portal Stone in the middle. It will remember you."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "warden_attune_done",
+      "lines": [
+        {
+          "speaker": "portal_warden",
+          "text": "The stone glows for you now. Walk into any awake arch to travel, or use the stone to see every isle."
+        },
+        {
+          "speaker": "portal_warden",
+          "text": "Oh, and keep an eye out for rifts: little cracks of wild magic that pop open around Mother Island!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "warden_rift_start",
+      "lines": [
+        {
+          "speaker": "portal_warden",
+          "text": "Rifts open all over Mother Island every few minutes, and close again after three."
+        },
+        {
+          "speaker": "portal_warden",
+          "text": "Step inside one for a quick challenge: gather motes, calm creatures or dodge the glowing circles."
+        },
+        {
+          "speaker": "portal_warden",
+          "text": "Clear one and come tell me all about it!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "warden_rift_done",
+      "lines": [
+        {
+          "speaker": "portal_warden",
+          "text": "You cleared a rift! The crystals you bring back are wonderful for research. Here, take this."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "caretaker_hello",
+      "lines": [
+        {
+          "speaker": "caretaker",
+          "text": "Happy dragons are hungry dragons and sleepy dragons. The Sanctuary has everything they need!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "caretaker_care_start",
+      "lines": [
+        {
+          "speaker": "caretaker",
+          "text": "Hello! I'm Hazel. I take care of the Dragon Sanctuary."
+        },
+        {
+          "speaker": "caretaker",
+          "text": "Bring a treat to the feeding trough for {dragon}, then let it have a nap in the straw nest."
+        },
+        {
+          "speaker": "caretaker",
+          "text": "A fed, rested dragon is a happy friend!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "caretaker_care_done",
+      "lines": [
+        {
+          "speaker": "caretaker",
+          "text": "Look at that happy face! Here are some honey cakes for later."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "fern_shops_start",
+      "lines": [
+        {
+          "speaker": "fern",
+          "text": "Guess what? My friends opened shops on Market Row, past the plaza to the east!"
+        },
+        {
+          "speaker": "fern",
+          "text": "Pop into the Fire, Ice and Air shops and say hello. Then come back and tell me what you saw!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "fern_shops_done",
+      "lines": [
+        {
+          "speaker": "fern",
+          "text": "Aren't they lovely? Each one sells treats your dragon will adore. Here, a few from me too!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_fire_hello",
+      "lines": [
+        {
+          "speaker": "keeper_fire",
+          "text": "Toasty treats, fresh from the oven! Ember cookies stay warm all day long!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_ice_hello",
+      "lines": [
+        {
+          "speaker": "keeper_ice",
+          "text": "Brrr-illiant to see you! Frost mints make tiny snowflakes when you crunch them!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_ghost_hello",
+      "lines": [
+        {
+          "speaker": "keeper_ghost",
+          "text": "Ooooh... welcome, friend. Don't mind the floating lanterns. Moon mallows, anyone?"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_rock_hello",
+      "lines": [
+        {
+          "speaker": "keeper_rock",
+          "text": "Steady as a stone, that's my shop! Pebble crunch for strong little dragons."
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_mechanical_hello",
+      "lines": [
+        {
+          "speaker": "keeper_mechanical",
+          "text": "Click, clack, whirr! Gear biscuits, tonics, and nothing ever breaks. Well, almost never!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_lightning_hello",
+      "lines": [
+        {
+          "speaker": "keeper_lightning",
+          "text": "Zip-zap, welcome! Zap candy fizzes so much it tickles your nose!"
+        }
+      ],
+      "choices": []
+    },
+    {
+      "id": "keeper_air_hello",
+      "lines": [
+        {
+          "speaker": "keeper_air",
+          "text": "A breezy hello! Cloud puffs are light as the wind. Mind the pinwheels!"
         }
       ],
       "choices": []
