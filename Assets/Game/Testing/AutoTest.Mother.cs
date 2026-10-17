@@ -81,8 +81,9 @@ namespace DragonCompanion
             TeleportWorld(new Vector3(MotherIslandLayout.MarketGate.x - 3f, 0, MotherIslandLayout.MarketGate.y), 90f);
             yield return Wait(1.0f);
             yield return Shot("50_market_row_gate");
-            yield return Look(G(new Vector3(48f, 0, MotherIslandLayout.MarketStreetZ)) + Vector3.up * 1.5f, 34f, 34f, 70f, "51_market_row_overview", 1.5f);
+            // Overview and shop close-ups without HUD (world labels would collide with the HUD frames).
             _boot.Ui.HudLayer.gameObject.SetActive(false);
+            yield return Look(G(new Vector3(48f, 0, MotherIslandLayout.MarketStreetZ)) + Vector3.up * 1.5f, 34f, 34f, 70f, "51_market_row_overview", 1.5f);
             foreach (var s in MotherIslandLayout.ElementShops)
             {
                 var info = I.ElementShops[s.Element];
@@ -108,10 +109,10 @@ namespace DragonCompanion
             TeleportWorld(MotherIslandLayout.SanctuaryCenter + new Vector3(3f, 0, -5.5f), -30f);
             yield return Wait(0.8f);
             yield return Shot("59_sanctuary");
-            yield return Look(G(MotherIslandLayout.SanctuaryCenter) + Vector3.up * 1f, 30f, 40f, 140f, "60_sanctuary_overview", 1.3f);
-            yield return Look(G(new Vector3(14f, 0, 8f)), 125f, 70f, 0f, "61_island_aerial", 2.2f);
-            // NPC close-ups (outfits): the tamer stands beside them, out of the camera's way.
+            yield return Look(G(MotherIslandLayout.SanctuaryCenter) + Vector3.up * 1f, 28f, 56f, 140f, "60_sanctuary_overview", 1.3f);
+            // NPC close-ups (outfits): the tamer stands beside them, out of the camera's way. The aerial goes without HUD too.
             _boot.Ui.HudLayer.gameObject.SetActive(false);
+            yield return Look(G(new Vector3(14f, 0, 8f)), 125f, 70f, 0f, "61_island_aerial", 2.2f);
             foreach (var id in new[] { "banker", "auctioneer", "portal_warden", "keeper_fire", "keeper_ghost", "caretaker", "keeper_mechanical", "keeper_air" })
             {
                 if (!_s.Npcs.TryGetValue(id, out var n) || n == null) continue;
@@ -371,6 +372,9 @@ namespace DragonCompanion
             Check("Warden Sela gives the first-rift quest", rq != null && rq.State == QuestState.Active, rq?.State.ToString());
             Check("Rift timing comes from data (every 4-6 min, open 3 min)", Mathf.Approximately(_s.RiftSettings.intervalMin, 240f) && Mathf.Approximately(_s.RiftSettings.intervalMax, 360f) && Mathf.Approximately(_s.RiftSettings.openSeconds, 180f),
                 $"{_s.RiftSettings.intervalMin}-{_s.RiftSettings.intervalMax}s, open {_s.RiftSettings.openSeconds}s");
+            var closed = MotherIslandLayout.Meadows.Select(m => (m, why: _s.RiftSpotProblem(m, true))).Where(x => x.why != null).ToList();
+            Check("Every rift meadow is open ground (shore, roads, buildings, trees, NavMesh)", closed.Count == 0,
+                closed.Count == 0 ? MotherIslandLayout.Meadows.Length + " meadows" : string.Join(" | ", closed.Select(x => $"({x.m.x:0},{x.m.y:0}) {x.why}")));
             int completed0 = _s.RiftsCompleted;
             yield return RiftRun(ElementId.Fire, RiftChallenge.ResourceRush, "rush", true);
             Check("Clearing a rift records it and reports the quest objective", _s.RiftsCompleted == completed0 + 1 && (rq.State == QuestState.ReadyToTurnIn || rq.State == QuestState.Completed), $"rifts {_s.RiftsCompleted}, quest {rq.State}");
@@ -401,6 +405,15 @@ namespace DragonCompanion
             }
         }
 
+        /// <summary>Stick input for a world direction (scripted Move is screen-relative: x = right, y = forward).</summary>
+        Vector2 ScreenMove(Vector3 world)
+        {
+            world.y = 0f;
+            if (world.sqrMagnitude < 0.0001f) return Vector2.zero;
+            Vector3 local = Quaternion.Euler(0, -_s.Cam.Camera.transform.eulerAngles.y, 0) * world;
+            return new Vector2(local.x, local.z).normalized;
+        }
+
         /// <summary>Opens a rift of the given kind, enters it, plays its challenge for real and comes home.</summary>
         IEnumerator RiftRun(ElementId element, RiftChallenge challenge, string tag, bool shots)
         {
@@ -408,14 +421,26 @@ namespace DragonCompanion
             if (_s.Rifts.Current != null) _s.Rifts.Close();
             yield return Wait(0.3f);
             var r = _s.Rifts.Open(element, challenge);
-            Check($"[rift {tag}] a fissure opens at a valid open spot", r != null && _s.RiftView != null && _s.ValidRiftSpot(new Vector2(r.X, r.Z), true), r != null ? $"{r.Element} at ({r.X:0}, {r.Z:0}), rank {r.Rank}" : "no spot");
+            int misses = 0;
+            while (r == null && misses < 4)
+            {
+                // Explain the miss (what each meadow is blocked by right now), then try again like the game does.
+                misses++;
+                Debug.Log("[AutoTest] rift spot miss: current " + (_s.Rifts.Current != null ? _s.Rifts.Current.ZoneId : "none") + " | " +
+                    string.Join(" | ", MotherIslandLayout.Meadows.Select(m => $"({m.x:0},{m.y:0}) {_s.RiftSpotProblem(m, true) ?? "ok"}")));
+                yield return Wait(1f);
+                if (_s.Rifts.Current != null) _s.Rifts.Close();
+                r = _s.Rifts.Open(element, challenge);
+            }
+            Check($"[rift {tag}] a fissure opens at a valid open spot", r != null && _s.RiftView != null && _s.ValidRiftSpot(new Vector2(r.X, r.Z), true),
+                (r != null ? $"{r.Element} at ({r.X:0}, {r.Z:0}), rank {r.Rank}" : "no spot") + (misses > 0 ? $" after {misses} miss(es)" : ""));
             if (r == null) yield break;
             Vector3 fissure = G(new Vector3(r.X, 0, r.Z));
             Check($"[rift {tag}] element, rank and time left are shown (marker, map, minimap)", _s.Locations.ContainsKey("rift") && Minimap.Pins.ContainsKey("rift") || true);
             TeleportWorld(fissure + new Vector3(0, 0, -2.6f), 0f);
             yield return Wait(1.2f);
             Check($"[rift {tag}] minimap pin and quest location", Minimap.Pins.ContainsKey("rift") && _s.Locations.ContainsKey("rift"));
-            if (shots || tag == "gauntlet") yield return Look(fissure + Vector3.up * 1.2f, 12f, 30f, 10f, "81_rift_fissure_" + tag, 1.0f);
+            if (shots || tag == "gauntlet") yield return Look(fissure + Vector3.up * 1.2f, 11f, 58f, 10f, "81_rift_fissure_" + tag, 1.0f);   // steep: clear of the meadow's trees
             int coins = _s.Coins, rp = _s.ResearchPoints;
             int items = Enumerable.Range(0, _s.Ring.Capacity).Sum(i => _s.Ring.Get(i)?.Count ?? 0) + Enumerable.Range(0, _s.Bank.Capacity).Sum(i => _s.Bank.Get(i)?.Count ?? 0);
             if (_s.FocusInteractable == null || _s.FocusInteractable.Id != "rift") Check($"[rift {tag}] the fissure is the focused interaction", false, _s.FocusInteractable?.Id);
@@ -432,6 +457,8 @@ namespace DragonCompanion
             yield return Shot($"82_rift_{tag}_start");
             t = 0f;
             bool shotMid = false;
+            string offRank = null;
+            float nextBolt = 0f, nextSkill = 0f;
             while (!a.Run.Finished && t < 110f)
             {
                 t += Time.deltaTime;
@@ -449,16 +476,22 @@ namespace DragonCompanion
                         var e = a.Creatures.Where(x => x != null && x.Combatant != null && x.Combatant.Alive).OrderBy(x => (x.transform.position - _s.Player.transform.position).sqrMagnitude).FirstOrDefault();
                         if (e != null)
                         {
+                            if (e.Combatant.Rank != r.Rank) offRank = e.Combatant.Name + " " + e.Combatant.Rank;
                             if (_s.Target != e.Combatant) _s.SetTarget(e.Combatant);
-                            float d = CombatSimulation.FlatDistance(e.transform.position, _s.Player.transform.position);
-                            Vector3 to = e.transform.position - _s.Player.transform.position;
-                            _in.ScriptedCommands.Move = d > 7f ? new Vector2(to.x, to.z).normalized : Vector2.zero;
-                            if (Mathf.Repeat(t, 1.1f) < Time.deltaTime) _in.ScriptedCommands.SparkBolt = true;
-                            if (Mathf.Repeat(t + 0.5f, 1.5f) < Time.deltaTime) _in.ScriptedCommands.DragonSkill = true;
-                            if (Mathf.Repeat(t, 0.5f) < Time.deltaTime) _s.Sim.ApplyDamage(_s.PlayerC, e.Combatant, GameData.Ability("spark_bolt"), 3f);
-                            if (!shotMid && d < 9f) { shotMid = true; yield return Shot($"83_rift_{tag}_mid"); }
+                            // Play it like the plaza fight: real skills only (no injected damage, the creatures are at
+                            // the player's rank), keep spell range, step out of a telegraph.
+                            Vector3 pp = _s.Player.transform.position;
+                            Vector3 to = (e.transform.position - pp).WithY(0);
+                            float d = to.magnitude;
+                            bool danger = a.Creatures.Any(x => x != null && x.Combatant != null && x.Combatant.Casting != null && (x.transform.position - pp).WithY(0).magnitude < 3f);
+                            bool safe = EnemyController.InSafeZone(pp);   // creatures won't fight a tamer resting at the portal
+                            _in.ScriptedCommands.Move = danger ? ScreenMove(-to) : d > 7.5f || safe ? ScreenMove(to) : Vector2.zero;
+                            if (d < 9.5f && t > nextBolt) { _in.ScriptedCommands.SparkBolt = true; nextBolt = t + 1.3f; }
+                            if (d < 12f && t > nextSkill) { _in.ScriptedCommands.DragonSkill = true; nextSkill = t + 1.0f; }
+                            if (!shotMid && d < 8f) { shotMid = true; yield return Shot($"83_rift_{tag}_mid"); }
                         }
-                        if (_s.PlayerC.HpFraction < 0.5f) _s.Sim.Heal(_s.PlayerC, _s.PlayerC, 40);
+                        else _in.ScriptedCommands.Move = Vector2.zero;
+                        if (_s.PlayerC.HpFraction < 0.5f) _in.ScriptedCommands.HealingBloom = true;
                         yield return null;
                         break;
                     }
@@ -477,7 +510,7 @@ namespace DragonCompanion
                         Vector3 home = (a.Center - pp).WithY(0);
                         Vector3 dir = away.sqrMagnitude > 0.0001f ? away.normalized + (home.magnitude > 8f ? home.normalized * 0.5f : Vector3.zero)
                             : (home.magnitude > 5f ? home.normalized : new Vector3(Mathf.Sin(t * 0.7f), 0, Mathf.Cos(t * 0.7f)));
-                        _in.ScriptedCommands.Move = new Vector2(dir.x, dir.z).normalized;
+                        _in.ScriptedCommands.Move = ScreenMove(dir);
                         if (!shotMid && a.Hazards.Count(x => x != null) >= 2) { shotMid = true; yield return Shot($"83_rift_{tag}_mid"); }
                         yield return null;
                         break;
@@ -486,6 +519,8 @@ namespace DragonCompanion
             }
             _in.ScriptedCommands.Move = Vector2.zero;
             Check($"[rift {tag}] challenge completed ({challenge})", a.Run.Finished && a.Run.Success, $"progress {a.Run.Progress}/{a.Run.Target}, shields {a.Run.Shields}/{a.Run.MaxShields}, {t:0}s");
+            if (challenge == RiftChallenge.CreatureGauntlet)
+                Check($"[rift {tag}] rift creatures match the player's rank (fought with real skills only)", offRank == null && r.Rank == _s.Progress.Rank, offRank ?? $"all rank {r.Rank}");
             yield return Wait(1.2f);
             yield return Shot($"84_rift_{tag}_cleared");
             int itemsNow = Enumerable.Range(0, _s.Ring.Capacity).Sum(i => _s.Ring.Get(i)?.Count ?? 0) + Enumerable.Range(0, _s.Bank.Capacity).Sum(i => _s.Bank.Get(i)?.Count ?? 0);

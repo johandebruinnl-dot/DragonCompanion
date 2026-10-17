@@ -16,7 +16,7 @@ Mother Island grew from the first playable slice into the full hub. Every new na
 | **Coin Court** | north-east, court (27, 32) | Bank (27.5, 46.5) with the general-goods counter, Auction House (38.5, 31) |
 | **Portal Terrace** | south-east, centre (40, -31) | raised 1.9 m, radius 14, stairs towards the plaza, Portal Stone + eight element arches |
 | **Dragon Sanctuary** | north-west, paddock (-26, 35) | feeding trough, straw nap nest, decor pedestal, barn, caretaker |
-| Meadows | nine open clearings | kept free of trees; preferred spots for rift fissures |
+| Meadows | six open clearings (Academy gardens, between plaza and Coin Court, south slopes) | kept free of trees (5.5 m); preferred spots for rift fissures |
 
 * **Outline.** `Lobes` (the original four) are kept exactly; `DistrictLobes` add the new districts. The builder adds
   only a non-negative, extra-smoothed bulge on top of the original outline, so `r(θ)` never shrinks and every older
@@ -59,8 +59,8 @@ your items at 70 % of their value (shops pay 50 %).
 ### Portal Terrace (replaces the Waystone)
 * The **Portal Stone** in the middle is the old Waystone: `MotherPortals["waystone"]`, quest location `portal`,
   arrival point when you come home, and it opens the isle list (panel retitled "Portal Terrace").
-* One **arch per element** around it (`MotherPortals["arch_<Element>"]`). An arch is **veiled** (cloth drape, grey
-  swirl) until its isle exists in `GameData.IsleOrder`, **locked** with a friendly "needs rank X" prompt while
+* One **arch per element** around it (`MotherPortals["arch_<Element>"]`). An arch is **veiled** (misty cloud drape,
+  grey swirl) until its isle exists in `GameData.IsleOrder`, **locked** with a friendly "needs rank X" prompt while
   `ZoneService.CanTravel` says no, and **open** (glowing, "Travel to …") otherwise: stepping in calls
   `GameSession.Travel(isleId)`.
 
@@ -77,8 +77,10 @@ Owner decision: random fissures on Mother Island open **short** rift challenges;
   valid open spot for 3 minutes. Element random; rank = the tamer's rank; challenge picked by weight.
   Only while you are on Mother Island and free to walk (not travelling, fainting or in a cutscene).
   When the first-rift quest is active and nothing is open, the next fissure comes within 15 s.
-* **Spots** (`GameSession.PickRiftSpot`): meadows first, then random points; never near the plaza, the glade's
-  creatures, the terrace, the sanctuary, roads, buildings, NPCs or you; must be on the NavMesh.
+* **Spots** (`GameSession.PickRiftSpot`): six tree-free meadows first (`MotherIslandLayout.Meadows`), then random
+  points; never near the shore, the plaza, the glade's creatures, the terrace, the sanctuary, roads, buildings, NPCs
+  or you; must be on the NavMesh. `GameSession.RiftSpotProblem` says why a spot is refused; the EditMode test
+  `RiftMeadowsAreOpenGround` and an autotest check keep every meadow usable.
 * **Presentation** (`World/RiftBuilder.cs`): glowing crack lines with a dark broken rim, upheaved rocks, element
   crystals, a rising glow column, element steam / embers / sparks / wisps / snow / breeze, a pulsing light, a
   floating beacon gem, a procedural hum (and a crack sound when it opens). The HUD shows a pill (element, rank,
@@ -88,8 +90,11 @@ Owner decision: random fissures on Mother Island open **short** rift challenges;
   **never to `IsleOrder`**, then `GameSession.Travel`. The exit portal brings you back next to the fissure
   (`_returnPoint` in the travel routine), which then seals.
 * **Arena HUD** (`UI/RiftHud.cs`): a panel in the right column under the quest tracker (element, challenge, goal,
-  timer, progress bar or shields), a big "3, 2, 1, Go!" countdown, and a gentle line only when a run fails (a cleared
-  run already gets the reward banner).
+  timer, progress bar or shields) and a big "3, 2, 1, Go!" countdown; the result (cleared with rewards, or fizzled
+  with the 5-coin consolation) comes as a banner.
+* **Gauntlet creatures** are spawned at the rift's rank (= your rank when it opened), so a gauntlet is always an
+  equal-rank fight; the autotest wins it with real skills only. The pocket's safe zone is only a 3 m rest spot at
+  the exit portal (an isle's 11 m arrival circle would let creatures run home and heal mid-fight).
 * **Challenges** (targets scale with rank):
 
   | Challenge | Rule | F-rank target |
@@ -129,6 +134,19 @@ is complete (EditMode test `MotherQuestsJoinAnOldSaveAfterThePortalQuest`).
 
 * EditMode `Tests/EditMode/MotherTests.cs`: rift timing, randomness, difficulty, every challenge rule, rewards,
   materials, data; bank ledger (unlocked pages, merging, atomic deposit-all, prices); auction rotation; shop data;
-  old-save quest pickup; outline growth; terrace heights and stairs.
+  old-save quest pickup; outline growth; terrace heights and stairs; every rift meadow clears the shore, boundary
+  wall, roads, buildings, NPCs and busy districts (`RiftMeadowsAreOpenGround`).
 * Autotest `Testing/AutoTest.Mother.cs` (`[AutoTestStep]`): district checks and screenshots, bank, shops, auction,
-  terrace travel to Forest Isle and back, sanctuary, all three rift challenges end to end, and rift save hygiene.
+  terrace travel to Forest Isle and back, sanctuary, every meadow open at runtime (physics + NavMesh), all three
+  rift challenges end to end (the gauntlet with real skills only, creatures at the tamer's rank), and rift save
+  hygiene.
+
+## Gallery
+
+| | |
+|---|---|
+| ![Market Row gate](screenshots/mother/50_market_row_gate.png) | ![Market Row](screenshots/mother/51_market_row_overview.png) |
+| ![Fire Shop](screenshots/mother/52_shop_fire.png) | ![Bank](screenshots/mother/54_bank.png) |
+| ![Auction House](screenshots/mother/55_auction_house.png) | ![Portal Terrace](screenshots/mother/57_portal_terrace_overview.png) |
+| ![Dragon Sanctuary](screenshots/mother/60_sanctuary_overview.png) | ![Bank panel](screenshots/mother/70_bank_panel.png) |
+| ![A Fire rift on Mother Island](screenshots/mother/81_rift_fissure_rush.png) | ![Creature Gauntlet](screenshots/mother/83_rift_gauntlet_mid.png) |

@@ -288,9 +288,17 @@ namespace DragonCompanion
             result.Labels.Add(new WorldLabelInfo { Id = "glade", Text = "Mossy Glade", Icon = "leaf", Position = OnGround(MotherIslandLayout.GladeCenter) + new Vector3(0, 6.5f, 6f) });
             result.Labels.Add(new WorldLabelInfo { Id = "overlook", Text = "Sky Overlook", Icon = "map", Position = OnGround(MotherIslandLayout.OverlookCenter) + new Vector3(0, 3.5f, 0) });
             result.Labels.Add(new WorldLabelInfo { Id = "notice", Text = "Notice Board", Icon = "scroll", Position = OnGround(MotherIslandLayout.NoticeBoardPos) + new Vector3(0, 3.3f, 0) });
+            float firstShopX = float.MaxValue;
+            foreach (var s in MotherIslandLayout.ElementShops) firstShopX = Mathf.Min(firstShopX, s.Pos.x);
             foreach (var s in MotherIslandLayout.ElementShops)
                 if (result.ElementShops.TryGetValue(s.Element, out var shop))
-                    result.Labels.Add(new WorldLabelInfo { Id = s.ShopId, Text = GameData.Shops.TryGetValue(s.ShopId, out var sd) ? sd.displayName : s.Element + " Shop", Icon = s.Element.ToString(), Position = shop.LabelAnchor });
+                {
+                    // Neighbouring cottages are 8.5 m apart: every other label sits a little higher and further back so
+                    // long names ("Lightning Shop", "Mechanical Shop") never overlap from afar.
+                    bool odd = Mathf.RoundToInt((s.Pos.x - firstShopX) / 8.5f) % 2 == 1;
+                    Vector3 stagger = odd ? Vector3.up * 1.7f + Quaternion.Euler(0, s.Yaw, 0) * new Vector3(0, 0, 1.6f) : Vector3.zero;
+                    result.Labels.Add(new WorldLabelInfo { Id = s.ShopId, Text = GameData.Shops.TryGetValue(s.ShopId, out var sd) ? sd.displayName : s.Element + " Shop", Icon = s.Element.ToString(), Position = shop.LabelAnchor + stagger });
+                }
             result.Labels.Add(new WorldLabelInfo { Id = "market", Text = "Market Row", Icon = "shop", Position = OnGround(new Vector3(MotherIslandLayout.MarketGate.x, 0, MotherIslandLayout.MarketGate.y)) + Vector3.up * 6.4f });
             result.Labels.Add(new WorldLabelInfo { Id = "bank", Text = "Bank", Icon = "bank", Position = result.Bank.LabelAnchor });
             result.Labels.Add(new WorldLabelInfo { Id = "auction", Text = "Auction House", Icon = "auction", Position = result.Auction.LabelAnchor });
@@ -485,6 +493,13 @@ namespace DragonCompanion
         static Material CobbleMat => MaterialLibrary.Toon("cobble", new MaterialLibrary.ToonOptions
         {
             Color = Color.white, Texture = TextureFactory.Cobblestone(), WorldUV = 0.24f, Outline = 0f, Shade = new Color(0.66f, 0.68f, 0.8f), RampSmooth = 0.1f, Paint = 0.7f
+        });
+
+        /// <summary>Misty cloud cloth over a sleeping arch: a pale shade and a faint glow keep it soft in the arch's shadow.</summary>
+        static Material VeilMat => MaterialLibrary.Toon("arch_veil", new MaterialLibrary.ToonOptions
+        {
+            Color = Color.white, Outline = 0.35f, Paint = 0.3f, Shade = new Color(0.84f, 0.86f, 0.96f),
+            Emission = new Color(0.24f, 0.25f, 0.30f), Rim = new Color(1f, 1f, 1f, 0.3f)
         });
 
         static Material StoneMat => MaterialLibrary.Toon("district_stone", new MaterialLibrary.ToonOptions
@@ -1248,7 +1263,7 @@ namespace DragonCompanion
                 for (int side = 0; side < 2; side++)
                 {
                     var vi = new int[vx + 1, vy + 1];
-                    Vector3 vn = side == 0 ? Vector3.forward : Vector3.back;
+                    Vector3 vn = side == 0 ? Vector3.back : Vector3.forward;   // side 0 winds to face -z
                     for (int ix = 0; ix <= vx; ix++)
                     for (int iy = 0; iy <= vy; iy++)
                     {
@@ -1267,7 +1282,7 @@ namespace DragonCompanion
                         else { veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy + 1], vi[ix, iy + 1]); veil.AddTriangle(vi[ix, iy], vi[ix + 1, iy], vi[ix + 1, iy + 1]); }
                     }
                 }
-                arch.Veil = PropFactory.Spawn("Veil", veil.ToMesh("ArchVeil"), MaterialLibrary.VertexToon(0.4f), Vector3.zero, Quaternion.identity, Vector3.one, portal.Root.transform, false);
+                arch.Veil = PropFactory.Spawn("Veil", veil.ToMesh("ArchVeil"), VeilMat, Vector3.zero, Quaternion.identity, Vector3.one, portal.Root.transform, false);
                 arch.Veil.SetActive(false);
                 result.Arches.Add(arch);
                 // Element banner between this arch and the next.

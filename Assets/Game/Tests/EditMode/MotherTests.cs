@@ -426,4 +426,58 @@ namespace DragonCompanion.Tests
             Assert.IsFalse(GameData.IsleOrder.Any(i => GameSession.IsRiftZone(i.id)));
         }
     }
+
+    public class RiftMeadowTests
+    {
+        /// <summary>
+        /// Why a meadow centre would not make an open rift spot (null = fine), checked with the static layout only.
+        /// Margins cover GameSession.ValidRiftSpot plus the ±1 m jitter of a picked spot: 6 m from the shore, the
+        /// plaza / glade / terrace / sanctuary rings, roads +3 m, a 4 m clear circle (buildings, ponds) and NPCs 7 m.
+        /// </summary>
+        public static string MeadowProblem(Vector2 p)
+        {
+            float th = Mathf.Atan2(p.y, p.x);
+            if (p.magnitude > IslandBuilder.OutlineRadius(th) - 7.5f) return "near the shore";
+            // The boundary wall (0.9 m inside the outline) can come closer than straight out where the outline has a notch.
+            for (int i = 0; i < 720; i++)
+            {
+                float a = i / 720f * Mathf.PI * 2f, r = IslandBuilder.OutlineRadius(a) - 0.9f;
+                if ((new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r - p).magnitude < 6.8f) return "near the boundary wall";
+            }
+            if (p.magnitude < 14.5f) return "plaza";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.GladeCenter)).magnitude < 18.5f) return "glade";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.TerraceCenter)).magnitude < 19.5f) return "terrace";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.SanctuaryCenter)).magnitude < 12.5f) return "sanctuary";
+            foreach (var road in MotherIslandLayout.Roads)
+                if (MotherIslandLayout.DistanceToPath(p, road.Points) < road.Width * 0.5f + 4.5f) return "road " + road.Id;
+            foreach (var pad in MotherIslandLayout.Pads)
+                if (pad.Id != "meadow" && pad.ReserveDistance(p) < 5.5f) return "pad " + pad.Id;
+            foreach (var r in MotherIslandLayout.Ramps)
+                if (MotherIslandLayout.DistanceToPath(p, new[] { r.Bottom, r.Top }) < r.Width * 0.5f + 5.5f) return "ramp";
+            foreach (float deg in new[] { 82f, 236f, 128f })
+            {
+                float a = deg * Mathf.Deg2Rad, R = IslandBuilder.OutlineRadius(a);
+                if ((p - new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (R - 3f)).magnitude < 7.5f) return "waterfall pond";
+            }
+            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+            foreach (var f in typeof(MotherIslandLayout).GetFields(F))
+                if (f.FieldType == typeof(Vector3) && f.Name.EndsWith("Pos") && (MotherIslandLayout.V2((Vector3)f.GetValue(null)) - p).magnitude < 8.5f) return "near " + f.Name;
+            foreach (var pr in typeof(MotherIslandLayout).GetProperties(F))
+                if (pr.PropertyType == typeof(Vector3) && pr.Name.EndsWith("Pos") && (MotherIslandLayout.V2((Vector3)pr.GetValue(null)) - p).magnitude < 8.5f) return "near " + pr.Name;
+            foreach (var site in MotherIslandLayout.ElementShops)
+                if ((MotherIslandLayout.V2(site.Front) - p).magnitude < 8.5f) return "near " + site.ShopId + " door";
+            return null;
+        }
+
+        [Test]
+        public void RiftMeadowsAreOpenGround()
+        {
+            var bad = MotherIslandLayout.Meadows.Select(m => (m, why: MeadowProblem(m))).Where(x => x.why != null).Select(x => x.m + " " + x.why).ToList();
+            Assert.IsEmpty(bad, "meadows that can't host a fissure: " + string.Join(" | ", bad));
+            Assert.GreaterOrEqual(MotherIslandLayout.Meadows.Length, 6, "enough meadows for variety");
+            for (int i = 0; i < MotherIslandLayout.Meadows.Length; i++)
+            for (int j = i + 1; j < MotherIslandLayout.Meadows.Length; j++)
+                Assert.Greater((MotherIslandLayout.Meadows[i] - MotherIslandLayout.Meadows[j]).magnitude, 2f * MotherIslandLayout.MeadowRadius - 2f, "meadows overlap");
+        }
+    }
 }

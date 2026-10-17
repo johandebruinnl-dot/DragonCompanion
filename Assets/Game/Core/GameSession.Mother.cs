@@ -291,7 +291,7 @@ namespace DragonCompanion
             AddPoint("trough", "Feed your dragon at", "the Trough", I.TroughFront, 2.4f, FeedAtTrough, "treat");
             AddPoint("nap_spot", "Let your dragon nap in", "the Straw Nest", I.NapSpot, 2.4f, NapAtSpot, "nest");
             AddPoint("decor_spot", "Look at", "the Decor Pedestal", I.DecorFront, 2.2f,
-                () => GameEvents.RaiseNotice("A pedestal for sanctuary decorations. Decorating is coming in a future update! [PROPOSED]", NoticeKind.Info), "star");
+                () => GameEvents.RaiseNotice("Sanctuary decorations are coming soon!", NoticeKind.Info), "star");
 
             // ---- places for quest pins and safe ground
             Locations["bank"] = (m, I.Bank.DoorPosition);
@@ -404,14 +404,16 @@ namespace DragonCompanion
         {
             foreach (var (arch, point) in _archPoints)
             {
-                var state = StateOf(arch, out var isle, out _);
+                var state = StateOf(arch, out var isle, out var block);
                 arch.Portal.SetLocked(state != ArchState.Open);
                 if (arch.Veil != null) arch.Veil.SetActive(state == ArchState.Veiled);
                 // A sleeping arch only glimmers (a bright light right on the veil would bloom out).
                 if (_archLights.TryGetValue(arch, out var light) && light != null) light.intensity = state == ArchState.Open ? 1.6f : state == ArchState.Locked ? 0.45f : 0f;
                 string el = GameData.Element(arch.Element)?.displayName ?? arch.Element.ToString();
                 point.Verb = state == ArchState.Open ? "Travel to" : "Look at";
-                point.DisplayName = state == ArchState.Open ? isle.displayName : state == ArchState.Locked ? "the " + el + " Arch" : "the Veiled Arch";
+                point.DisplayName = state == ArchState.Open ? isle.displayName
+                    : state == ArchState.Locked ? "the " + el + " Arch" + (block == TravelBlock.RankTooLow ? $" (needs rank {isle.minRank})" : "")
+                    : "the Veiled Arch";
             }
         }
 
@@ -427,13 +429,13 @@ namespace DragonCompanion
                 case ArchState.Locked:
                     GameEvents.RaiseUiSound("click");
                     if (block == TravelBlock.RankTooLow)
-                        GameEvents.RaiseNotice($"This arch needs rank {isle.minRank}. Keep training with {DragonName} and it will wake up!", NoticeKind.Info);
+                        GameEvents.RaiseNotice($"This arch needs rank {isle.minRank}. Keep training!", NoticeKind.Info);
                     else GameEvents.RaiseNotice(ZoneService.BlockMessage(block, isle), NoticeKind.Info);
                     VfxFactory.Burst(arch.Portal.Root.transform.position + Vector3.up * 2.5f, RiftBuilder.Glow(arch.Element), 10, 1.2f, 0.2f, 0.8f, true);
                     break;
                 default:
                     GameEvents.RaiseUiSound("click");
-                    GameEvents.RaiseNotice($"Soft clouds still veil the way to the {el} Isle. This arch will wake one day!", NoticeKind.Info);
+                    GameEvents.RaiseNotice($"The {el} Isle is still hidden in clouds.", NoticeKind.Info);
                     break;
             }
         }
@@ -495,7 +497,7 @@ namespace DragonCompanion
             bool ok = BankLedger.DepositAll(Ring, Bank, BankUnlockedSlots, CanBank, out int moved, out string blocked);
             if (!ok)
             {
-                GameEvents.RaiseNotice($"Not everything fits ({GameData.Item(blocked)?.displayName ?? blocked}). Nothing was moved: unlock a page or deposit one stack at a time.", NoticeKind.Warning);
+                GameEvents.RaiseNotice($"{GameData.Item(blocked)?.displayName ?? blocked} won't fit. Nothing was moved.", NoticeKind.Warning);
                 GameEvents.RaiseUiSound("error");
                 return false;
             }
@@ -575,7 +577,7 @@ namespace DragonCompanion
             string food = null;
             if (Ring.Has("dragon_treat", 1)) food = "dragon_treat";
             else for (int i = 0; i < Ring.Capacity && food == null; i++) { var s = Ring.Get(i); if (s != null && GameData.Item(s.ItemId)?.Type == ItemType.Food) food = s.ItemId; }
-            if (food == null) { GameEvents.RaiseNotice("The trough is empty. Bring a treat from any shop!", NoticeKind.Warning); GameEvents.RaiseUiSound("error"); return; }
+            if (food == null) { GameEvents.RaiseNotice("No treats! Any shop sells them.", NoticeKind.Warning); GameEvents.RaiseUiSound("error"); return; }
             Vector3 spot = Island.TroughFront;
             Vector3 toTrough = (IslandBuilder.OnGround(MotherIslandLayout.TroughPos) - spot).WithY(0).normalized;
             if (NavMesh.SamplePosition(spot + toTrough * 0.4f, out var hit, 2f, NavMesh.AllAreas)) Dragon.Agent.Warp(hit.position);
@@ -600,7 +602,7 @@ namespace DragonCompanion
             if (helper == null) helper = Dragon.gameObject.AddComponent<NapHelper>();
             helper.Ai = Dragon;
             helper.Until = Time.time + 4.5f;
-            GameEvents.RaiseNotice(DragonName + " curls up in the straw for a cozy nap... zzz", NoticeKind.Info);
+            GameEvents.RaiseNotice(DragonName + " curls up for a cozy nap... zzz", NoticeKind.Info);
             Audio?.PlayDragonVocal("sleepy", StarterElement, Dragon.Def.voicePitch, Dragon.transform.position);
         }
 
@@ -615,7 +617,7 @@ namespace DragonCompanion
             var helper = Dragon != null ? Dragon.GetComponent<NapHelper>() : null;
             if (helper != null) helper.Until = 0f;
             if (Dragon == null) return;
-            if (_napTotal < 2f) { GameEvents.RaiseNotice(DragonName + " woke up too soon. Stay close while it naps!"); return; }
+            if (_napTotal < 2f) { GameEvents.RaiseNotice(DragonName + " woke too soon. Stay close!"); return; }
             Dragon.PlayHappy();
             if (DragonC != null) Sim.Heal(PlayerC, DragonC, DragonC.MaxHp);
             GrantBond(2);
@@ -649,27 +651,32 @@ namespace DragonCompanion
             return (false, 0f, 0f);
         }
 
-        public bool ValidRiftSpot(Vector2 p, bool meadow)
+        public bool ValidRiftSpot(Vector2 p, bool meadow) => RiftSpotProblem(p, meadow) == null;
+
+        /// <summary>Why a fissure can't open here (null = fine). Also used by the autotest to explain a miss.</summary>
+        public string RiftSpotProblem(Vector2 p, bool meadow)
         {
             Vector3 w = IslandBuilder.OnGround(new Vector3(p.x, 0, p.y));
-            if (!IslandBuilder.InsideMother(w, 6f) || p.magnitude < 13f) return false;
-            if ((p - MotherIslandLayout.V2(MotherIslandLayout.GladeCenter)).magnitude < 17f) return false;
-            if ((p - MotherIslandLayout.V2(MotherIslandLayout.TerraceCenter)).magnitude < 18f) return false;
-            if ((p - MotherIslandLayout.V2(MotherIslandLayout.SanctuaryCenter)).magnitude < 11f) return false;
-            if (!meadow && IslandBuilder.IsReserved(p, 3f)) return false;
+            if (!IslandBuilder.InsideMother(w, 6f)) return "near the shore";
+            if (p.magnitude < 13f) return "plaza";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.GladeCenter)).magnitude < 17f) return "glade";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.TerraceCenter)).magnitude < 18f) return "terrace";
+            if ((p - MotherIslandLayout.V2(MotherIslandLayout.SanctuaryCenter)).magnitude < 11f) return "sanctuary";
+            if (!meadow && IslandBuilder.IsReserved(p, 3f)) return "reserved";
             foreach (var road in MotherIslandLayout.Roads)
-                if (MotherIslandLayout.DistanceToPath(p, road.Points) < road.Width * 0.5f + 3f) return false;
+                if (MotherIslandLayout.DistanceToPath(p, road.Points) < road.Width * 0.5f + 3f) return "road " + road.Id;
             // The crack is about 5 m long with rocks around it: keep 4 m clear of trees, buildings and walls.
-            if (Physics.CheckSphere(w + Vector3.up * 1.2f, 4f, (1 << IslandBuilder.ObstacleLayer) | (1 << IslandBuilder.BoundaryLayer), QueryTriggerInteraction.Ignore)) return false;
-            if (!NavMesh.SamplePosition(w, out _, 1.2f, NavMesh.AllAreas)) return false;
-            foreach (var n in Npcs.Values) if (n != null && (n.transform.position - w).WithY(0).magnitude < 7f) return false;
-            if (Player != null && (Player.transform.position - w).WithY(0).magnitude < 4f) return false;
-            return true;
+            var hits = Physics.OverlapSphere(w + Vector3.up * 1.2f, 4f, (1 << IslandBuilder.ObstacleLayer) | (1 << IslandBuilder.BoundaryLayer), QueryTriggerInteraction.Ignore);
+            if (hits.Length > 0) return "blocked by " + hits[0].name;
+            if (!NavMesh.SamplePosition(w, out _, 1.2f, NavMesh.AllAreas)) return "no NavMesh";
+            foreach (var kv in Npcs) if (kv.Value != null && (kv.Value.transform.position - w).WithY(0).magnitude < 7f) return "NPC " + kv.Key;
+            if (Player != null && (Player.transform.position - w).WithY(0).magnitude < 4f) return "player";
+            return null;
         }
 
         string NearestPlaceName(Vector3 w)
         {
-            string best = "the island"; float bd = float.MaxValue;
+            string best = "island"; float bd = float.MaxValue;
             foreach (var mk in MotherIslandLayout.MapMarkers)
             {
                 float d = (mk.pos - w).WithY(0).magnitude;
@@ -690,8 +697,10 @@ namespace DragonCompanion
             var point = Interactable.Add(_riftPoint, "rift", "Enter", "the " + el + " Rift", 3.8f, () => EnterRift(), () => Rifts.Current != null && !Rifts.Current.Entered, 3);
             point.Icon = "rift";
             Locations["rift"] = (MotherIslandLayout.ZoneId, pos);
-            var ch = RiftSettings.Challenge(r.Challenge);
-            GameEvents.RaiseNotice($"A {el} rift cracked open near {NearestPlaceName(pos)}! ({ch.title}, rank {GameData.RankLabel(r.Rank)})", NoticeKind.Quest);
+            // Toasts fit about 46 characters: name the element when it fits.
+            string place = NearestPlaceName(pos);
+            string line = $"A {el} rift opened near the {place}!";
+            GameEvents.RaiseNotice(line.Length <= 46 ? line : $"A rift opened near the {place}!", NoticeKind.Quest);
         }
 
         void OnRiftClosed(RiftInstance r)
@@ -702,7 +711,7 @@ namespace DragonCompanion
             if (RiftView != null)
             {
                 RiftView.Seal();
-                if (!r.Entered && OnMother && Running) GameEvents.RaiseNotice("The rift sealed itself again. Another will open soon!", NoticeKind.Info);
+                if (!r.Entered && OnMother && Running) GameEvents.RaiseNotice("The rift closed. Another will open soon!", NoticeKind.Info);
             }
             RiftView = null;
         }
@@ -775,6 +784,10 @@ namespace DragonCompanion
             a.Ready = true;
             var shape = CurrentIsle.Shape;
             a.Center = shape.OnGroundLocal(RiftBuilder.ArenaCenter.x, RiftBuilder.ArenaCenter.y);
+            // An isle's 11 m safe circle at the arrival would cover half the arena (rift creatures won't fight inside
+            // it and run home to heal): keep only a small rest spot at the exit portal.
+            shape.SafeCircles.Clear();
+            if (CurrentIsle.ReturnPortal != null) shape.AddSafeCircle(CurrentIsle.ReturnPortal.Front, 3f);
             Fog.Reveal(a.ZoneId, a.Center.x, a.Center.z, 60f);
             a.Countdown = 3.2f;
             if (a.Run.Challenge == RiftChallenge.ResourceRush)
@@ -820,7 +833,22 @@ namespace DragonCompanion
             if (a.Run.Score()) Audio?.PlaySfx("spark", m.transform.position, 0.7f, 1.2f + a.Run.Progress * 0.03f);
         }
 
-        /// <summary>Creatures for a gauntlet: the rift's element at or below your rank, else any gentle creature.</summary>
+        static readonly Dictionary<string, EnemyDef> _riftRanked = new Dictionary<string, EnemyDef>();
+
+        /// <summary>A copy of a creature at the rift's rank (stats scale with it), so gauntlets are always a fair fight.</summary>
+        public static EnemyDef AtRiftRank(EnemyDef def, Rank rank)
+        {
+            if (def.Rank == rank) return def;
+            string key = def.id + "@" + rank;
+            if (_riftRanked.TryGetValue(key, out var copy)) return copy;
+            copy = JsonUtility.FromJson<EnemyDef>(JsonUtility.ToJson(def));
+            copy.rank = GameData.RankLabel(rank);
+            _riftRanked[key] = copy;
+            return copy;
+        }
+
+        /// <summary>Creatures for a gauntlet: the rift's element at or below your rank, else any gentle creature.
+        /// They are spawned at the rift's rank (= your rank when it opened), see <see cref="AtRiftRank"/>.</summary>
         public static List<EnemyDef> RiftCreatures(ElementId e, Rank rank)
         {
             var list = new List<EnemyDef>();
@@ -858,7 +886,7 @@ namespace DragonCompanion
                     p = hit.position;
                 }
                 if (!ok) break;
-                var e = SpawnEnemy(def, p, a.ZoneId, "rift");
+                var e = SpawnEnemy(AtRiftRank(def, a.Rift.Rank), p, a.ZoneId, "rift");
                 e.IsSummon = true;
                 e.LeashCenter = a.Center;
                 e.LeashRadius = 17f;
@@ -923,6 +951,8 @@ namespace DragonCompanion
             {
                 if (c == null || c.Combatant == null || !c.Combatant.Alive || c.Current == EnemyController.State.Calmed) continue;
                 VfxFactory.Poof(c.transform.position + Vector3.up * 0.4f, 0.9f);
+                // Cancel casts still aimed at it (a spell resolving on a removed creature would reach a destroyed object).
+                foreach (var other in Sim.Combatants) if (other.Casting != null && other.Casting.Target == c.Combatant) other.Casting = null;
                 Sim.Unregister(c.Combatant);
                 Enemies.Remove(c);
                 Destroy(c.gameObject);

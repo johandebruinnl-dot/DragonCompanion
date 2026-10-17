@@ -7,7 +7,7 @@ namespace DragonCompanion
     /// <summary>
     /// [PROPOSED] Rift HUD. On Mother Island: a status pill and a tag over the open fissure (element, rank and time
     /// left), plus minimap and map pins. Inside a rift pocket: the challenge panel (goal, timer, motes / creatures /
-    /// shields), the "3, 2, 1, Go!" countdown and the result.
+    /// shields) and the "3, 2, 1, Go!" countdown; the result itself is announced by the banner.
     /// </summary>
     public class RiftHud : MonoBehaviour
     {
@@ -44,7 +44,7 @@ namespace DragonCompanion
             _arenaIcon = UI.Icon(_arena, "Icon", "rift", new Vector2(0, 1), new Vector2(40, -40), 54);
             _arenaTitle = UI.TextAt(_arena, "Title", "", 22, UIStyle.Gold, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(190, -26), new Vector2(240, 30), true, true);
             _arenaTitle.resizeTextForBestFit = true; _arenaTitle.resizeTextMinSize = 14; _arenaTitle.resizeTextMaxSize = 22;
-            _arenaTitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _arenaTitle.horizontalOverflow = HorizontalWrapMode.Wrap; _arenaTitle.verticalOverflow = VerticalWrapMode.Truncate;   // lets best fit shrink it to one line
             _arenaGoal = UI.TextAt(_arena, "Goal", "", 17, UIStyle.TextLight, TextAnchor.UpperLeft, new Vector2(0, 1), new Vector2(210, -78), new Vector2(380, 50), false, true);
             _arenaTimer = UI.TextAt(_arena, "Timer", "", 34, UIStyle.TextLight, TextAnchor.MiddleRight, new Vector2(1, 1), new Vector2(-62, -28), new Vector2(110, 44), true, true);
             _bar = UI.Bar(_arena, "Progress", new Vector2(0, 0), new Vector2(212, 24), new Vector2(380, 22), UIStyle.Yellow, out _arenaCount, 15);
@@ -148,11 +148,12 @@ namespace DragonCompanion
                     int n = Mathf.CeilToInt(a.Countdown - 0.2f);
                     Show(n > 0 ? n.ToString() : "Go!", _s.Rifts.Goal(run), 0.5f);
                 }
-                // A failed run gets its own gentle line; a cleared one already has the reward banner.
+                // The result (cleared or fizzled) is announced by the banner; the panel keeps its text.
                 if (a.Resolved && !_resultShown)
                 {
                     _resultShown = true;
-                    if (!a.Run.Success) Show(a.ResultTitle ?? "", a.ResultText ?? "", 3.5f);
+                    _bigT = -1f;
+                    _bigGroup.alpha = 0f;
                 }
             }
             if (_bigT >= 0f)

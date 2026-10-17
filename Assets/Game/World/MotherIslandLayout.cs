@@ -210,12 +210,17 @@ namespace DragonCompanion
         public static readonly Vector3 BankCounterPos = new Vector3(30.6f, 0, 40.0f);
         public static readonly Vector3 AuctioneerPos = new Vector3(34.6f, 0, 33.2f);
 
-        /// <summary>[PROPOSED] Open meadows kept free of trees: rift fissures prefer these (plus random open spots).</summary>
+        /// <summary>[PROPOSED] Open meadows kept free of trees: rift fissures prefer these (plus random open spots).
+        /// Each one clears the shore, roads, buildings, NPCs and the busy districts with room for the ±1 m jitter of a
+        /// picked spot (EditMode test <c>RiftMeadowsAreOpenGround</c>).</summary>
         public static readonly Vector2[] Meadows =
         {
-            new Vector2(51f, 24f), new Vector2(11f, 37.5f), new Vector2(-8f, 42f), new Vector2(23f, -12f), new Vector2(-36f, 20f),
-            new Vector2(14f, -34f), new Vector2(58f, -13f), new Vector2(43f, 46f), new Vector2(-12f, -20f)
+            new Vector2(0f, 37f), new Vector2(11f, 37.5f),        // gardens behind the Academy
+            new Vector2(24f, 17f),                                // between the plaza and the Coin Court
+            new Vector2(24f, -10f),                               // south of the market lane
+            new Vector2(9f, -17f), new Vector2(17f, -23f)         // the south slope below the Portal Terrace road
         };
+        public const float MeadowRadius = 5.5f;
 
         // ---------------------------------------------------------------- outline
 
@@ -294,7 +299,7 @@ namespace DragonCompanion
             foreach (var s in ElementShops)
                 list.Add(new LayoutPad { Id = s.ShopId, Center = V2(s.Pos), ReserveHalf = new Vector2(4.4f, 4.2f), ReserveMargin = 0.4f });
             foreach (var m in Meadows)
-                list.Add(new LayoutPad { Id = "meadow", Center = m, ReserveRadius = 4.2f });
+                list.Add(new LayoutPad { Id = "meadow", Center = m, ReserveRadius = MeadowRadius });
             return list.ToArray();
         }
 
