@@ -50,3 +50,19 @@ dragon is first seen when it pops out.
 
 Files: `UI/Screens.cs` (StarterSelectScreen), `UI/HatchingScene.cs`, `Dragons/HatchingEgg.cs`. Update the
 autotest's starter-select screenshot and checks.
+
+**Rank must decide fights.** An F-rank tamer and dragon must never beat an A-rank creature. Seen in the tests:
+- The isle autotest "helps fights along" with extra damage (`AutoTest.Isles.cs`: `Sim.ApplyDamage(..., 3f/4.5f/6f)`),
+  and explorer mode lets an F-rank team reach A-rank isles. That makes impossible wins look normal.
+- The rank stat multipliers in `ranks.json` are mild: F 1, E 1.3, D 1.65, C 2.05, B 2.5, A 3.0.
+
+Fix:
+- Use the owner's rule from the earlier project: **every pool and power value doubles each rank** (F 1×, E 2×, D 4×,
+  C 8×, B 16×, A 32×…). Apply it to HP, mana, power and defence for creatures, the tamer and the dragon.
+- Possibly add a rank-gap damage factor in `CombatSimulation.ComputeDamage`.
+- Re-check that fights between equal ranks still take about 10–20 s.
+- Autotest:
+  - add a check that an F team *cannot* calm an A creature (it loses or flees);
+  - run each isle's fights at that isle's rank (temporarily promote the test team) instead of injecting damage;
+  - keep the forced-damage helper only for phase and timing checks, clearly labelled.
+- Update the EditMode rank tests (`RankScalesStats`) and the balance notes.
