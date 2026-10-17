@@ -18,7 +18,7 @@ namespace DragonCompanion.EditorTools
             Build(new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.ScenePath },
-                locationPathName = WindowsPath,
+                locationPathName = OutputPath(WindowsPath),
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.None
@@ -38,6 +38,14 @@ namespace DragonCompanion.EditorTools
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None
             });
+        }
+
+        /// <summary>Optional "-buildPath path" override (e.g. build a preview without touching a running copy).</summary>
+        static string OutputPath(string fallback)
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-buildPath") return args[i + 1];
+            return fallback;
         }
 
         static void Build(BuildPlayerOptions options)

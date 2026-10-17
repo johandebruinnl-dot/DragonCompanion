@@ -11,7 +11,7 @@ namespace DragonCompanion
     {
         public ElementId Element;
         public bool IsStatue;
-        public Transform Model, Body, Neck, Head, TailTip, BlobShadow;
+        public Transform Model, Body, Neck, Head, Jaw, TailTip, BlobShadow;
         public Transform[] Eyes, Legs, Tail, Wings;
         public float LegLength = 0.2f;
 
@@ -27,7 +27,8 @@ namespace DragonCompanion
         public float DistanceTravelled { get; private set; }
 
         Vector3 _bodyRest, _modelRest;
-        Quaternion _bodyRestRot, _neckRest, _headRest;
+        Quaternion _bodyRestRot, _neckRest, _headRest, _jawRest;
+        float _jawOpen, _chatterT = -1f, _chatterDur;
         Quaternion[] _legRest, _tailRest, _wingRest;
         Vector3[] _legRestPos;
         float _blinkTimer = 2f, _blinkT = -1f;
@@ -47,6 +48,7 @@ namespace DragonCompanion
             _bodyRestRot = Body.localRotation;
             _neckRest = Neck.localRotation;
             _headRest = Head.localRotation;
+            if (Jaw) _jawRest = Jaw.localRotation;
             _legRest = new Quaternion[Legs.Length];
             _legRestPos = new Vector3[Legs.Length];
             for (int i = 0; i < Legs.Length; i++) { _legRest[i] = Legs[i].localRotation; _legRestPos[i] = Legs[i].localPosition; }
@@ -74,7 +76,10 @@ namespace DragonCompanion
             }
         }
 
-        public void PlayHappy() { _happyT = 0f; _flapT = 0f; }
+        public void PlayHappy() { _happyT = 0f; _flapT = 0f; Vocalize(0.7f); }
+
+        /// <summary>Opens and closes the mouth in a little chatter (call when the dragon makes a sound).</summary>
+        public void Vocalize(float seconds = 0.6f) { _chatterT = 0f; _chatterDur = seconds; }
         public void PlayAttack() { _attackT = 0f; }
         public void PlayCast() { _castT = 0f; _flapT = 0f; }
         public void PlayHurt() { _hurtT = 0f; }
@@ -210,6 +215,23 @@ namespace DragonCompanion
             float awake = 1f - _sleepBlend;
             Neck.localRotation = _neckRest * Quaternion.Euler((lookPitch * 0.4f + headBob * 0.5f) * awake + sleepPitch * 0.6f, lookYaw * 0.4f * awake, 0);
             Head.localRotation = _headRest * Quaternion.Euler((lookPitch * 0.6f + headBob) * awake + castPitch + sleepPitch * 0.4f, lookYaw * 0.6f * awake, tilt * awake);
+
+            // ---------------------------------------------------- jaw (smile, chatter, bite)
+            if (Jaw)
+            {
+                float open = 0.4f * awake;
+                if (_chatterT >= 0f)
+                {
+                    _chatterT += dt;
+                    open = Mathf.Max(open, (4f + 10f * Mathf.Abs(Mathf.Sin(_chatterT * 13f))) * Mathf.Clamp01((_chatterDur - _chatterT) * 6f));
+                    if (_chatterT > _chatterDur) _chatterT = -1f;
+                }
+                if (_attackT >= 0f) open = Mathf.Max(open, 20f * Mathf.Clamp01(1f - Mathf.Abs(_attackT - 0.12f) / 0.2f));
+                if (_castT >= 0f) open = Mathf.Max(open, 17f * Mathf.Clamp01(1f - Mathf.Abs(_castT - 0.35f) / 0.3f));
+                if (_hurtT >= 0f) open = Mathf.Max(open, 9f);
+                _jawOpen = Mathf.Lerp(_jawOpen, open, 1f - Mathf.Exp(-20f * dt));
+                Jaw.localRotation = _jawRest * Quaternion.Euler(_jawOpen, 0, 0);
+            }
 
             // ---------------------------------------------------- eyes (blink / sleep)
             _blinkTimer -= dt;

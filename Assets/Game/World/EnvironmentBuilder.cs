@@ -13,6 +13,8 @@ namespace DragonCompanion
     {
         public static Light Sun { get; private set; }
         public static Volume PostVolume { get; private set; }
+        /// <summary>Background blur; CameraRig keeps its start just beyond whatever the camera is framing.</summary>
+        public static DepthOfField Dof { get; private set; }
 
         public static void Build(Transform parent, bool mobile)
         {
@@ -20,41 +22,56 @@ namespace DragonCompanion
             root.SetParent(parent, false);
 
             // ---------------------------------------------------------------- sun & ambient
+            // Late-morning "golden" key light from the east-south-east: side light models forms (shadows fall west).
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(root, false);
-            sunGo.transform.rotation = Quaternion.Euler(47f, -32f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(40f, -62f, 0f);
             Sun = sunGo.AddComponent<Light>();
             Sun.type = LightType.Directional;
-            Sun.color = ColorUtil.Hex("#FFF0D6");
-            Sun.intensity = 1.35f;
+            Sun.color = ColorUtil.Hex("#FFE9C9");
+            Sun.intensity = 1.5f;
             Sun.shadows = LightShadows.Soft;
-            Sun.shadowStrength = 0.85f;
+            Sun.shadowStrength = 0.82f;
             Sun.shadowBias = 0.04f;
             Sun.shadowNormalBias = 0.4f;
             RenderSettings.sun = Sun;
 
-            Color sky = ColorUtil.Hex("#A9CBFF"), ground = ColorUtil.Hex("#8DA36E");
+            Color sky = ColorUtil.Hex("#9DC2FF"), ground = ColorUtil.Hex("#8E9E62");
+            Color horizon = ColorUtil.Hex("#A9D3FF"), haze = ColorUtil.Hex("#A6C8EE");
             Shader.SetGlobalColor("_DC_AmbientSky", sky.linear);
             Shader.SetGlobalColor("_DC_AmbientGround", ground.linear);
             Shader.SetGlobalVector("_DC_WindParams", new Vector4(1f, 0.35f, 1.1f, 0f));
+            Shader.SetGlobalVector("_DC_Terminator", (Vector4)ColorUtil.Hex("#FF9A55").linear.WithAlpha(0.22f));
+            Shader.SetGlobalVector("_DC_FogColor", (Vector4)haze.linear);
+            Shader.SetGlobalVector("_DC_FogSun", (Vector4)ColorUtil.Hex("#FFD9A8").linear.WithAlpha(0.65f));
+            // density, start distance, max amount, height falloff (thicker haze below the island top).
+            Shader.SetGlobalVector("_DC_FogParams", new Vector4(mobile ? 0.0036f : 0.0042f, 20f, 0.94f, 0.06f));
+            Shader.SetGlobalVector("_DC_FogHeight", new Vector4(-4f, 1.5f, 0f, 0f));
+            Shader.SetGlobalTexture("_DC_PaintTex", TextureFactory.PaintNoise());
+            Shader.SetGlobalFloat("_DC_PaintOn", 1f);
+            Shader.SetGlobalFloat("_DC_RevealCount", 0f);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = sky;
-            RenderSettings.ambientEquatorColor = ColorUtil.Hex("#C9D9E8");
+            RenderSettings.ambientEquatorColor = ColorUtil.Hex("#D3DDE6");
             RenderSettings.ambientGroundColor = ground;
 
             var skyMat = MaterialLibrary.Sky();
             skyMat.SetVector("_SunDir", -sunGo.transform.forward);
-            skyMat.SetColor("_ZenithColor", ColorUtil.Hex("#3D7EE0"));
-            skyMat.SetColor("_HorizonColor", ColorUtil.Hex("#CDE6FF"));
-            skyMat.SetColor("_GroundColor", ColorUtil.Hex("#6FA3E0"));
-            skyMat.SetColor("_CloudShade", ColorUtil.Hex("#B9CCEA"));
-            skyMat.SetFloat("_CloudCover", 0.42f);
+            skyMat.SetColor("_ZenithColor", ColorUtil.Hex("#2F72DA"));
+            skyMat.SetColor("_HorizonColor", horizon);
+            skyMat.SetColor("_HorizonWarm", ColorUtil.Hex("#FFD7A6").WithAlpha(0.75f));
+            skyMat.SetColor("_GroundColor", ColorUtil.Hex("#7FAEE6"));
+            skyMat.SetColor("_SunColor", ColorUtil.Hex("#FFE9C2"));
+            skyMat.SetColor("_CloudColor", ColorUtil.Hex("#FFFDF8"));
+            skyMat.SetColor("_CloudShade", ColorUtil.Hex("#A9BDE6"));
+            skyMat.SetFloat("_CloudCover", 0.46f);
             RenderSettings.skybox = skyMat;
 
+            // Unity fog is only used by the water / particle shaders; Toon uses its own atmosphere (above).
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0052f;
-            RenderSettings.fogColor = ColorUtil.Hex("#C2DCF6");
+            RenderSettings.fogDensity = 0.0048f;
+            RenderSettings.fogColor = haze;
 
             // ---------------------------------------------------------------- post-processing
             var volGo = new GameObject("PostProcess");
@@ -64,28 +81,40 @@ namespace DragonCompanion
             PostVolume.priority = 10;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.92f);
-            bloom.intensity.Override(mobile ? 0.5f : 0.75f);
-            bloom.scatter.Override(0.68f);
-            bloom.tint.Override(ColorUtil.Hex("#FFF2DC"));
+            // HDR threshold above 1: only emissives, sparkles and sun glints bloom, not sunlit grass.
+            bloom.threshold.Override(1.12f);
+            bloom.intensity.Override(mobile ? 0.45f : 0.6f);
+            bloom.scatter.Override(0.66f);
+            bloom.tint.Override(ColorUtil.Hex("#FFEBCF"));
+            bloom.highQualityFiltering.Override(!mobile);
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);
             var ca = profile.Add<ColorAdjustments>(true);
-            ca.postExposure.Override(0.18f);
-            ca.contrast.Override(10f);
-            ca.saturation.Override(18f);
+            ca.postExposure.Override(0.12f);
+            ca.contrast.Override(14f);
+            ca.saturation.Override(16f);
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.Override(5f);
+            wb.temperature.Override(3f);
+            wb.tint.Override(2f);
+            // Painterly grade: cool blue-violet shadows, warm golden highlights.
+            var split = profile.Add<SplitToning>(true);
+            split.shadows.Override(ColorUtil.Hex("#4A6FB5"));
+            split.highlights.Override(ColorUtil.Hex("#FFD6A0"));
+            split.balance.Override(-22f);
+            var smh = profile.Add<ShadowsMidtonesHighlights>(true);
+            smh.shadows.Override(new Vector4(0.95f, 0.98f, 1.08f, 0.02f));
+            smh.highlights.Override(new Vector4(1.04f, 1.0f, 0.94f, 0f));
             var vig = profile.Add<Vignette>(true);
-            vig.intensity.Override(0.22f);
-            vig.smoothness.Override(0.45f);
+            vig.intensity.Override(0.24f);
+            vig.smoothness.Override(0.5f);
+            vig.color.Override(ColorUtil.Hex("#1B2440"));
             if (!mobile)
             {
-                var dof = profile.Add<DepthOfField>(true);
+                var dof = Dof = profile.Add<DepthOfField>(true);
                 dof.mode.Override(DepthOfFieldMode.Gaussian);
-                dof.gaussianStart.Override(42f);
-                dof.gaussianEnd.Override(140f);
-                dof.gaussianMaxRadius.Override(1.2f);
+                dof.gaussianStart.Override(40f);
+                dof.gaussianEnd.Override(150f);
+                dof.gaussianMaxRadius.Override(1.1f);
                 dof.highQualitySampling.Override(true);
             }
             PostVolume.sharedProfile = profile;
@@ -94,6 +123,7 @@ namespace DragonCompanion
             VfxFactory.CloudLayer(root, Vector3.zero, 260f, -46f, mobile ? 90 : 170);
             VfxFactory.CloudLayer(root, Vector3.zero, 150f, -30f, mobile ? 30 : 60);
             BuildDistantIsles(root);
+            BuildSkyPillars(root, mobile ? 8 : 16);
         }
 
         static readonly (ElementId el, float angleDeg, float dist, float height, float size)[] Isles =
@@ -122,6 +152,81 @@ namespace DragonCompanion
                 var bob = go.AddComponent<FloatingBob>();
                 bob.Amplitude = 0.8f;
                 bob.Speed = 0.15f;
+            }
+        }
+
+        /// <summary>
+        /// Tall floating rock spires in the middle distance (more of them south, behind the Sky Overlook), with
+        /// grassy tops, a few trees, hanging vines and the odd ruin: the layered backdrop of the reference art.
+        /// </summary>
+        static void BuildSkyPillars(Transform parent, int count)
+        {
+            var root = new GameObject("SkyPillars").transform;
+            root.SetParent(parent, false);
+            var rng = new Rng(4040);
+            var mat = MaterialLibrary.RockMat("sky_pillar", 0.05f, 0.7f, 0.9f);
+            var leafy = MaterialLibrary.VertexToon(0f, 0f);
+            Color rockA = ColorUtil.Hex("#9A8569"), rockB = ColorUtil.Hex("#5E5244"), grass = ColorUtil.Hex("#5FA236");
+            for (int i = 0; i < count; i++)
+            {
+                // Two thirds in the southern arc (the overlook / hatching backdrop), the rest around.
+                float deg = i < count * 2 / 3 ? rng.Range(205f, 335f) : rng.Range(0f, 360f);
+                float a = deg * Mathf.Deg2Rad;
+                float dist = rng.Range(72f, 150f);
+                float h = rng.Range(22f, 55f), r = rng.Range(4.5f, 10f);
+                float baseY = rng.Range(-38f, -12f);
+                var mb = new MeshBuilder();
+                var prof = new List<Vector2> { new Vector2(0.05f, -h * 0.35f), new Vector2(r * 0.45f, -h * 0.15f), new Vector2(r * 0.8f, h * 0.15f), new Vector2(r * 0.95f, h * 0.55f), new Vector2(r * 1.05f, h * 0.92f), new Vector2(r * 1.12f, h), new Vector2(0.01f, h + 0.3f) };
+                int seed = rng.Range(0, 999);
+                mb.Lathe(prof, 12, (t, u) => t > 0.9f ? grass : Color.Lerp(rockB, rockA, t), (t, u) => 1f + (Noise.Fbm2(u * 7f + seed, t * 5f, 3, seed) - 0.5f) * 0.4f);
+                mb.Ellipsoid(new Vector3(0, h + 0.2f, 0), new Vector3(r * 1.15f, 1.2f, r * 1.15f), 5, 12, _ => grass, d => 1f + (Noise.Fbm3(d * 2.5f, 2, seed) - 0.5f) * 0.25f);
+                // Hanging vines.
+                for (int v = 0; v < 6; v++)
+                {
+                    float va = rng.Range(0f, Mathf.PI * 2f);
+                    Vector3 top = new Vector3(Mathf.Cos(va) * r * 1.08f, h - 0.3f, Mathf.Sin(va) * r * 1.08f);
+                    float len = rng.Range(4f, 12f);
+                    mb.Tube(new List<Vector3> { top, top + new Vector3(0, -len * 0.5f, 0) + new Vector3(Mathf.Cos(va), 0, Mathf.Sin(va)) * 0.4f, top + new Vector3(0, -len, 0) },
+                        new List<float> { 0.35f, 0.25f, 0.05f }, 4, (t, u) => Color.Lerp(ColorUtil.Hex("#3E7A2E"), ColorUtil.Hex("#5E9A36"), t), false, false);
+                }
+                // A ruin on some tops.
+                if (rng.Chance(0.55f))
+                {
+                    Color ruin = ColorUtil.Hex("#DCD2BE");
+                    int cols = rng.Range(2, 5);
+                    for (int c = 0; c < cols; c++)
+                    {
+                        float ca = c / (float)cols * Mathf.PI * 2f + rng.Range(-0.3f, 0.3f);
+                        float ch = rng.Range(2.5f, 6f);
+                        mb.Matrix = Matrix4x4.Translate(new Vector3(Mathf.Cos(ca) * r * 0.55f, h + 0.5f, Mathf.Sin(ca) * r * 0.55f));
+                        mb.Cylinder(Vector3.zero, 0.55f, ch, 8, ruin);
+                        mb.ResetMatrix();
+                    }
+                    if (cols >= 3)
+                    {
+                        mb.Matrix = Matrix4x4.TRS(new Vector3(0, h + 5.6f, 0), Quaternion.Euler(0, rng.Range(0f, 180f), 0), Vector3.one);
+                        mb.Box(Vector3.zero, new Vector3(r * 1.2f, 0.7f, 1.2f), ruin);
+                        mb.ResetMatrix();
+                    }
+                }
+                mb.FlatShade();
+                var go = new GameObject("SkyPillar");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(Mathf.Cos(a) * dist, baseY, Mathf.Sin(a) * dist);
+                go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("SkyPillar");
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                int trees = rng.Range(1, 5);
+                for (int k = 0; k < trees; k++)
+                {
+                    float ta = rng.Range(0f, Mathf.PI * 2f), tr = rng.Range(0f, r * 0.8f);
+                    PropFactory.Spawn("Tree", PropFactory.RoundTree(k % 3 + 4, 7f), leafy, new Vector3(Mathf.Cos(ta) * tr, h + 0.4f, Mathf.Sin(ta) * tr),
+                        Quaternion.Euler(0, rng.Range(0, 360), 0), Vector3.one * rng.Range(0.9f, 1.6f), go.transform, false);
+                }
+                var bob = go.AddComponent<FloatingBob>();
+                bob.Amplitude = rng.Range(0.4f, 1.2f);
+                bob.Speed = rng.Range(0.08f, 0.16f);
             }
         }
 
@@ -228,7 +333,7 @@ namespace DragonCompanion
                     break;
             }
             mb.FlatShade();
-            var mat = MaterialLibrary.Toon("distant_isle", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, RampSmooth = 0.1f, Rim = new Color(1, 1, 1, 0.25f) });
+            var mat = MaterialLibrary.RockMat("distant_isle", 0.035f, 0.45f, 0.8f);
             var body = new GameObject("Body");
             body.transform.SetParent(go.transform, false);
             body.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh("Isle_" + el);

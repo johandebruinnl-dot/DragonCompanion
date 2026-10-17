@@ -39,7 +39,23 @@ namespace DragonCompanion
             }
         }
 
+        public static bool HasCape(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor;
+        public static bool HasStaff(Outfit o) => o == Outfit.Tamer || o == Outfit.Mentor;
+        public static float CapeLength(Outfit o) => o == Outfit.Mentor ? 1.0f : 0.68f;
+
+        public static Material BodyMaterial() => MaterialLibrary.Toon("human_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1f, Paint = 0.15f, OutlineTint = 0.3f, Rim = new Color(1f, 0.96f, 0.9f, 0.35f) });
+        static Material GlowMaterial(Outfit outfit, Look look) => MaterialLibrary.Emissive("human_glow_" + outfit, Color.white, look.Accent * 1.8f);
+
         public static HumanoidRig Create(string name, Outfit outfit)
+        {
+            // An imported image-to-3D model (if present) supplies the body; the procedural rig still animates it.
+            var imported = HumanoidModelImport.TryCreate(name, outfit);
+            if (imported != null) return imported;
+            return CreateProcedural(name, outfit);
+        }
+
+        /// <summary>The fully procedural figure (also the stand-in the auto-rig test bakes).</summary>
+        public static HumanoidRig CreateProcedural(string name, Outfit outfit)
         {
             var look = LookFor(outfit);
             var root = new GameObject(name);
@@ -48,8 +64,8 @@ namespace DragonCompanion
             model.SetParent(root.transform, false);
             rig.Model = model;
 
-            var mat = MaterialLibrary.Toon("human_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1f, Rim = new Color(1f, 0.96f, 0.9f, 0.35f) });
-            var glow = MaterialLibrary.Emissive("human_glow_" + outfit, Color.white, look.Accent * 1.8f);
+            var mat = BodyMaterial();
+            var glow = GlowMaterial(outfit, look);
             var eyeShine = MaterialLibrary.Emissive("eye_shine", Color.white, Color.white * 1.4f);
             bool robe = outfit == Outfit.Mentor || outfit == Outfit.Teacher;
 
@@ -129,33 +145,7 @@ namespace DragonCompanion
             }
 
             // Cape (tamer / mentor) — a curved strip hanging from the shoulders.
-            if (outfit == Outfit.Tamer || outfit == Outfit.Mentor)
-            {
-                var capeNode = Node("Cape", torso, new Vector3(0, 0.42f, -0.12f));
-                var cb = new MeshBuilder();
-                int rows = 6, cols = 6;
-                float len = outfit == Outfit.Mentor ? 1.0f : 0.68f;
-                var idx = new int[rows + 1, cols + 1];
-                for (int r = 0; r <= rows; r++)
-                for (int c = 0; c <= cols; c++)
-                {
-                    float u = c / (float)cols - 0.5f, v = r / (float)rows;
-                    float width = Mathf.Lerp(0.36f, 0.5f, v);
-                    float x = u * width;
-                    float z = -Mathf.Cos(u * Mathf.PI) * 0.06f - v * 0.08f;
-                    idx[r, c] = cb.AddVertex(new Vector3(x, -v * len, z), new Vector3(0, 0, -1), Color.Lerp(look.Cape, look.Cape.Darken(0.25f), v), new Vector2(u, v));
-                }
-                for (int r = 0; r < rows; r++)
-                for (int c = 0; c < cols; c++)
-                {
-                    cb.AddTriangle(idx[r, c], idx[r + 1, c], idx[r + 1, c + 1]);
-                    cb.AddTriangle(idx[r, c], idx[r + 1, c + 1], idx[r, c + 1]);
-                    cb.AddTriangle(idx[r, c], idx[r + 1, c + 1], idx[r + 1, c]);
-                    cb.AddTriangle(idx[r, c], idx[r, c + 1], idx[r + 1, c + 1]);
-                }
-                Attach(capeNode, cb, mat);
-                rig.Cape = capeNode;
-            }
+            if (HasCape(outfit)) AddCape(rig, torso, new Vector3(0, 0.42f, -0.12f), outfit, look, mat, 1f);
 
             // ---------------------------------------------------------------- arms
             rig.Arms = new Transform[2];
@@ -184,31 +174,7 @@ namespace DragonCompanion
             }
 
             // Staff in the right hand (tamer, mentor).
-            if (outfit == Outfit.Tamer || outfit == Outfit.Mentor)
-            {
-                var staff = Node("Staff", rig.Forearms[1], new Vector3(0, -0.25f, 0.03f));
-                staff.localRotation = Quaternion.Euler(-43f, 0, 0);
-                var stb = new MeshBuilder();
-                float sl = outfit == Outfit.Mentor ? 1.45f : 1.2f;
-                Color wood = ColorUtil.Hex("#8A5A32");
-                stb.Tube(new List<Vector3> { new Vector3(0, 0, -sl * 0.42f), new Vector3(0, 0, sl * 0.3f), new Vector3(0, 0.02f, sl * 0.55f) }, new List<float> { 0.02f, 0.024f, 0.03f }, 8, (t, a) => wood);
-                // Curled head holding the gem.
-                var curl = new List<Vector3>();
-                var cr = new List<float>();
-                for (int i = 0; i <= 10; i++)
-                {
-                    float a = i / 10f * Mathf.PI * 1.6f;
-                    curl.Add(new Vector3(0, Mathf.Sin(a) * 0.09f + 0.02f, sl * 0.55f + 0.09f - Mathf.Cos(a) * 0.09f));
-                    cr.Add(Mathf.Lerp(0.03f, 0.012f, i / 10f));
-                }
-                stb.Tube(curl, cr, 6, (t, a) => wood.Lighten(0.1f));
-                Attach(staff, stb, mat);
-                var gem = new MeshBuilder();
-                gem.Ellipsoid(new Vector3(0, 0.03f, sl * 0.55f + 0.09f), new Vector3(0.045f, 0.06f, 0.045f), 6, 8, _ => Color.white);
-                Attach(staff, gem, glow, false);
-                rig.Staff = staff;
-                rig.StaffGem = staff.GetChild(staff.childCount - 1);
-            }
+            if (HasStaff(outfit)) AddStaff(rig, rig.Forearms[1], new Vector3(0, -0.25f, 0.03f), outfit, mat, glow);
 
             // ---------------------------------------------------------------- head
             var neck = Node("Neck", torso, new Vector3(0, 0.46f, 0));
@@ -281,6 +247,65 @@ namespace DragonCompanion
             rig.BlobShadow = DragonFactory.CreateBlobShadow(root.transform, 0.42f);
             rig.Initialise();
             return rig;
+        }
+
+        /// <summary>The cloth cape hanging from the shoulders; `pos` is its top centre in torso space.</summary>
+        public static Transform AddCape(HumanoidRig rig, Transform torso, Vector3 pos, Outfit outfit, Look look, Material mat, float widthScale)
+        {
+            var capeNode = Node("Cape", torso, pos);
+            var cb = new MeshBuilder();
+            int rows = 6, cols = 6;
+            float len = CapeLength(outfit);
+            var idx = new int[rows + 1, cols + 1];
+            for (int r = 0; r <= rows; r++)
+            for (int c = 0; c <= cols; c++)
+            {
+                float u = c / (float)cols - 0.5f, v = r / (float)rows;
+                float width = Mathf.Lerp(0.36f, 0.5f, v) * widthScale;
+                float x = u * width;
+                float z = -Mathf.Cos(u * Mathf.PI) * 0.06f - v * 0.08f;
+                idx[r, c] = cb.AddVertex(new Vector3(x, -v * len, z), new Vector3(0, 0, -1), Color.Lerp(look.Cape, look.Cape.Darken(0.25f), v), new Vector2(u, v));
+            }
+            for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+            {
+                cb.AddTriangle(idx[r, c], idx[r + 1, c], idx[r + 1, c + 1]);
+                cb.AddTriangle(idx[r, c], idx[r + 1, c + 1], idx[r, c + 1]);
+                cb.AddTriangle(idx[r, c], idx[r + 1, c + 1], idx[r + 1, c]);
+                cb.AddTriangle(idx[r, c], idx[r, c + 1], idx[r + 1, c + 1]);
+            }
+            Attach(capeNode, cb, mat);
+            rig.Cape = capeNode;
+            return capeNode;
+        }
+
+        /// <summary>The wooden staff with its glowing gem, held at `pos` in the hand's (forearm's) space.</summary>
+        public static Transform AddStaff(HumanoidRig rig, Transform forearm, Vector3 pos, Outfit outfit, Material mat, Material glow = null)
+        {
+            if (glow == null) glow = GlowMaterial(outfit, LookFor(outfit));
+            var staff = Node("Staff", forearm, pos);
+            staff.localRotation = Quaternion.Euler(-43f, 0, 0);
+            var stb = new MeshBuilder();
+            float sl = outfit == Outfit.Mentor ? 1.45f : 1.2f;
+            Color wood = ColorUtil.Hex("#8A5A32");
+            stb.Tube(new List<Vector3> { new Vector3(0, 0, -sl * 0.42f), new Vector3(0, 0, sl * 0.3f), new Vector3(0, 0.02f, sl * 0.55f) }, new List<float> { 0.02f, 0.024f, 0.03f }, 8, (t, a) => wood);
+            // Curled head holding the gem.
+            var curl = new List<Vector3>();
+            var cr = new List<float>();
+            for (int i = 0; i <= 10; i++)
+            {
+                float a = i / 10f * Mathf.PI * 1.6f;
+                curl.Add(new Vector3(0, Mathf.Sin(a) * 0.09f + 0.02f, sl * 0.55f + 0.09f - Mathf.Cos(a) * 0.09f));
+                cr.Add(Mathf.Lerp(0.03f, 0.012f, i / 10f));
+            }
+            stb.Tube(curl, cr, 6, (t, a) => wood.Lighten(0.1f));
+            Attach(staff, stb, mat);
+            var gem = new MeshBuilder();
+            gem.Ellipsoid(new Vector3(0, 0.03f, sl * 0.55f + 0.09f), new Vector3(0.045f, 0.06f, 0.045f), 6, 8, _ => Color.white);
+            Attach(staff, gem, glow, false);
+            rig.Staff = staff;
+            rig.StaffGem = staff.GetChild(staff.childCount - 1);
+            return staff;
         }
 
         static void BuildHair(MeshBuilder hb, Outfit outfit, Look look, float cy)

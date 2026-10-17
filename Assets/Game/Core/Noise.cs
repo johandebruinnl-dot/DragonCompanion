@@ -80,6 +80,8 @@ namespace DragonCompanion
 
     public static class MathUtil
     {
+        public static Vector3 WithY(this Vector3 v, float y) { v.y = y; return v; }
+
         /// <summary>GLSL-style smoothstep(edge0, edge1, x). (Mathf.SmoothStep is an interpolation, not this.)</summary>
         public static float Smooth(float edge0, float edge1, float x)
         {

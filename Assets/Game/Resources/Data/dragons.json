@@ -1,21 +1,30 @@
 {
-  "_status": "All eight starters are CONFIRMED selectable. Names, personalities, stats and skills are [PROPOSED].",
+  "_status": "All eight starters are CONFIRMED selectable. Names, personalities, stats and skills are [PROPOSED]. Hatching lines are [PROPOSED] (only the Forest line \"Can I be your magic companion?\" comes from the brief's test dialogue).",
   "dragons": [
-    { "element": "Fire", "defaultName": "Ember", "title": "Fire Dragon", "personality": "Brave & bold", "description": "Ember is brave, a little hot-headed and always first to say hello.", "basicAbility": "dragon_bite", "skillAbility": "ember_burst", "voicePitch": 1.05,
-      "stats": { "health": 95, "power": 13, "defense": 4, "mana": 40, "stamina": 100, "moveSpeed": 5.0 } },
-    { "element": "Ice", "defaultName": "Frost", "title": "Ice Dragon", "personality": "Calm & curious", "description": "Frost is calm, curious and loves watching snowflakes.", "basicAbility": "dragon_bite", "skillAbility": "frost_breath", "voicePitch": 1.2,
-      "stats": { "health": 105, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8 } },
-    { "element": "Forest", "defaultName": "Sprout", "title": "Forest Dragon", "personality": "Gentle & playful", "description": "Sprout is gentle and playful and makes flowers bloom when happy.", "basicAbility": "dragon_bite", "skillAbility": "leaf_volley", "voicePitch": 1.15,
-      "stats": { "health": 110, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8 } },
-    { "element": "Ghost", "defaultName": "Shade", "title": "Shadow Dragon", "personality": "Shy & mysterious", "description": "Shade is shy at first, but glows warmly once you are friends.", "basicAbility": "dragon_bite", "skillAbility": "shade_wisp", "voicePitch": 0.95,
-      "stats": { "health": 90, "power": 13, "defense": 4, "mana": 45, "stamina": 100, "moveSpeed": 5.2 } },
-    { "element": "Rock", "defaultName": "Pebble", "title": "Rock Dragon", "personality": "Sturdy & loyal", "description": "Pebble is stubborn, sturdy and the most loyal friend you could ask for.", "basicAbility": "dragon_bite", "skillAbility": "pebble_slam", "voicePitch": 0.85,
-      "stats": { "health": 125, "power": 10, "defense": 9, "mana": 35, "stamina": 100, "moveSpeed": 4.4 } },
-    { "element": "Mechanical", "defaultName": "Cog", "title": "Clockwork Dragon", "personality": "Clever tinkerer", "description": "Cog ticks and whirs and loves to solve every puzzle it finds.", "basicAbility": "dragon_bite", "skillAbility": "gear_shot", "voicePitch": 1.0,
-      "stats": { "health": 105, "power": 12, "defense": 7, "mana": 40, "stamina": 100, "moveSpeed": 4.6 } },
-    { "element": "Lightning", "defaultName": "Zap", "title": "Lightning Dragon", "personality": "Zippy & excitable", "description": "Zap can't sit still for a second and fizzes with excitement.", "basicAbility": "dragon_bite", "skillAbility": "spark_zap", "voicePitch": 1.3,
-      "stats": { "health": 90, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.4 } },
-    { "element": "Air", "defaultName": "Breeze", "title": "Air Dragon", "personality": "Dreamy free spirit", "description": "Breeze is a dreamy free spirit who chases every passing cloud.", "basicAbility": "dragon_bite", "skillAbility": "gust", "voicePitch": 1.25,
-      "stats": { "health": 95, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.2 } }
-  ]
+    { "element": "Fire", "defaultName": "Ember", "title": "Fire Dragon", "personality": "Brave & bold", "description": "Ember is brave, a little hot-headed and always first to say hello.", "basicAbility": "dragon_bite", "skillAbility": "ember_burst", "voicePitch": 1.05, "hatchLine": "*sneezes a tiny spark* Hi! You're warm and friendly... can I be your magic companion?", "acceptLine": "Yay! Let's be brave together - I'll keep you toasty!", "waitLine": "*a little puff of smoke* Okay... I'll keep the nest warm until you come back.",
+      "stats": {"health": 95, "power": 13, "defense": 4, "mana": 40, "stamina": 100, "moveSpeed": 5.0} },
+    { "element": "Ice", "defaultName": "Frost", "title": "Ice Dragon", "personality": "Calm & curious", "description": "Frost is calm, curious and loves watching snowflakes.", "basicAbility": "dragon_bite", "skillAbility": "frost_breath", "voicePitch": 1.2, "hatchLine": "*shakes off frost sparkles* Oh... hello. You look kind. Can I be your magic companion?", "acceptLine": "Hooray! I'll show you every snowflake on the isles!", "waitLine": "*soft frosty coo* That's alright. I'll wait here and watch the clouds for you.",
+      "stats": {"health": 105, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8} },
+    { "element": "Forest", "defaultName": "Sprout", "title": "Forest Dragon", "personality": "Gentle & playful", "description": "Sprout is gentle and playful and makes flowers bloom when happy.", "basicAbility": "dragon_bite", "skillAbility": "leaf_volley", "voicePitch": 1.15, "hatchLine": "Can I be your magic companion?", "acceptLine": "Yippee! Let's make flowers bloom everywhere we go!", "waitLine": "*rustles its leaves* Okay, I'll stay in my cosy nest. Come back soon, okay?",
+      "stats": {"health": 110, "power": 11, "defense": 6, "mana": 40, "stamina": 100, "moveSpeed": 4.8} },
+    { "element": "Ghost", "defaultName": "Shade", "title": "Shadow Dragon", "personality": "Shy & mysterious", "description": "Shade is shy at first, but glows warmly once you are friends.", "basicAbility": "dragon_bite", "skillAbility": "shade_wisp", "voicePitch": 0.95, "hatchLine": "*peeks out shyly* ...hello? Will you... can I be your magic companion?", "acceptLine": "*glows warmly* You chose me! I'll never be shy with you.", "waitLine": "*fades a little* I understand. I'll wait quietly in the nest... for you.",
+      "stats": {"health": 90, "power": 13, "defense": 4, "mana": 45, "stamina": 100, "moveSpeed": 5.2} },
+    { "element": "Rock", "defaultName": "Pebble", "title": "Rock Dragon", "personality": "Sturdy & loyal", "description": "Pebble is stubborn, sturdy and the most loyal friend you could ask for.", "basicAbility": "dragon_bite", "skillAbility": "pebble_slam", "voicePitch": 0.85, "hatchLine": "*bonk* Ow, shell! ...Oh! Hi! Can I be your magic companion? I'm very sturdy!", "acceptLine": "Best friends! I'll be the most loyal dragon ever. Promise!", "waitLine": "*sits down firmly* Then I'll wait right here. Rocks are good at waiting.",
+      "stats": {"health": 125, "power": 10, "defense": 9, "mana": 35, "stamina": 100, "moveSpeed": 4.4} },
+    { "element": "Mechanical", "defaultName": "Cog", "title": "Clockwork Dragon", "personality": "Clever tinkerer", "description": "Cog ticks and whirs and loves to solve every puzzle it finds.", "basicAbility": "dragon_bite", "skillAbility": "gear_shot", "voicePitch": 1.0, "hatchLine": "*tick... tick... whirr!* Systems online! Hello, friend! Can I be your magic companion?", "acceptLine": "*happy whirring* Bond accepted! Let's solve every puzzle on the isles!", "waitLine": "*soft click* Entering wait mode... I'll be here when you return.",
+      "stats": {"health": 105, "power": 12, "defense": 7, "mana": 40, "stamina": 100, "moveSpeed": 4.6} },
+    { "element": "Lightning", "defaultName": "Zap", "title": "Lightning Dragon", "personality": "Zippy & excitable", "description": "Zap can't sit still for a second and fizzes with excitement.", "basicAbility": "dragon_bite", "skillAbility": "spark_zap", "voicePitch": 1.3, "hatchLine": "*ZAP!* Whoa-whoa-whoa, hi hi HI! Can I be your magic companion? Can I? Can I?", "acceptLine": "YES! YES! Let's zoom everywhere - this is the best day ever!", "waitLine": "*fizzles* Aww... okay. I'll try to sit still in the nest. Try!",
+      "stats": {"health": 90, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.4} },
+    { "element": "Air", "defaultName": "Breeze", "title": "Air Dragon", "personality": "Dreamy free spirit", "description": "Breeze is a dreamy free spirit who chases every passing cloud.", "basicAbility": "dragon_bite", "skillAbility": "gust", "voicePitch": 1.25, "hatchLine": "*floats up on a breeze* Oh, the sky is so big... Can I be your magic companion?", "acceptLine": "Wheee! Let's chase every cloud together!", "waitLine": "*drifts down softly* Okay. I'll dream of clouds in my nest until you're back.",
+      "stats": {"health": 95, "power": 12, "defense": 5, "mana": 45, "stamina": 100, "moveSpeed": 5.2} }
+  ],
+  "hatching": {
+      "_status": "[PROPOSED] onboarding hatching scene text (brief section 5 hatching scene).",
+      "acceptChoice": "Yes! Let's be friends forever!",
+      "declineChoice": "Not yet, little one.",
+      "hatchedTitle": "{dragon} hatched!",
+      "hatchedSubtitle": "A baby {element} Dragon",
+      "skipHint": "Esc  Skip",
+      "returnLine": "*wakes up and wiggles* You came back for me!"
+  }
 }

@@ -40,11 +40,86 @@ namespace DragonCompanion
             return go;
         }
 
+        // ------------------------------------------------------------------ foliage cards
+
+        static readonly Dictionary<Mesh, Mesh> LeafMeshes = new Dictionary<Mesh, Mesh>();
+
+        /// <summary>The alpha-clipped leaf-card shell generated alongside a tree/bush mesh (null if none).</summary>
+        public static Mesh LeavesFor(Mesh mesh) => mesh != null && LeafMeshes.TryGetValue(mesh, out var l) ? l : null;
+
+        /// <summary>Spawns a tree or bush plus its leaf-card shell (if it has one).</summary>
+        public static GameObject SpawnFoliage(string name, Mesh mesh, Material mat, Vector3 pos, Quaternion rot, Vector3 scale, Transform parent, bool castShadows = true)
+        {
+            var go = Spawn(name, mesh, mat, pos, rot, scale, parent, castShadows);
+            var leaves = LeavesFor(mesh);
+            if (leaves != null) Spawn("Leaves", leaves, MaterialLibrary.Foliage(), Vector3.zero, Quaternion.identity, Vector3.one, go.transform, castShadows);
+            return go;
+        }
+
+        static Mesh WithLeaves(string key, System.Func<MeshBuilder> build, System.Func<MeshBuilder> leaves)
+        {
+            if (Meshes.TryGetValue(key, out var cached)) return cached;
+            var mesh = Cached(key, build);
+            var l = leaves();
+            if (l != null && l.VertexCount > 0) LeafMeshes[mesh] = l.ToMesh(key + "_leaves");
+            return mesh;
+        }
+
+        /// <summary>Bends normals towards a canopy centre so lighting wraps softly round the whole crown.</summary>
+        static void SoftenNormals(MeshBuilder mb, int start, Vector3 center, float amount, float ySquash = 1f)
+        {
+            for (int i = start; i < mb.VertexCount; i++)
+            {
+                Vector3 radial = mb.Vertices[i] - center;
+                radial.y /= ySquash;
+                if (radial.sqrMagnitude < 1e-6f) continue;
+                mb.Normals[i] = Vector3.Lerp(mb.Normals[i], radial.normalized, amount).normalized;
+            }
+        }
+
+        /// <summary>
+        /// Scatters leaf-clump cards over a set of canopy blobs (xyz centre, w radius). Cards face outward and
+        /// a little upward (the camera looks down), with normals blended towards the crown centre.
+        /// </summary>
+        static MeshBuilder LeafCards(List<Vector4> blobs, Vector3 crown, Color low, Color high, float yLow, float yHigh, int perBlob, float size, Rng rng, float upBias = 0.45f, float wind = 1f)
+        {
+            var mb = new MeshBuilder { Wind = wind };
+            foreach (var b in blobs)
+            {
+                Vector3 c = new Vector3(b.x, b.y, b.z);
+                for (int i = 0; i < perBlob; i++)
+                {
+                    Vector3 d = Random3(rng);
+                    if (d.y < -0.3f) d.y = -d.y * 0.4f;
+                    d.Normalize();
+                    Vector3 p = c + d * b.w * rng.Range(0.8f, 1.0f);
+                    Vector3 face = (d + Vector3.up * upBias).normalized;
+                    Vector3 t1 = Vector3.Cross(face, Mathf.Abs(face.y) > 0.92f ? Vector3.right : Vector3.up).normalized;
+                    Vector3 t2 = Vector3.Cross(face, t1);
+                    float spin = rng.Range(0f, Mathf.PI * 2f);
+                    float half = b.w * rng.Range(0.42f, 0.6f) * size;
+                    Vector3 u = (t1 * Mathf.Cos(spin) + t2 * Mathf.Sin(spin)) * half;
+                    Vector3 v = Vector3.Cross(face, u);
+                    Vector3 n = Vector3.Lerp((p - crown).normalized, face, 0.35f).normalized;
+                    Color col = Color.Lerp(low, high, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(yLow, yHigh, p.y)));
+                    col = rng.Vary(col, 0.04f);
+                    int i0 = mb.AddVertex(p - u - v, n, col, new Vector2(0, 0));
+                    int i1 = mb.AddVertex(p + u - v, n, col, new Vector2(1, 0));
+                    int i2 = mb.AddVertex(p + u + v, n, col, new Vector2(1, 1));
+                    int i3 = mb.AddVertex(p - u + v, n, col, new Vector2(0, 1));
+                    mb.AddTriangle(i0, i1, i2);
+                    mb.AddTriangle(i0, i2, i3);
+                }
+            }
+            return mb;
+        }
+
         // ------------------------------------------------------------------ trees
 
         public static Mesh RoundTree(int variant, float height, bool blossom = false)
         {
-            return Cached($"tree_round_{variant}_{height:0.0}_{blossom}", () =>
+            MeshBuilder leaves = null;
+            return WithLeaves($"tree_round_{variant}_{height:0.0}_{blossom}", () =>
             {
                 var rng = new Rng(variant * 101 + (int)(height * 10));
                 var mb = new MeshBuilder();
@@ -72,10 +147,10 @@ namespace DragonCompanion
                     mb.Tube(new List<Vector3> { s, e }, new List<float> { 0.1f * k, 0.04f * k }, 6, (t, a) => bark, false, true);
                 }
                 // Canopy: clustered noisy blobs.
-                Color low = blossom ? ColorUtil.Hex("#E784B5") : ColorUtil.Hex("#3E7E2E");
-                Color high = blossom ? ColorUtil.Hex("#FFD3E6") : ColorUtil.Hex("#A6D95B");
-                if (!blossom && variant % 3 == 1) { low = ColorUtil.Hex("#2F6B34"); high = ColorUtil.Hex("#79B84E"); }
-                if (!blossom && variant % 3 == 2) { low = ColorUtil.Hex("#4A7F2A"); high = ColorUtil.Hex("#B9D85A"); }
+                Color low = blossom ? ColorUtil.Hex("#D9709F") : ColorUtil.Hex("#2E6A2C");
+                Color high = blossom ? ColorUtil.Hex("#FFD3E6") : ColorUtil.Hex("#86C24E");
+                if (!blossom && variant % 3 == 1) { low = ColorUtil.Hex("#245C33"); high = ColorUtil.Hex("#6CAE4A"); }
+                if (!blossom && variant % 3 == 2) { low = ColorUtil.Hex("#386C2A"); high = ColorUtil.Hex("#8BBA4C"); }
                 low = rng.Vary(low, 0.05f);
                 high = rng.Vary(high, 0.05f);
                 float cy = height * 0.66f;
@@ -91,6 +166,7 @@ namespace DragonCompanion
                 centers.Add(new Vector4(rng.Range(-0.2f, 0.2f) * k, cy + baseR * 0.65f, rng.Range(-0.2f, 0.2f) * k, baseR * 0.7f));
                 float top = cy + baseR;
                 mb.Wind = 1f;
+                int canopyStart = mb.VertexCount;
                 foreach (var c in centers)
                 {
                     Vector3 cc = new Vector3(c.x, c.y, c.z);
@@ -105,7 +181,11 @@ namespace DragonCompanion
                         },
                         d => 1f + (Noise.Fbm3(d * 2.4f + Vector3.one * seed, 3, seed) - 0.5f) * 0.35f);
                 }
+                Vector3 crown = new Vector3(0, cy + baseR * 0.1f, 0);
+                SoftenNormals(mb, canopyStart, crown, 0.7f, 0.9f);
                 mb.Wind = 0f;
+                leaves = LeafCards(centers, crown, Color.Lerp(low, high, 0.2f), blossom ? Color.Lerp(high, Color.white, 0.25f) : high,
+                    cy - baseR, top, blossom ? 16 : 14, 1f, rng);
                 if (blossom)
                 {
                     for (int i = 0; i < 26; i++)
@@ -117,12 +197,13 @@ namespace DragonCompanion
                     }
                 }
                 return mb;
-            });
+            }, () => leaves);
         }
 
         public static Mesh PineTree(int variant, float height)
         {
-            return Cached($"tree_pine_{variant}_{height:0.0}", () =>
+            MeshBuilder leaves = null;
+            return WithLeaves($"tree_pine_{variant}_{height:0.0}", () =>
             {
                 var rng = new Rng(variant * 37 + 5);
                 var mb = new MeshBuilder();
@@ -132,6 +213,8 @@ namespace DragonCompanion
                 Color low = rng.Vary(ColorUtil.Hex("#2E6B47"), 0.04f), high = rng.Vary(ColorUtil.Hex("#7CC07A"), 0.04f);
                 int tiers = 4;
                 mb.Wind = 0.6f;
+                var rims = new List<Vector4>();
+                int needleStart = mb.VertexCount;
                 for (int i = 0; i < tiers; i++)
                 {
                     float t = i / (float)tiers;
@@ -141,10 +224,17 @@ namespace DragonCompanion
                     var prof = new List<Vector2> { new Vector2(0.01f, y0 - 0.05f), new Vector2(r, y0 + h * 0.08f), new Vector2(r * 0.72f, y0 + h * 0.3f), new Vector2(r * 0.3f, y0 + h * 0.75f), new Vector2(0.01f, y0 + h) };
                     mb.Lathe(prof, 12, (tt, u) => Color.Lerp(low, high, Mathf.Clamp01(t * 0.6f + tt * 0.5f)),
                         (tt, u) => 1f + Mathf.Sin(u * Mathf.PI * 2f * 7f) * 0.08f * (1f - tt));
+                    for (int j = 0; j < 7; j++)
+                    {
+                        float a = j / 7f * Mathf.PI * 2f + i;
+                        rims.Add(new Vector4(Mathf.Cos(a) * r * 0.78f, y0 + h * 0.12f, Mathf.Sin(a) * r * 0.78f, r * 0.42f));
+                    }
                 }
+                SoftenNormals(mb, needleStart, new Vector3(0, height * 0.55f, 0), 0.35f, 1.6f);
                 mb.Wind = 0f;
+                leaves = LeafCards(rims, new Vector3(0, height * 0.55f, 0), low, Color.Lerp(low, high, 0.7f), height * 0.2f, height, 2, 0.9f, rng, 0.15f, 0.6f);
                 return mb;
-            });
+            }, () => leaves);
         }
 
         // ------------------------------------------------------------------ ground clutter
@@ -167,14 +257,16 @@ namespace DragonCompanion
 
         public static Mesh Bush(int variant, bool flowers)
         {
-            return Cached($"bush_{variant}_{flowers}", () =>
+            MeshBuilder leaves = null;
+            return WithLeaves($"bush_{variant}_{flowers}", () =>
             {
                 var rng = new Rng(variant * 17 + 11);
                 var mb = new MeshBuilder();
-                Color low = rng.Vary(ColorUtil.Hex("#3F8A33"), 0.04f), high = rng.Vary(ColorUtil.Hex("#8CCB4E"), 0.04f);
+                Color low = rng.Vary(ColorUtil.Hex("#336F2E"), 0.04f), high = rng.Vary(ColorUtil.Hex("#7CBC4A"), 0.04f);
                 mb.Wind = 0.35f;
                 int n = rng.Range(3, 5);
                 var blobs = new List<Vector4>();
+                int bushStart = mb.VertexCount;
                 for (int i = 0; i < n; i++)
                 {
                     float a = i / (float)n * Mathf.PI * 2f;
@@ -186,6 +278,8 @@ namespace DragonCompanion
                         d => Color.Lerp(low, high, d.y * 0.5f + 0.5f),
                         d => 1f + (Noise.Fbm3(d * 2.5f + Vector3.one * seed, 2, seed) - 0.5f) * 0.3f);
                 }
+                SoftenNormals(mb, bushStart, new Vector3(0, 0.3f, 0), 0.65f, 0.8f);
+                leaves = LeafCards(blobs, new Vector3(0, 0.3f, 0), low, high, 0f, 1f, 7, 0.95f, rng, 0.45f, 0.35f);
                 if (flowers)
                 {
                     Color fc = FlowerColors[rng.Range(0, FlowerColors.Length)];
@@ -199,7 +293,7 @@ namespace DragonCompanion
                 }
                 mb.Wind = 0f;
                 return mb;
-            });
+            }, () => leaves);
         }
 
         /// <summary>A patch of grass tufts, combined into one mesh (wind sways the tips).</summary>

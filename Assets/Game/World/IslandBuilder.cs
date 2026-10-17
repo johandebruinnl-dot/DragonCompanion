@@ -19,6 +19,7 @@ namespace DragonCompanion
         public BuildingInfo ForestShop;
         public Transform FountainStatue;
         public GameObject ScaleChart;
+        public HatchingNest Nest;
         public readonly List<WorldLabelInfo> Labels = new List<WorldLabelInfo>();
         public readonly List<Vector3> SignPositions = new List<Vector3>();
     }
@@ -164,6 +165,7 @@ namespace DragonCompanion
             BuildRoads(root.transform);
             result.FountainStatue = BuildFountain(root.transform);
             BuildOverlook(root.transform);
+            result.Nest = HatchingNest.Build(root.transform, OnGround(MotherIslandLayout.OverlookCenter));
 
             var buildings = new GameObject("Buildings").transform;
             buildings.SetParent(root.transform, false);
@@ -171,6 +173,8 @@ namespace DragonCompanion
             result.ForestShop = BuildingFactory.Cottage(buildings, "Forest Shop", OnGround(MotherIslandLayout.ShopPos), MotherIslandLayout.ShopYaw, 7f, 6f,
                 ColorUtil.Hex("#F6EBD3"), ColorUtil.Hex("#4E9A3C"), ColorUtil.Hex("#7A4E2E"), ColorUtil.Hex("#3E8A4A"), ColorUtil.Hex("#5EAA48"));
             SetLayerRecursive(buildings.gameObject, ObstacleLayer);
+            MaterialLibrary.MakeOccluders(buildings.gameObject);
+            MaterialLibrary.MakeOccluders(result.FountainStatue.parent.gameObject);
 
             BuildVillageProps(root.transform, result, rng);
             BuildVegetation(root.transform, rng);
@@ -178,6 +182,7 @@ namespace DragonCompanion
             BuildWaterfalls(root.transform);
             BuildBoundary(root.transform);
             BuildFloatingRocks(root.transform, rng);
+            BuildRuins(root.transform, rng);
             result.ScaleChart = BuildScaleChart(root.transform);
 
             result.Labels.Add(new WorldLabelInfo { Id = "academy", Text = "Dragon Academy", Icon = "academy", Position = result.Academy.LabelAnchor });
@@ -215,7 +220,8 @@ namespace DragonCompanion
         static GameObject BuildTerrain(Transform parent)
         {
             var mb = new MeshBuilder();
-            Color grassA = ColorUtil.Hex("#4F9A3A"), grassB = ColorUtil.Hex("#79BE4C"), grassC = ColorUtil.Hex("#A3CF5E"), grassD = ColorUtil.Hex("#3F8737");
+            Color grassA = ColorUtil.Hex("#4A9638"), grassB = ColorUtil.Hex("#7CC24C"), grassC = ColorUtil.Hex("#B5D466"), grassD = ColorUtil.Hex("#367F3A");
+            Color meadow = ColorUtil.Hex("#C9D86A"), moss = ColorUtil.Hex("#2F7A45");
             Color dirt = ColorUtil.Hex("#C9A46A"), gladeGrass = ColorUtil.Hex("#3F8B3A"), edgeGrass = ColorUtil.Hex("#94BF55");
             var idx = new int[Rings + 1, Segments];
             int center = -1;
@@ -234,6 +240,9 @@ namespace DragonCompanion
                     Color c = Color.Lerp(grassA, grassB, MathUtil.Smooth(0.3f, 0.7f, n));
                     c = Color.Lerp(c, grassC, Mathf.Clamp01((Noise.Fbm2(x * 0.3f, z * 0.3f, 2, 9f) - 0.6f) * 4f));
                     c = Color.Lerp(c, grassD, Mathf.Clamp01((Noise.Fbm2(x * 0.05f + 40f, z * 0.05f, 3, 4f) - 0.55f) * 3f));
+                    // Sunny meadow patches and cool mossy hollows give the ground painted colour zones.
+                    c = Color.Lerp(c, meadow, Mathf.Clamp01((Noise.Fbm2(x * 0.035f - 13f, z * 0.035f + 5f, 3, 6f) - 0.58f) * 3.2f) * 0.55f);
+                    c = Color.Lerp(c, moss, Mathf.Clamp01((0.42f - Noise.Fbm2(x * 0.07f + 3f, z * 0.07f - 8f, 3, 8f)) * 3f) * 0.4f);
                     float glade = (p - V2(MotherIslandLayout.GladeCenter)).magnitude;
                     c = Color.Lerp(c, gladeGrass, (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 15f, glade))) * 0.75f);
                     float dp = MotherIslandLayout.DistanceToPath(p, MotherIslandLayout.WestPath);
@@ -255,8 +264,8 @@ namespace DragonCompanion
             var mesh = mb.ToMesh("Terrain", true);
             var mat = MaterialLibrary.Toon("terrain", new MaterialLibrary.ToonOptions
             {
-                Color = Color.white, Texture = TextureFactory.GroundDetail(), WorldUV = 0.11f, Outline = 0f,
-                Shade = new Color(0.62f, 0.72f, 0.8f), RampSmooth = 0.12f, Rim = new Color(1, 1, 1, 0f)
+                Color = Color.white, Texture = TextureFactory.GroundDetail(), WorldUV = 0.085f, Outline = 0f,
+                Shade = new Color(0.62f, 0.72f, 0.8f), RampSmooth = 0.12f, Rim = new Color(1, 1, 1, 0f), Paint = 1.1f
             });
             var go = MeshObject("Terrain", parent, mesh, mat, false, true);
             go.layer = GroundLayer;
@@ -299,7 +308,7 @@ namespace DragonCompanion
             int last = ringY.Length - 1;
             for (int s = 0; s < seg; s++) mb.AddTriangle(idx[last, s], idx[last, (s + 1) % seg], tip);
             mb.FlatShade();
-            var mat = MaterialLibrary.Toon("cliff", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, Shade = new Color(0.6f, 0.62f, 0.78f), RampSmooth = 0.05f });
+            var mat = MaterialLibrary.RockMat("cliff", 0.09f, 0.5f, 1.1f);
             var go = MeshObject("Cliffs", parent, mb.ToMesh("Cliffs"), mat, true, true);
             go.layer = ObstacleLayer;
 
@@ -335,7 +344,7 @@ namespace DragonCompanion
 
         static Material CobbleMat => MaterialLibrary.Toon("cobble", new MaterialLibrary.ToonOptions
         {
-            Color = Color.white, Texture = TextureFactory.Cobblestone(), WorldUV = 0.3f, Outline = 0f, Shade = new Color(0.66f, 0.68f, 0.8f), RampSmooth = 0.1f
+            Color = Color.white, Texture = TextureFactory.Cobblestone(), WorldUV = 0.24f, Outline = 0f, Shade = new Color(0.66f, 0.68f, 0.8f), RampSmooth = 0.1f, Paint = 0.7f
         });
 
         static void BuildPlaza(Transform parent)
@@ -452,12 +461,16 @@ namespace DragonCompanion
                 new Vector2(1.1f, 1.6f), new Vector2(1.3f, 1.78f), new Vector2(1.22f, 1.86f), new Vector2(0.95f, 1.8f)
             }, 28, (t, u) => t > 0.6f ? stone : stoneDark);
             mb.Lathe(new List<Vector2> { new Vector2(0.5f, 1.75f), new Vector2(0.45f, 2.0f), new Vector2(0.55f, 2.1f), new Vector2(0.5f, 2.2f) }, 16, (t, u) => stone);
-            MeshObject("Basin", root, mb.ToMesh("Fountain"), MaterialLibrary.Toon("fountain_stone", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.8f, Shade = new Color(0.68f, 0.7f, 0.85f) }), true, true);
+            MeshObject("Basin", root, mb.ToMesh("Fountain"), MaterialLibrary.Toon("fountain_stone", new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.PaintedRock(), Triplanar = true, WorldUV = 0.7f, Outline = 0.8f, Paint = 0.6f,
+                Shade = new Color(0.66f, 0.68f, 0.84f), Moss = ColorUtil.Hex("#6BA040").WithAlpha(0.22f), Grime = 0.5f
+            }), true, true);
 
             var water = new MeshBuilder();
             AddWaterDisc(water, new Vector3(0, 0.55f, 0), R - 0.42f, 48);
             AddWaterDisc(water, new Vector3(0, 1.74f, 0), 1.0f, 24);
-            MeshObject("Water", root, water.ToMesh("FountainWater"), MaterialLibrary.Water("fountain_water", ColorUtil.Hex("#8FE3F2").WithAlpha(0.7f), ColorUtil.Hex("#2E8BC7").WithAlpha(0.85f), new Vector4(0.04f, 0.03f, 1.2f, 0.4f)), false, false);
+            MeshObject("Water", root, water.ToMesh("FountainWater"), MaterialLibrary.Water("fountain_water", ColorUtil.Hex("#4CC3D6").WithAlpha(0.78f), ColorUtil.Hex("#1A6EA6").WithAlpha(0.92f), new Vector4(0.04f, 0.03f, 1.6f, 0.55f), 0.06f), false, false);
 
             // Dragon statue on top (stone variant of the procedural dragon, 2.4x baby scale).
             var statue = DragonFactory.Create(ElementId.Air, "Statue", 2.4f, true);
@@ -608,7 +621,7 @@ namespace DragonCompanion
 
         static GameObject Tree(Transform parent, Mesh mesh, Vector3 pos, float yaw, float scale, float trunkRadius)
         {
-            var go = PropFactory.Spawn("Tree", mesh, MaterialLibrary.VertexToon(0.9f, 1f), pos, Quaternion.Euler(0, yaw, 0), Vector3.one * scale, parent);
+            var go = PropFactory.SpawnFoliage("Tree", mesh, MaterialLibrary.TreeMat, pos, Quaternion.Euler(0, yaw, 0), Vector3.one * scale, parent);
             var col = go.AddComponent<CapsuleCollider>();
             col.radius = trunkRadius;
             col.height = 3f;
@@ -660,8 +673,8 @@ namespace DragonCompanion
             // Bushes and rocks.
             var bushes = new[] { PropFactory.Bush(0, false), PropFactory.Bush(1, true), PropFactory.Bush(2, false), PropFactory.Bush(3, true) };
             var rocks = new[] { PropFactory.Rock(0, ColorUtil.Hex("#B8AD9C"), true), PropFactory.Rock(1, ColorUtil.Hex("#A89E8E"), false), PropFactory.Rock(2, ColorUtil.Hex("#C2B6A2"), true) };
-            var bushMat = MaterialLibrary.VertexToon(0.8f, 1f);
-            var rockMat = MaterialLibrary.Toon("rock", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.8f, RampSmooth = 0.04f });
+            var bushMat = MaterialLibrary.BushMat;
+            var rockMat = MaterialLibrary.RockMat("rock", 0.55f, 0.65f);
             for (int i = 0; i < 160; i++)
             {
                 float th = rng.Range(0, Mathf.PI * 2f);
@@ -673,7 +686,7 @@ namespace DragonCompanion
                 if (rng.Chance(0.7f))
                 {
                     float s = rng.Range(0.7f, 1.3f);
-                    PropFactory.Spawn("Bush", bushes[rng.Range(0, bushes.Length)], bushMat, pos, Quaternion.Euler(0, rng.Range(0, 360f), 0), Vector3.one * s, veg);
+                    PropFactory.SpawnFoliage("Bush", bushes[rng.Range(0, bushes.Length)], bushMat, pos, Quaternion.Euler(0, rng.Range(0, 360f), 0), Vector3.one * s, veg);
                 }
                 else
                 {
@@ -696,32 +709,40 @@ namespace DragonCompanion
                 Vector2 p = new Vector2(Mathf.Cos(th) * R, Mathf.Sin(th) * R);
                 if ((p - V2(MotherIslandLayout.OverlookCenter)).magnitude < 6f) continue;
                 if (rng.Chance(0.35f)) continue;
-                PropFactory.Spawn("EdgeBush", bushes[rng.Range(0, bushes.Length)], bushMat, OnGround(new Vector3(p.x, 0, p.y)), Quaternion.Euler(0, rng.Range(0, 360f), 0), Vector3.one * rng.Range(0.8f, 1.25f), veg);
+                PropFactory.SpawnFoliage("EdgeBush", bushes[rng.Range(0, bushes.Length)], bushMat, OnGround(new Vector3(p.x, 0, p.y)), Quaternion.Euler(0, rng.Range(0, 360f), 0), Vector3.one * rng.Range(0.8f, 1.25f), veg);
             }
 
             // Grass & flowers combined into a few chunk meshes.
-            var grassMat = MaterialLibrary.Toon("grass", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, Wind = 1f, RampSmooth = 0.2f, Shade = new Color(0.7f, 0.78f, 0.82f) });
-            var chunks = new MeshBuilder[4];
-            for (int i = 0; i < 4; i++) chunks[i] = new MeshBuilder();
-            Color gBase = ColorUtil.Hex("#4E8F35"), gTip = ColorUtil.Hex("#A9DE6A");
-            for (int i = 0; i < 4200; i++)
+            var grassMat = MaterialLibrary.Toon("grass", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, Wind = 1f, RampSmooth = 0.2f, Shade = new Color(0.7f, 0.78f, 0.82f), Paint = 0.7f, Translucency = 0.25f });
+            const int grid = 4;
+            var chunks = new MeshBuilder[grid * grid];
+            for (int i = 0; i < chunks.Length; i++) chunks[i] = new MeshBuilder();
+            Color gBase = ColorUtil.Hex("#4A8A33"), gTip = ColorUtil.Hex("#AEE06C"), gTipWarm = ColorUtil.Hex("#D2E27A");
+            int tufts = Application.isMobilePlatform ? 4200 : 15000;
+            for (int i = 0; i < tufts; i++)
             {
                 float th = rng.Range(0, Mathf.PI * 2f);
                 float R = OutlineRadius(th);
                 float r = R * Mathf.Sqrt(rng.Value);
                 Vector2 p = new Vector2(Mathf.Cos(th) * r, Mathf.Sin(th) * r);
                 if (r > R - 0.4f || IsReserved(p, -0.3f)) continue;
-                int chunk = (p.x > 0 ? 1 : 0) + (p.y > 0 ? 2 : 0);
+                int cx = Mathf.Clamp(Mathf.FloorToInt((p.x + 50f) / 100f * grid), 0, grid - 1);
+                int cz = Mathf.Clamp(Mathf.FloorToInt((p.y + 50f) / 100f * grid), 0, grid - 1);
+                int chunk = cz * grid + cx;
                 Vector3 pos = new Vector3(p.x, Height(p.x, p.y), p.y);
                 if (rng.Chance(0.12f))
                 {
                     Color fc = PropFactory.FlowerColors[Mathf.Abs(Mathf.FloorToInt(Noise.Fbm2(p.x * 0.08f, p.y * 0.08f, 2, 3f) * 17f)) % PropFactory.FlowerColors.Length];
                     PropFactory.AddFlower(chunks[chunk], pos, rng, fc, rng.Range(0.9f, 1.4f));
                 }
-                else PropFactory.AddGrassTuft(chunks[chunk], pos, rng, gBase, rng.Vary(gTip, 0.05f), rng.Range(0.8f, 1.3f));
+                else
+                {
+                    float warm = Mathf.Clamp01((Noise.Fbm2(p.x * 0.06f + 9f, p.y * 0.06f, 2, 4f) - 0.45f) * 2.5f);
+                    PropFactory.AddGrassTuft(chunks[chunk], pos, rng, rng.Vary(gBase, 0.04f), rng.Vary(Color.Lerp(gTip, gTipWarm, warm), 0.05f), rng.Range(0.85f, 1.45f));
+                }
             }
-            for (int i = 0; i < 4; i++)
-                MeshObject("Grass" + i, veg, chunks[i].ToMesh("Grass" + i), grassMat, false, true);
+            for (int i = 0; i < chunks.Length; i++)
+                if (chunks[i].VertexCount > 0) MeshObject("Grass" + i, veg, chunks[i].ToMesh("Grass" + i), grassMat, false, true);
         }
 
         static void BuildGlade(Transform parent, Rng rng)
@@ -770,6 +791,9 @@ namespace DragonCompanion
                 PropFactory.Spawn("Fence", fence, mat, OnGround(p), Quaternion.Euler(0, Mathf.Atan2(-d.z, d.x) * Mathf.Rad2Deg, 0), new Vector3(d.magnitude / 2f, 1, 1), glade);
             }
             VfxFactory.Fireflies(glade, OnGround(c) + Vector3.up * 1.2f, 11f, 60);
+            VfxFactory.LightShafts(glade, OnGround(c), 9f, 7, new Color(1f, 0.9f, 0.62f, 0.16f), 2026);
+            VfxFactory.LightShafts(parent, Vector3.zero, 7f, 3, new Color(1f, 0.92f, 0.7f, 0.08f), 7);
+            VfxFactory.Motes(parent, Vector3.up * 1.6f, 16f, 70);
             VfxFactory.Pollen(parent, Vector3.up * 2f, 34f, 120);
         }
 
@@ -812,7 +836,7 @@ namespace DragonCompanion
                     if (i > 0) { sheet.AddTriangle(prevL, l, r); sheet.AddTriangle(prevL, r, prevR); }
                     prevL = l; prevR = r;
                 }
-                MeshObject("Pool", root, pool.ToMesh("Pool"), MaterialLibrary.Water("pond_water", ColorUtil.Hex("#8FE3F2").WithAlpha(0.75f), ColorUtil.Hex("#2E8BC7").WithAlpha(0.9f), new Vector4(0.03f, 0.02f, 1.0f, 0.4f)), false, false);
+                MeshObject("Pool", root, pool.ToMesh("Pool"), MaterialLibrary.Water("pond_water", ColorUtil.Hex("#4CC3D6").WithAlpha(0.8f), ColorUtil.Hex("#1A6EA6").WithAlpha(0.94f), new Vector4(0.03f, 0.02f, 1.3f, 0.5f), 0.06f), false, false);
                 MeshObject("Fall", root, sheet.ToMesh("Fall"), MaterialLibrary.Water("fall_water", ColorUtil.Hex("#DDF6FF").WithAlpha(0.8f), ColorUtil.Hex("#7FCCF0").WithAlpha(0.8f), new Vector4(0f, 0.25f, 1.4f, 0.9f), 0.3f), false, false);
                 // Stone ring around the pool.
                 var ring = new MeshBuilder();
@@ -879,8 +903,97 @@ namespace DragonCompanion
                 bob.Amplitude = rng.Range(0.2f, 0.6f);
                 bob.Speed = rng.Range(0.2f, 0.5f);
                 if (s > 1.6f && rng.Chance(0.6f))
-                    PropFactory.Spawn("Tree", PropFactory.RoundTree(rng.Range(0, 3), 4f), MaterialLibrary.VertexToon(0.9f, 1f), Vector3.zero, Quaternion.identity, Vector3.one * 0.5f * s, go.transform);
+                    PropFactory.SpawnFoliage("Tree", PropFactory.RoundTree(rng.Range(0, 3), 4f), MaterialLibrary.TreeMat, Vector3.zero, Quaternion.identity, Vector3.one * 0.5f * s, go.transform);
             }
+        }
+
+        // ------------------------------------------------------------------ ruins
+
+        /// <summary>
+        /// [PROPOSED] Old mossy ruins from before the isles were lost: an arch over the road to the Sky Overlook and
+        /// broken columns in quiet corners. Purely scenic; each piece has a small collider.
+        /// </summary>
+        static void BuildRuins(Transform parent, Rng rng)
+        {
+            var root = new GameObject("Ruins").transform;
+            root.SetParent(parent, false);
+            var mat = MaterialLibrary.RockMat("ruin_stone", 0.45f, 0.7f, 0.8f);
+            Color stone = ColorUtil.Hex("#D8CDB8"), stoneDark = ColorUtil.Hex("#B8AC96");
+
+            // Arch over the south road.
+            Vector3 archC = OnGround(new Vector3(0, 0, -17.6f));
+            var arch = new MeshBuilder();
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                Vector3 b = new Vector3(3.15f * sd, 0, 0);
+                arch.Box(b + new Vector3(0, 0.2f, 0), new Vector3(1.2f, 0.4f, 1.2f), stoneDark);
+                arch.Matrix = Matrix4x4.Translate(b);
+                arch.Lathe(new List<Vector2> { new Vector2(0.48f, 0.4f), new Vector2(0.42f, 0.7f), new Vector2(0.4f, 3.2f), new Vector2(0.5f, 3.4f), new Vector2(0.5f, 3.65f) }, 10,
+                    (t, u) => Color.Lerp(stoneDark, stone, t), (t, u) => 1f + Mathf.Sin(u * 62.8f) * 0.04f);
+                arch.ResetMatrix();
+            }
+            // Curved lintel, with a chunk missing on one side.
+            for (int k = 0; k < 9; k++)
+            {
+                float a0 = Mathf.Lerp(0f, Mathf.PI, k / 9f), a1 = Mathf.Lerp(0f, Mathf.PI, (k + 1) / 9f);
+                if (k == 6) continue;
+                Vector3 p0 = new Vector3(Mathf.Cos(a0) * 3.15f, 3.65f + Mathf.Sin(a0) * 1.25f, 0), p1 = new Vector3(Mathf.Cos(a1) * 3.15f, 3.65f + Mathf.Sin(a1) * 1.25f, 0);
+                Vector3 m = (p0 + p1) * 0.5f;
+                arch.Matrix = Matrix4x4.TRS(m, Quaternion.Euler(0, 0, Mathf.Atan2(p1.y - p0.y, p1.x - p0.x) * Mathf.Rad2Deg), Vector3.one);
+                arch.Box(Vector3.zero, new Vector3((p1 - p0).magnitude * 0.98f, 0.55f, 0.9f), k % 2 == 0 ? stone : stoneDark);
+                arch.ResetMatrix();
+            }
+            arch.FlatShade();
+            var archGo = MeshObject("RuinedArch", root, arch.ToMesh("RuinedArch"), mat, true, true);
+            archGo.transform.position = archC;
+            archGo.layer = ObstacleLayer;
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var col = new GameObject("ArchPillar").AddComponent<CapsuleCollider>();
+                col.transform.SetParent(archGo.transform, false);
+                col.transform.localPosition = new Vector3(3.15f * sd, 1.8f, 0);
+                col.radius = 0.6f; col.height = 3.6f;
+                col.gameObject.layer = ObstacleLayer;
+            }
+            // Ivy hanging from the arch.
+            var ivy = new MeshBuilder();
+            for (int i = 0; i < 9; i++)
+            {
+                float a = rng.Range(0.2f, Mathf.PI - 0.2f);
+                Vector3 top = new Vector3(Mathf.Cos(a) * 3.15f, 3.65f + Mathf.Sin(a) * 1.25f - 0.25f, rng.Range(-0.45f, 0.45f));
+                float len = rng.Range(0.6f, 1.8f);
+                ivy.Tube(new List<Vector3> { top, top + new Vector3(rng.Range(-0.1f, 0.1f), -len * 0.5f, 0.05f), top + new Vector3(rng.Range(-0.15f, 0.15f), -len, 0.08f) },
+                    new List<float> { 0.05f, 0.04f, 0.015f }, 4, (t, u) => Color.Lerp(ColorUtil.Hex("#3E7A2E"), ColorUtil.Hex("#7DB548"), t), false, false);
+                for (int l = 0; l < 4; l++)
+                    ivy.Ellipsoid(top + new Vector3(0, -len * (l + 0.5f) / 4f, 0.06f), new Vector3(0.12f, 0.1f, 0.05f), 4, 5, _ => ColorUtil.Hex("#5E9A36"));
+            }
+            var ivyGo = PropFactory.Spawn("Ivy", ivy.ToMesh("ArchIvy"), MaterialLibrary.BushMat, archC, Quaternion.identity, Vector3.one, root);
+
+            // Broken columns where nothing else stands.
+            int placed = 0, tries = 0;
+            while (placed < 9 && tries++ < 400)
+            {
+                float th = rng.Range(0f, Mathf.PI * 2f);
+                float R = OutlineRadius(th) * rng.Range(0.45f, 0.86f);
+                Vector2 p = new Vector2(Mathf.Cos(th) * R, Mathf.Sin(th) * R);
+                if (IsReserved(p, 2.2f) || !InsideIsland(new Vector3(p.x, 0, p.y), 4f)) continue;
+                float h = rng.Range(0.8f, 2.6f);
+                var col = new MeshBuilder();
+                col.Box(new Vector3(0, 0.15f, 0), new Vector3(1f, 0.3f, 1f), stoneDark);
+                col.Lathe(new List<Vector2> { new Vector2(0.4f, 0.3f), new Vector2(0.36f, 0.5f), new Vector2(0.35f, h), new Vector2(0.32f, h + 0.08f) }, 10,
+                    (t, u) => Color.Lerp(stoneDark, stone, t), (t, u) => 1f + Mathf.Sin(u * 62.8f) * 0.05f + (t > 0.9f ? Mathf.Sin(u * 20f) * 0.08f : 0f));
+                if (rng.Chance(0.5f))
+                    col.Box(new Vector3(rng.Range(0.6f, 1.0f), 0.18f, rng.Range(-0.4f, 0.4f)), new Vector3(0.6f, 0.36f, 0.5f), stone); // fallen chunk
+                col.FlatShade();
+                var go = MeshObject("BrokenColumn", root, col.ToMesh("BrokenColumn"), mat, true, true);
+                go.transform.position = OnGround(new Vector3(p.x, 0, p.y)) - new Vector3(0, 0.05f, 0);
+                go.transform.rotation = Quaternion.Euler(rng.Range(-4f, 4f), rng.Range(0f, 360f), rng.Range(-4f, 4f));
+                var cc = go.AddComponent<CapsuleCollider>();
+                cc.radius = 0.5f; cc.height = h; cc.center = new Vector3(0, h * 0.5f, 0);
+                go.layer = ObstacleLayer;
+                placed++;
+            }
+            MaterialLibrary.MakeOccluders(root.gameObject);
         }
 
         static GameObject BuildScaleChart(Transform parent)

@@ -4,7 +4,8 @@ A cheerful, colourful, cartoon dragon-tamer RPG for **Windows PC first and Andro
 [docs/DESIGN_CONTEXT_v3.1.txt](docs/DESIGN_CONTEXT_v3.1.txt). This repository is the **new Unity project** described
 there. It is built milestone by milestone, as the brief requires, instead of generating the whole world at once.
 
-> **Current state: a playable vertical slice of Mother Island (milestones P0–P5, plus the core loop of P7).**
+> **Current state: a playable vertical slice of Mother Island (milestones P0–P5, plus the core loop of P7), with the
+> `[PROPOSED]` hatching and bonding scene and a painted-fantasy graphics pass (0.2).**
 > All 3D models, textures, icons, UI, effects, music, ambience and voices are **generated procedurally in code**,
 > so there are no third-party art files. See [docs/MILESTONE_REPORT.md](docs/MILESTONE_REPORT.md) for what was built,
 > how it was tested, and what comes next.
@@ -15,6 +16,7 @@ there. It is built milestone by milestone, as the brief requires, instead of gen
 |---|---|
 | ![Starter select](docs/screenshots/02_starter_select.png) | ![HUD](docs/screenshots/03_hud_spawn.png) |
 | ![Combat](docs/screenshots/06_combat_telegraph.png) | ![Map](docs/screenshots/09_map.png) |
+| ![Egg cracking](docs/screenshots/11_hatch_crack.png) | ![Hatched](docs/screenshots/13_hatch_question.png) |
 
 ## Run it
 
@@ -36,6 +38,7 @@ there. It is built milestone by milestone, as the brief requires, instead of gen
 | Storage Ring / Journal / Map / Rank / Settings | `I` / `J` / `M` / `R` / `Esc` |
 | Advance dialogue / pick a choice | `Space`, `E` or click / `1`–`3` |
 | Zoom / show the scale chart | Mouse wheel / `F1` |
+| Hatching scene: answer / skip the animation | `1` accept, `2` "Not yet, little one" (or click) / `Esc` |
 
 **Android:** a virtual joystick and large touch buttons appear automatically on touch devices. You can also force
 them on or off in Settings. Touch input goes through the same `InputAdapter` as the keyboard.
@@ -54,10 +57,30 @@ them on or off in Settings. Touch input goes through the same `InputAdapter` as 
 Builds/Windows/DragonCompanion.exe -autotest -shotdir Logs/autotest -savedir Logs/autotest/save -screen-width 1920 -screen-height 1080 -screen-fullscreen 0
 ```
 
-The last command plays the game by itself through the real input layer. It covers movement, the dragon following,
-dialogue, gathering, quests, real combat, research, fainting and respawn, and save/load. It writes screenshots and
+The last command plays the game by itself through the real input layer. It covers the hatching scene (both
+answers), movement, trees fading when they hide characters, the dragon following, dialogue, gathering, quests, real
+combat, research, fainting and respawn, and save/load. It writes screenshots and
 `autotest_report.json`, and exits with 0 if every check passed. The Unity menu also has
 **Dragon Companion → Build Windows / Build Android (APK)**.
+
+* `-artshots` instead of `-autotest` captures the title, starter, hatching and an art tour of the island.
+* Add `-buildPath Builds/Preview/DragonCompanion.exe` to the build command to build a second copy (for example while
+  the normal build is running).
+
+### Image-to-3D character models
+
+Put a generated model (FBX, GLB or OBJ) in `ArtSource/Incoming/`, named for example `ForestDragon.fbx`. Then run
+**Dragon Companion → Art → Process incoming models**, or the batch method
+`DragonCompanion.EditorTools.ModelIntake.ProcessIncoming`. The game fits its own skeleton and animation to it. See
+`ArtSource/Incoming/README.md`.
+
+### Replacing the placeholder audio
+
+Most sounds are already licensed CC0 recordings: `Editor/AudioCurator.cs` builds them into `Resources/Audio`. Every
+remaining sound is a named placeholder. Drop a licensed `.ogg` / `.wav` / `.mp3` with the same name into
+`Builds/Windows/DragonCompanion_Data/StreamingAssets/Audio/` (no rebuild) or `Assets/Game/Resources/Audio/` (all
+platforms). The full list of names is in `Assets/StreamingAssets/Audio/README.txt`; log every file in
+`docs/ASSETS_AND_LICENSES.md`.
 
 ## Project layout
 

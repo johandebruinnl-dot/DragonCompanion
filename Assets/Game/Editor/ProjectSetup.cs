@@ -3,6 +3,8 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DragonCompanion.EditorTools
 {
@@ -40,9 +42,25 @@ namespace DragonCompanion.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            KeepPostProcessingShaders();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[ProjectSetup] Project configured.");
+        }
+
+        /// <summary>
+        /// The post-processing volume is created in code (EnvironmentBuilder), so URP's "strip unused
+        /// post-processing" pass sees no profile using Bloom/DOF/etc. and strips those shaders from the player.
+        /// Keep them in the build.
+        /// </summary>
+        static void KeepPostProcessingShaders()
+        {
+            if (!GraphicsSettings.TryGetRenderPipelineSettings<URPShaderStrippingSetting>(out var strip)) return;
+            if (!strip.stripUnusedPostProcessingVariants) return;
+            strip.stripUnusedPostProcessingVariants = false;
+            var global = GraphicsSettings.GetSettingsForRenderPipeline<UniversalRenderPipeline>();
+            if (global != null) EditorUtility.SetDirty(global);
+            Debug.Log("[ProjectSetup] Disabled stripping of unused post-processing shaders.");
         }
 
         static void EnsureScene()

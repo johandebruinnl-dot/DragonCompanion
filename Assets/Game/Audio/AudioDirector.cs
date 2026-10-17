@@ -1,6 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace DragonCompanion
 {
@@ -9,11 +12,20 @@ namespace DragonCompanion
     /// with crossfades, zone ambience blending (plaza / glade), 3D fountain & waterfall loops, pooled SFX,
     /// per-character voices with ducking, and volume categories (master/music/sfx/voice/ambience).
     /// Audio is synthesised on a background thread at startup so it never blocks the first frame.
+    ///
+    /// Licensed production audio replaces the placeholders by name, with no code changes: put a clip called e.g.
+    /// "music_explore" in Assets/Game/Resources/Audio/ (compiled in, works on every platform), or drop
+    /// "music_explore.ogg" / ".wav" / ".mp3" into StreamingAssets/Audio/ (desktop: also works in an existing build,
+    /// in DragonCompanion_Data/StreamingAssets/Audio/). See StreamingAssets/Audio/README.txt for every name.
     /// </summary>
     public class AudioDirector : MonoBehaviour
     {
         public SettingsData Settings;
         public bool Ready { get; private set; }
+        /// <summary>Extra music/ambience duck for scripted moments (1 = none), e.g. the hatching scene.</summary>
+        public float ExternalDuck = 1f;
+        /// <summary>Clip names currently served by licensed files instead of the synthesiser.</summary>
+        public readonly List<string> Overrides = new List<string>();
 
         readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         AudioSource _musicA, _musicB, _stinger, _ambMeadow, _ambGlade, _voice;
@@ -87,7 +99,8 @@ namespace DragonCompanion
                     SynthAudio.MeadowAmbience(), SynthAudio.GladeAmbience(), SynthAudio.WaterLoop(false), SynthAudio.WaterLoop(true)
                 };
                 list.AddRange(SynthAudio.Sfx());
-                foreach (var kv in pitches) list.AddRange(SynthAudio.DragonVoice(kv.Key, kv.Value));
+                // Source-filter baby-dragon voices (style chosen by ear on docs/audio_audition/index.html).
+                foreach (var kv in pitches) list.AddRange(SynthAudio.DragonVoice2(kv.Key, kv.Value, SynthAudio.DragonVoiceStyle, "dragon_" + kv.Key + "_"));
                 return list;
             });
         }
@@ -105,7 +118,13 @@ namespace DragonCompanion
                         clip.SetData(c.Samples, 0);
                         _clips[c.Name] = clip;
                     }
+                    foreach (var c in Resources.LoadAll<AudioClip>("Audio"))
+                    {
+                        _clips[c.name] = c;
+                        Overrides.Add(c.name);
+                    }
                     Ready = true;
+                    StartCoroutine(LoadStreamingOverrides());
                     _ambMeadow.clip = Clip("amb_meadow");
                     _ambGlade.clip = Clip("amb_glade");
                     _ambMeadow.Play();
@@ -124,7 +143,7 @@ namespace DragonCompanion
             float dt = Time.unscaledDeltaTime;
 
             // Duck music/ambience under dialogue voice.
-            float duckTarget = _voice.isPlaying ? 0.55f : 1f;
+            float duckTarget = (_voice.isPlaying ? 0.55f : 1f) * Mathf.Clamp01(ExternalDuck);
             _duck = Mathf.MoveTowards(_duck, duckTarget, dt * 2f);
 
             // Music crossfade.
@@ -150,6 +169,38 @@ namespace DragonCompanion
         }
 
         public AudioClip Clip(string name) => _clips.TryGetValue(name, out var c) ? c : null;
+
+        /// <summary>Loads drop-in .ogg/.wav/.mp3 files from StreamingAssets/Audio (desktop) and re-binds the loops.</summary>
+        IEnumerator LoadStreamingOverrides()
+        {
+            if (Application.platform == RuntimePlatform.Android) yield break; // inside the APK; use Resources/Audio there
+            string dir = Path.Combine(Application.streamingAssetsPath, "Audio");
+            if (!Directory.Exists(dir)) yield break;
+            int loaded = 0;
+            foreach (var file in Directory.GetFiles(dir))
+            {
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                AudioType type = ext == ".ogg" ? AudioType.OGGVORBIS : ext == ".wav" ? AudioType.WAV : ext == ".mp3" ? AudioType.MPEG : AudioType.UNKNOWN;
+                if (type == AudioType.UNKNOWN) continue;
+                using (var req = UnityWebRequestMultimedia.GetAudioClip("file:///" + file.Replace('\\', '/'), type))
+                {
+                    yield return req.SendWebRequest();
+                    if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning("[AudioDirector] Could not load " + file + ": " + req.error); continue; }
+                    var clip = DownloadHandlerAudioClip.GetContent(req);
+                    clip.name = Path.GetFileNameWithoutExtension(file);
+                    _clips[clip.name] = clip;
+                    if (!Overrides.Contains(clip.name)) Overrides.Add(clip.name);
+                    loaded++;
+                }
+            }
+            if (loaded == 0) yield break;
+            _ambMeadow.clip = Clip("amb_meadow"); _ambMeadow.Play();
+            _ambGlade.clip = Clip("amb_glade"); _ambGlade.Play();
+            foreach (var e in _emitters) { e.clip = Clip(e.name == "Fountain" ? "amb_fountain" : "amb_waterfall"); e.Play(); }
+            var current = _activeMusic.clip != null ? _activeMusic.clip.name : null;
+            if (current != null && Clip(current) != _activeMusic.clip) { _activeMusic.clip = Clip(current); _activeMusic.Play(); }
+            Debug.Log($"[AudioDirector] {loaded} licensed clip(s) loaded from StreamingAssets/Audio: {string.Join(", ", Overrides)}");
+        }
 
         /// <summary>Adds a looping 3D ambience emitter (fountain, waterfall).</summary>
         public void AddEmitter(string kind, Vector3 pos)
@@ -247,13 +298,20 @@ namespace DragonCompanion
         public void PlayDragonVocal(string kind, ElementId element, float pitch, Vector3 pos)
         {
             if (!Ready) return;
+            if (kind == "happy" && Random.value > 0.5f) kind = "happy2";
             string name = "dragon_" + element + "_" + kind;
-            if (kind == "happy" && Random.value > 0.5f) name = "dragon_" + element + "_happy2";
             var clip = Clip(name);
+            // Recorded creature voices are shared by every element ("dragon_any_*") and pitched per dragon.
+            bool shared = false;
+            if (!Overrides.Contains(name))
+            {
+                var any = Clip("dragon_any_" + kind);
+                if (any != null) { clip = any; shared = true; }
+            }
             if (clip == null) return;
             var s = _sfx3d[_sfx3dIndex++ % _sfx3d.Count];
             s.transform.position = pos;
-            s.pitch = Random.Range(0.95f, 1.06f);
+            s.pitch = (shared ? Mathf.Clamp(pitch, 0.75f, 1.4f) : 1f) * Random.Range(0.95f, 1.06f);
             s.PlayOneShot(clip, (Settings != null ? Settings.master * Settings.voice : 1f) * 0.9f);
         }
 

@@ -1,7 +1,79 @@
-# Milestone report — vertical slice 0.1 (17 October 2026)
+# Milestone report — vertical slice 0.2 (17 October 2026)
 
 Report format from §14 of the design brief: changed files, a behaviour demo, how it was tested, the result, known
-issues, assets and licences, and the next smallest task.
+issues, assets and licences, and the next smallest task. Section 0 covers the 0.2 update; sections 1–7 are the 0.1
+report, updated where 0.2 changed something.
+
+## 0a. Update 0.3: sculpted dragons, recorded audio, image-to-3D pipeline
+
+- **Dragon model.** The body is now one smooth signed-distance sculpt meshed with Surface Nets (`DragonSculpt`).
+  Torso, chubby belly, cheeks, snout, brows, a hinged jaw, chunky legs with toes and a tapering tail are blended
+  into one surface, with carved eye sockets, nostrils and a smiling mouth. It is skinned to the existing DragonRig
+  bones, so the stride-locked gait and behaviour are unchanged, and the jaw now chatters when the dragon calls.
+  - Skin: scales projected onto the rest pose (no swimming while the body bends) with relief, smooth skin on the
+    face and muzzle, and banded belly plates.
+  - Details: glossy iris eyes with lids and lashes, fangs and tongue, leaf-shaped ears, bark-ringed horns
+    (Forest), a crown of veined leaves, and wings with veined, scalloped, gradient membranes.
+- **Audio.** 41 CC0 recordings replace the synth placeholders, curated by `Editor/AudioCurator.cs`: trimmed,
+  loudness-matched, loops kept seamless. Sources are in `ASSETS_AND_LICENSES.md`. Baby-dragon voices are shared
+  recordings pitched per element.
+- **Dragon voices.** The CC0 creature recordings were rejected by ear (they sounded like a cat and a snoring pig).
+  The voices are now synthesised the way real voices work: a pulse source, three vocal-tract formant filters with
+  vowel shapes, a growl and trill layer, and element colouring. Of three styles on a listening page, the owner
+  picked style C ("little growly dragon").
+- **Image-to-3D pipeline** (chosen by the owner). Put a Meshy or Tripo model in `ArtSource/Incoming/`, run
+  `ModelIntake` (Blender: join, decimate to about 30k triangles, FBX), and `DragonModelImport` turns it into a
+  dragon: it detects the facing, scales to baby size and fits the skeleton from the mesh. Steps are in
+  `ArtSource/Incoming/README.md`. Tested end to end with a stand-in mesh (`22_autorig_*`, `23_walk_autorig`).
+- **Evolution and research plan:** `docs/EVOLUTION_AND_RESEARCH_PLAN.md` (draft, all `[PROPOSED]`).
+- **Tests:** autotest 49/49, EditMode 27/27, and the auto-rig check passes in `-artshots`. About 98 FPS average at 1080p
+  (119 before); the extra cost is the skinned dragons.
+
+## 0. Update 0.2 — hatching scene, painted graphics pass, characters never hidden
+
+**Behaviour demo.** After you pick a starter, the camera moves to the new **Hatching Nest** at the heart of the Sky
+Overlook `[PROPOSED]`: a stone dais with a glowing rune ring, a woven twig nest and eight element crystals. The
+chosen element's crystal lights up. The egg (its own pattern per element) floats up, wobbles and knocks, and a soft
+heartbeat sounds. **Glowing, irregular cracks spread from one point**, made from a noise-warped Voronoi split of the
+shell, never pie slices. Tiny bursts of elemental light flash at the cracks. The egg settles back into the nest with a
+puff of dust, the light gathers, and the shell breaks into 9 irregular pieces that tumble away. The pieces come with
+an element-specific burst (embers, snowflakes, leaves, wisps, pebbles, sparks, lightning arcs or a wind swirl). The
+newborn wakes up curled in the bottom of the shell and gives its first call (a new per-element `newborn` voice).
+Then it asks, as in the brief's test dialogue, **"Can I be your magic companion?"** Choosing **"Yes! Let's be
+friends forever!"** bonds you, with hearts and a chime, and starts the adventure. **"Not yet, little one"** makes it
+curl up and wait in the nest, and you return to the starter choice. If you pick it again, it wakes and greets you
+("You came back for me!") instead of hatching again. `Esc` skips the animation, never the choice. Every line is
+editable `[PROPOSED]` data in `dragons.json`, and only the Forest line comes from the brief.
+
+**Graphics.** The post-processing never ran in earlier builds: URP stripped the Bloom, depth-of-field and grading
+shaders, because the volume is created in code. That is fixed, and `ProjectSetup` keeps it fixed. On top of that
+comes a "painted fantasy" pass:
+* World-space brushwork variation on every surface.
+* Warm sunlight with cool, saturated shadows, a warm terminator band and sky-tinted rim light.
+* Atmospheric height and distance haze with sun in-scatter, plus a lower east-south-east sun for side lighting.
+* A new painted sky with sun-lit clouds and a warm horizon glow.
+* Painted cobblestones (bevels, moss in the gaps) and a brush-stroked ground with sunny and mossy colour zones.
+* Trees and bushes with rounded crown lighting and alpha-cut leaf-card shells that sway and glow when back-lit.
+* Twice as much grass (in culled chunks), god-ray light shafts, drifting motes, stronger SSAO and tinted outlines.
+* Depth of field that follows the camera.
+* The camera pitch moves from 48° to 42°, inside the brief's 35–45° range.
+
+**Characters are never hidden.** Trees, bushes, buildings and the fountain fade in a dithered see-through circle
+wherever they stand between the camera and the player, the dragon, an NPC or a creature (up to 8 on screen, player
+first). Shadows stay. The fade lives in `OcclusionReveal` / `RevealTarget` and the Toon shader.
+
+**Audio.** New hatching sounds (hum, heartbeat, knocks, three crack sounds, shell break, shimmer, bond chime) and a
+newborn call per element. A small reverb sits on the music and magical sounds. **Licensed audio drops in by name**:
+a file named like a placeholder clip replaces it, with no code change (`Assets/StreamingAssets/Audio/README.txt`).
+
+**Changed / new files.** New: `UI/HatchingScene.cs`, `Dragons/HatchingEgg.cs`, `World/HatchingNest.cs`,
+`Rendering/OcclusionReveal.cs`, `Resources/Shaders/Egg.shader`, `StreamingAssets/Audio/README.txt`. Reworked:
+`Toon.shader`, `Sky.shader`, `EnvironmentBuilder`, `TextureFactory`, `MaterialLibrary`, `PropFactory`,
+`IslandBuilder`, `VfxFactory`, `SynthAudio`, `AudioDirector`, `GameBootstrap`, `CameraRig`, `GameData` and
+`dragons.json`, `AutoTest`, `ProjectSetup`, `BuildScript`, the URP global settings and the PC renderer (SSAO).
+
+**Tests.** See section 4: the autotest now also plays the hatching scene end to end, with both answers, and checks
+the see-through reveal.
 
 ## 1. Behaviour demo (one paragraph)
 
@@ -52,12 +124,16 @@ Everything is saved: rank, XP, wins, research, quests, the 20-slot Storage Ring,
 
 ## 4. How it was tested
 
-* **Windows executable, scripted end-to-end run** (`-autotest`): **41 / 41 checks passed** with no runtime errors.
+* **Windows executable, scripted end-to-end run** (`-autotest`), 0.2: **49 / 49 checks passed** with no runtime errors
+  (0.1: 41 / 41). New checks cover the egg cracking, the shell breaking into 9 irregular pieces, the newborn
+  appearing, the question being asked, "Not yet" returning to the starter screen without starting a game, the
+  reunion greeting, acceptance starting the session, and trees fading when they hide the player. Performance stays
+  at **119 FPS** average at 1080p on the RTX 5050 laptop, with the worst frame at 16.7 ms (v-sync).
   See `autotest_report.json`. It covers 8-direction movement, the player and dragon gait locks, follow distance,
   scale, dialogue and choices, quest chain progression, gathering into the ring, turn-ins, feeding the dragon,
   three real combat victories (damage events, projectiles, telegraphs, XP, same-rank wins, drops), the Academy door,
   research, the rank gate, faint and respawn, and a save → load round trip.
-* **EditMode unit tests:** **27 / 27 passed** (`editmode_results.xml`). They cover the Storage Ring rules
+* **EditMode unit tests:** **27 / 27 passed** in 0.2 (`editmode_results.xml`). They cover the Storage Ring rules
   (20 slots, 20 per stack, non-stackables, atomic add and remove, move, merge, swap, split, save validation),
   progression (same-rank-only wins, every promotion requirement, the guardian gate, 10 tiers), quests (progress,
   turn-in, chaining, save), combat (windup, cooldown, range, projectile travel, dodging telegraphs, element matrix,
@@ -84,7 +160,10 @@ Everything is saved: rank, XP, wins, research, quests, the 20-slot Storage Ring,
 ## 6. Known issues and limitations
 
 * Audio is **procedural placeholder** synthesis. Volume categories are applied in code; no AudioMixer asset yet.
-* No hatching cinematic yet (the brief's "Can I be your magic companion?" scene is still a proposal). No naming screen.
+* The hatching scene is a `[PROPOSED]` onboarding (brief §5): its lines, the nest location and the "waits in the nest"
+  behaviour need design approval. The waiting hatchling is remembered only until the game closes. No naming screen.
+* Graphics are still fully procedural. The painted look comes from shaders and generated textures. A further big
+  jump (WoW-level hand-painted textures and sculpted models) needs real art assets from an artist or a licensed pack.
 * The UI uses OS fonts (Georgia and Trebuchet on Windows), with fallbacks on Android. Fonts can be bundled later
   once a licence is chosen.
 * Android performance and safe areas are untested on hardware. The minimap renders every third frame and depth of
@@ -94,6 +173,8 @@ Everything is saved: rank, XP, wins, research, quests, the 20-slot Storage Ring,
 ## 7. Next smallest tasks
 
 1. **P6:** install the APK on the Galaxy S20 and check touch controls, safe area, FPS, audio, and that settings persist.
-2. **Hatching and bonding scene** for the chosen starter (organic egg crack, newborn voice, accept / "Not yet").
-3. **P8 slice:** add the Bank building (deposit and withdraw) and the portal terrace, reusing the building factory.
-4. Replace the placeholder audio with licensed music, ambience and voices, logged in `ASSETS_AND_LICENSES.md`.
+2. **P8 slice:** add the Bank building (deposit and withdraw) and the portal terrace, reusing the building factory.
+3. Replace the placeholder audio with licensed music, ambience and voices (drop-in by name), logged in
+   `ASSETS_AND_LICENSES.md`.
+4. Rebuild the Android APK with the 0.2 shaders and profile the painted pass on the S20. The grass is already reduced
+   on mobile.

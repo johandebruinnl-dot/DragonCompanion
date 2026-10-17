@@ -40,3 +40,6 @@ crashlytics-build.properties
 
 # Unity temp
 /.utmp/
+
+# Raw CC0 audio downloads (re-downloadable; curated clips live in Assets/Game/Resources/Audio)
+/ArtSource/AudioDownloads/

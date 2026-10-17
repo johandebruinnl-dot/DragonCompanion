@@ -183,6 +183,12 @@ namespace DragonCompanion
             GameEvents.RaiseUiSound("click");
         }
 
+        public void SelectElement(ElementId element)
+        {
+            int i = System.Array.IndexOf(GameData.StarterElements, element);
+            if (i >= 0) Select(i);
+        }
+
         public void Confirm()
         {
             var el = GameData.StarterElements[_index];

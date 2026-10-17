@@ -60,6 +60,45 @@ namespace DragonCompanion
             return o;
         }
 
+        /// <summary>
+        /// Small Schroeder/Freeverb-style room: four damped comb filters and two all-pass diffusers.
+        /// Gives the synth bells, plucks and pads the soft "space" around them that dry synthesis lacks.
+        /// </summary>
+        static void Reverb(float[] b, float room = 0.78f, float wet = 0.3f, float damp = 0.35f)
+        {
+            int[] combLen = { 607, 647, 695, 738 };
+            int[] apLen = { 303, 240 };
+            var wetBuf = new float[b.Length];
+            foreach (int len in combLen)
+            {
+                var buf = new float[len];
+                int idx = 0;
+                float store = 0f;
+                for (int i = 0; i < b.Length; i++)
+                {
+                    float y = buf[idx];
+                    store = y * (1f - damp) + store * damp;
+                    buf[idx] = b[i] + store * room;
+                    wetBuf[i] += y;
+                    if (++idx >= len) idx = 0;
+                }
+            }
+            foreach (int len in apLen)
+            {
+                var buf = new float[len];
+                int idx = 0;
+                for (int i = 0; i < b.Length; i++)
+                {
+                    float x = wetBuf[i];
+                    float bo = buf[idx];
+                    wetBuf[i] = -x + bo;
+                    buf[idx] = x + bo * 0.5f;
+                    if (++idx >= len) idx = 0;
+                }
+            }
+            for (int i = 0; i < b.Length; i++) b[i] = b[i] * (1f - wet * 0.35f) + wetBuf[i] * wet * 0.22f;
+        }
+
         static float Saw(float ph) => 2f * (ph - (float)Math.Floor(ph + 0.5f));
         static float Tri(float ph) { float x = ph - (float)Math.Floor(ph); return 4f * Math.Abs(x - 0.5f) - 1f; }
         static float Sq(float ph) => (ph - Math.Floor(ph)) < 0.5 ? 1f : -1f;
@@ -286,6 +325,7 @@ namespace DragonCompanion
                 float t = 4 * 4 * beat + i * beat;
                 Bell(b, t, Note(melody[i]), 0.1f, 1.8f);
             }
+            Reverb(b, 0.8f, 0.34f);
             Normalize(b, 0.85f);
             return new ClipData("music_explore", MakeLoop(b, 2.4f), true);
         }
@@ -318,6 +358,7 @@ namespace DragonCompanion
                 Pad(b, t0, beat * 0.9f, new[] { ch[0] + 12, ch[1] + 12, ch[2] + 12 }, 0.2f, 2200f);
                 if (bar % 2 == 1) Pad(b, t0 + 3 * beat, beat * 0.9f, new[] { ch[0] + 12, ch[2] + 12 }, 0.15f, 2200f);
             }
+            Reverb(b, 0.7f, 0.18f);
             Normalize(b, 0.85f);
             return new ClipData("music_combat", MakeLoop(b, 0.6f), true);
         }
@@ -344,6 +385,7 @@ namespace DragonCompanion
             Pad(b, 0.56f, 2.4f, new[] { 53, 57, 60, 65 }, 0.3f, 1500f);
             Bell(b, 0.56f, Note(84), 0.15f, 2.2f);
             for (int i = 0; i < 6; i++) Bell(b, 0.7f + i * 0.09f, Note(88 + i % 3 * 2), 0.04f, 0.8f);
+            Reverb(b, 0.8f, 0.3f);
             Normalize(b, 0.8f);
             return new ClipData("jingle_victory", b);
         }
@@ -357,6 +399,7 @@ namespace DragonCompanion
             for (int i = 0; i < notes.Length; i++) { Pad(b, times[i], 0.5f, new[] { notes[i], notes[i] + 7 }, 0.22f, 2500f); Bell(b, times[i], Note(notes[i] + 12), 0.1f, 1.2f); }
             Pad(b, 0.9f, 2.4f, new[] { 60, 64, 67, 72 }, 0.3f, 1800f);
             Kick(b, 0.9f, 0.4f);
+            Reverb(b, 0.8f, 0.3f);
             Normalize(b, 0.8f);
             return new ClipData("fanfare", b);
         }
@@ -467,10 +510,250 @@ namespace DragonCompanion
             list.Add(Rename(Fanfare(), "quest_done"));
             { var b = Buf(0.9f); Noise(b, 0, 0.5f, 0.6f, 200f, 3000f, 0.005f, 0.4f, rng, true); for (int i = 0; i < 4; i++) Bell(b, 0.05f + i * 0.05f, Note(84 + i * 4), 0.12f, 0.5f); Normalize(b, 0.5f); list.Add(new ClipData("poof", b)); }
             { var b = Buf(0.6f); Chirp(b, 0, 0.12f, 1200f, 1900f, 0.4f); Chirp(b, 0.16f, 0.14f, 1500f, 2300f, 0.4f); Normalize(b, 0.5f); list.Add(new ClipData("shroom_alert", b)); }
+            list.AddRange(HatchingSfx(rng));
+            return list;
+        }
+
+        /// <summary>Hatching-scene sounds: magical hum, egg knocks, organic cracks, the shell breaking, shimmer, bond chime.</summary>
+        static List<ClipData> HatchingSfx(Random rng)
+        {
+            var list = new List<ClipData>();
+            {
+                // Soft magical hum with a slow tremolo and a few sparkles.
+                var b = Buf(3.4f);
+                Pad(b, 0f, 3.2f, new[] { 65, 69, 72, 77 }, 0.22f, 900f);
+                for (int i = 0; i < b.Length; i++) b[i] *= 0.75f + 0.25f * (float)Math.Sin(TwoPi * 3.2f * i / Rate);
+                for (int i = 0; i < 7; i++) Bell(b, 0.3f + i * 0.4f, Note(89 + (i * 5) % 12), 0.05f, 1.2f);
+                Reverb(b, 0.85f, 0.45f);
+                Normalize(b, 0.4f);
+                list.Add(new ClipData("hatch_hum", b));
+            }
+            {
+                // Egg wobble: a soft hollow knock and a tiny creak.
+                var b = Buf(0.5f);
+                Tone(b, 0f, 0.12f, 260f, 0.6f, 0, 0.002f, 0.1f, 190f);
+                Noise(b, 0.0f, 0.06f, 0.3f, 600f, 3000f, 0.001f, 0.05f, rng, true);
+                Noise(b, 0.12f, 0.2f, 0.12f, 1800f, 5000f, 0.05f, 0.1f, rng);
+                Normalize(b, 0.45f);
+                list.Add(new ClipData("egg_wobble", b));
+            }
+            for (int v = 0; v < 3; v++)
+            {
+                // Crack: a crisp snap, a ripple of tiny ticks spreading outward, and a glint of magic.
+                var b = Buf(0.7f);
+                Noise(b, 0f, 0.035f, 0.9f, 2500f, 10000f, 0.0005f, 0.03f, rng, true);
+                int ticks = 5 + v * 3;
+                for (int i = 0; i < ticks; i++)
+                    Noise(b, 0.03f + i * (0.025f + (float)rng.NextDouble() * 0.02f), 0.012f, 0.35f * (1f - i / (float)ticks), 3000f, 11000f, 0.0003f, 0.01f, rng, true);
+                Bell(b, 0.02f, Note(91 + v * 2), 0.12f, 0.6f);
+                Reverb(b, 0.6f, 0.2f);
+                Normalize(b, 0.55f);
+                list.Add(new ClipData("egg_crack" + v, b));
+            }
+            {
+                // Shell breaking: a shower of shell ticks, a soft whoosh, a bright magical chord.
+                var b = Buf(2.2f);
+                Noise(b, 0f, 0.08f, 0.9f, 1500f, 9000f, 0.0005f, 0.07f, rng, true);
+                for (int i = 0; i < 26; i++)
+                    Noise(b, 0.02f + (float)rng.NextDouble() * 0.6f, 0.015f, 0.2f + (float)rng.NextDouble() * 0.25f, 2500f, 11000f, 0.0003f, 0.012f, rng, true);
+                Noise(b, 0f, 0.6f, 0.25f, 300f, 4000f, 0.05f, 0.4f, rng);
+                int[] chord = { 77, 81, 84, 89, 93 };
+                for (int i = 0; i < chord.Length; i++) Bell(b, 0.05f + i * 0.06f, Note(chord[i]), 0.16f, 1.6f);
+                Pad(b, 0.1f, 1.8f, new[] { 65, 69, 72 }, 0.18f, 1600f);
+                Reverb(b, 0.82f, 0.4f);
+                Normalize(b, 0.7f);
+                list.Add(new ClipData("egg_break", b));
+            }
+            {
+                // Rising shimmer as the light gathers.
+                var b = Buf(2.4f);
+                for (int i = 0; i < 12; i++) Bell(b, i * 0.12f, Note(72 + i * 2), 0.06f + i * 0.008f, 1.2f);
+                Noise(b, 0f, 1.6f, 0.05f, 5000f, 11000f, 1.2f, 0.3f, rng);
+                Reverb(b, 0.85f, 0.45f);
+                Normalize(b, 0.45f);
+                list.Add(new ClipData("hatch_shimmer", b));
+            }
+            {
+                // Bond chime: warm chord and a twinkling arpeggio.
+                var b = Buf(2.6f);
+                Pad(b, 0f, 2.2f, new[] { 60, 64, 67, 72 }, 0.25f, 1400f);
+                int[] arp = { 72, 76, 79, 84, 88, 91 };
+                for (int i = 0; i < arp.Length; i++) Bell(b, 0.05f + i * 0.09f, Note(arp[i]), 0.12f, 1.5f);
+                Reverb(b, 0.85f, 0.42f);
+                Normalize(b, 0.6f);
+                list.Add(new ClipData("bond_chime", b));
+            }
+            {
+                // A tiny heartbeat inside the egg.
+                var b = Buf(0.7f);
+                Tone(b, 0f, 0.09f, 70f, 0.8f, 0, 0.005f, 0.07f, 52f);
+                Tone(b, 0.18f, 0.08f, 64f, 0.6f, 0, 0.005f, 0.06f, 50f);
+                Normalize(b, 0.5f);
+                list.Add(new ClipData("hatch_heartbeat", b));
+            }
             return list;
         }
 
         static ClipData Rename(ClipData c, string name) { c.Name = name; return c; }
+
+        // ------------------------------------------------------------------ creature voice (source-filter)
+
+        /// <summary>RBJ band-pass biquad (0 dB peak), used as a vocal-tract formant resonator.</summary>
+        class Formant
+        {
+            float b0, b2, a1, a2, x1, x2, y1, y2;
+            public void Set(float freq, float q)
+            {
+                float w0 = TwoPi * Math.Min(freq, Rate * 0.45f) / Rate;
+                float alpha = (float)Math.Sin(w0) / (2f * q);
+                float a0 = 1f + alpha;
+                b0 = alpha / a0; b2 = -alpha / a0;
+                a1 = -2f * (float)Math.Cos(w0) / a0; a2 = (1f - alpha) / a0;
+            }
+            public float Process(float x)
+            {
+                float y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                return y;
+            }
+        }
+
+        /// <summary>One voiced call, described like a real voice: pitch contour, vowel (mouth shape) contour, loudness.</summary>
+        public class VoiceSpec
+        {
+            public float Duration = 0.5f;
+            public Func<float, float> Pitch = t => 600f;          // Hz over normalised time 0..1
+            public Func<float, int> Vowel = t => 0;                 // 0 oo, 1 oh, 2 ah, 3 eh, 4 ee
+            public Func<float, float> VowelMix = t => 0f;           // blend towards Vowel+1
+            public Func<float, float> Amp = t => (float)Math.Sin(Math.PI * t);
+            public float Breath = 0.15f;      // noise in the source (breathy, airy)
+            public float Growl = 0f;          // rough amplitude modulation + sub-octave (little growl)
+            public float TrillHz = 0f, TrillDepth = 0f;  // rolled "r" / chirrup
+            public float Vibrato = 0.02f;
+            public float FormantScale = 1.45f; // small creature: shorter vocal tract, higher formants
+            public int Seed = 1;
+        }
+
+        // Formants (F1, F2, F3) of an adult voice for oo, oh, ah, eh, ee — scaled up for a baby creature.
+        static readonly float[,] Vowels = { { 300, 870, 2240 }, { 450, 800, 2830 }, { 730, 1090, 2440 }, { 530, 1840, 2480 }, { 270, 2290, 3010 } };
+
+        public static float[] Voice(VoiceSpec v)
+        {
+            var b = Buf(v.Duration + 0.05f);
+            var rng = new Random(v.Seed);
+            var f1 = new Formant(); var f2 = new Formant(); var f3 = new Formant();
+            float ph = 0f, sub = 0f, jitter = 0f;
+            int n = (int)(v.Duration * Rate);
+            for (int i = 0; i < n && i < b.Length; i++)
+            {
+                float t = i / (float)n;
+                if (i % 64 == 0)
+                {
+                    int vi = Math.Max(0, Math.Min(4, v.Vowel(t)));
+                    int vj = Math.Min(4, vi + 1);
+                    float m = Math.Max(0f, Math.Min(1f, v.VowelMix(t)));
+                    float F(int k) => (Vowels[vi, k] * (1 - m) + Vowels[vj, k] * m) * v.FormantScale;
+                    f1.Set(F(0), 6f); f2.Set(F(1), 8f); f3.Set(F(2), 10f);
+                    jitter = jitter * 0.7f + (float)(rng.NextDouble() * 2 - 1) * 0.3f;
+                }
+                float time = i / (float)Rate;
+                float f0 = v.Pitch(t) * (1f + v.Vibrato * (float)Math.Sin(TwoPi * 5.5f * time) + jitter * 0.012f);
+                ph += f0 / Rate; ph -= (float)Math.Floor(ph);
+                sub += f0 * 0.5f / Rate; sub -= (float)Math.Floor(sub);
+                // Glottal-like pulse: a softened sawtooth rich in harmonics.
+                float pulse = (1f - 2f * ph) * (1f - (float)Math.Exp(-ph * 30f));
+                float src = pulse * (1f - v.Breath) + (float)(rng.NextDouble() * 2 - 1) * v.Breath * 0.9f;
+                src += (1f - 2f * sub) * v.Growl * 0.45f;
+                float am = 1f;
+                if (v.Growl > 0f) am *= 1f - v.Growl * 0.55f * (0.5f + 0.5f * (float)Math.Sin(TwoPi * 38f * time + (float)Math.Sin(TwoPi * 7f * time)));
+                if (v.TrillDepth > 0f) am *= 1f - v.TrillDepth * (0.5f + 0.5f * (float)Math.Sin(TwoPi * v.TrillHz * time));
+                float y = f1.Process(src) * 1.0f + f2.Process(src) * 0.7f + f3.Process(src) * 0.35f;
+                b[i] = y * am * v.Amp(t);
+            }
+            Reverb(b, 0.45f, 0.12f);
+            Normalize(b, 0.7f);
+            return b;
+        }
+
+        /// <summary>
+        /// The baby dragon's vocabulary in one of three styles (0 = chirpy lizard-bird, 1 = soft cooing,
+        /// 2 = little growly dragon). Each element adds its own colour on top.
+        /// </summary>
+        /// <summary>Which dragon voice style the game uses: 0 chirpy lizard-bird, 1 soft cooing, 2 little growly dragon.</summary>
+        public static int DragonVoiceStyle = 2; // chosen by the owner on the audition page (style C)
+
+        public static List<ClipData> DragonVoice2(ElementId e, float pitch, int style, string prefix)
+        {
+            var list = new List<ClipData>();
+            var rng = new Random((int)e * 31 + style * 7 + 3);
+            float baseF = (style == 2 ? 360f : style == 1 ? 470f : 620f) * pitch;
+            float growl = style == 2 ? 0.45f : style == 1 ? 0.04f : 0.12f;
+            float trill = style == 0 ? 0.55f : style == 2 ? 0.25f : 0f;
+            float breath = style == 1 ? 0.22f : 0.12f;
+            if (e == ElementId.Rock) { baseF *= 0.85f; growl += 0.15f; }
+            if (e == ElementId.Ghost) breath += 0.15f;
+            if (e == ElementId.Air) breath += 0.1f;
+            float trillHz = e == ElementId.Lightning ? 34f : 24f;
+
+            ClipData Call(string kind, VoiceSpec spec)
+            {
+                spec.Seed = rng.Next();
+                if (spec.Growl == 0f) spec.Growl = growl;
+                if (spec.Breath == 0.15f) spec.Breath = breath;
+                var b = Voice(spec);
+                ElementColour(b, e, rng);
+                Normalize(b, 0.7f);
+                return new ClipData(prefix + kind, b);
+            }
+
+            // Happy: a bright rising chirrup with a little roll.
+            list.Add(Call("happy", new VoiceSpec { Duration = 0.42f, Pitch = t => baseF * (1f + 0.55f * t - 0.25f * t * t * 2f), Vowel = t => t < 0.5f ? 1 : 2, VowelMix = t => t, TrillHz = trillHz, TrillDepth = trill }));
+            // Happy 2: two quick notes, "chirr-ip".
+            list.Add(Call("happy2", new VoiceSpec { Duration = 0.5f, Pitch = t => baseF * (t < 0.55f ? 1.05f + 0.3f * t : 1.55f + 0.2f * (t - 0.55f)), Vowel = t => t < 0.55f ? 2 : 3,
+                Amp = t => (float)Math.Sin(Math.PI * Math.Min(1f, (t < 0.55f ? t / 0.55f : (t - 0.55f) / 0.45f))), TrillHz = trillHz, TrillDepth = trill * 0.7f }));
+            // Newborn: a sleepy little "mmm" that opens into a curious "ah?" (rising).
+            list.Add(Call("newborn", new VoiceSpec { Duration = 0.95f, Pitch = t => baseF * (t < 0.45f ? 0.85f + 0.1f * t : 0.95f + 0.6f * (t - 0.45f)), Vowel = t => t < 0.4f ? 0 : 1, VowelMix = t => Math.Max(0f, (t - 0.4f) * 1.8f),
+                Amp = t => (float)(Math.Sin(Math.PI * t) * (t < 0.4f ? 0.6f + t : 1f)), Breath = breath + 0.08f, TrillDepth = 0f }));
+            // Wake: a short rising "mrrp?".
+            list.Add(Call("wake", new VoiceSpec { Duration = 0.3f, Pitch = t => baseF * (0.9f + 0.5f * t), Vowel = t => 1, VowelMix = t => t, TrillHz = trillHz, TrillDepth = trill * 0.8f }));
+            // Attack: a small, determined growl-roar, pitch falling.
+            list.Add(Call("attack", new VoiceSpec { Duration = 0.4f, Pitch = t => baseF * (0.85f - 0.25f * t), Vowel = t => 2, Growl = Math.Min(0.8f, growl + 0.35f), Breath = 0.2f,
+                Amp = t => (float)Math.Min(1.0, t * 8f) * (1f - t * 0.6f) }));
+            // Skill: a rising roar with breath, like taking a big magic breath.
+            list.Add(Call("skill", new VoiceSpec { Duration = 0.7f, Pitch = t => baseF * (0.7f + 0.6f * t), Vowel = t => t < 0.5f ? 1 : 2, VowelMix = t => t * 2f, Growl = Math.Min(0.8f, growl + 0.25f), Breath = 0.25f }));
+            // Hurt: a short yelp, falling.
+            list.Add(Call("hurt", new VoiceSpec { Duration = 0.28f, Pitch = t => baseF * (1.5f - 0.6f * t), Vowel = t => 3, Breath = 0.18f,
+                Amp = t => (float)Math.Min(1.0, t * 20f) * (1f - t) }));
+            // Sleepy: a soft, breathy yawn sighing downwards (no snoring).
+            list.Add(Call("sleepy", new VoiceSpec { Duration = 1.0f, Pitch = t => baseF * (0.95f - 0.4f * t), Vowel = t => t < 0.35f ? 2 : 0, VowelMix = t => Math.Max(0f, (t - 0.35f) * 1.5f),
+                Breath = 0.45f, Amp = t => (float)Math.Sin(Math.PI * t) * 0.8f, TrillDepth = 0f }));
+            // Eat: three little "nom" hums then a happy rising note.
+            list.Add(Call("eat", new VoiceSpec { Duration = 0.9f, Pitch = t => baseF * (t < 0.6f ? 0.9f : 1.0f + 0.6f * (t - 0.6f)), Vowel = t => t < 0.6f ? 0 : 2,
+                Amp = t => t < 0.6f ? (float)Math.Abs(Math.Sin(t / 0.6f * Math.PI * 3)) * 0.8f : (float)Math.Sin(Math.PI * (t - 0.6f) / 0.4f) }));
+            // Poof: a surprised little squeak.
+            list.Add(Call("poof", new VoiceSpec { Duration = 0.22f, Pitch = t => baseF * (1.4f + 0.5f * t), Vowel = t => 4, Breath = 0.15f }));
+            return list;
+        }
+
+        /// <summary>Element colouring on top of a dragon call.</summary>
+        static void ElementColour(float[] b, ElementId e, Random rng)
+        {
+            float len = b.Length / (float)Rate;
+            switch (e)
+            {
+                case ElementId.Fire: for (int k = 0; k < 6; k++) Noise(b, (float)rng.NextDouble() * len * 0.8f, 0.02f, 0.06f, 2000f, 9000f, 0.001f, 0.015f, rng, true); break; // ember crackle
+                case ElementId.Ice: Bell(b, 0.02f, 2600f + (float)rng.NextDouble() * 600f, 0.05f, 0.5f); break;
+                case ElementId.Lightning: Noise(b, 0f, 0.06f, 0.08f, 4000f, 11000f, 0.001f, 0.04f, rng, true); break;
+                case ElementId.Ghost:
+                    int d = (int)(0.09f * Rate);
+                    for (int i = b.Length - 1; i >= d; i--) b[i] += b[i - d] * 0.35f;
+                    break;
+                case ElementId.Mechanical:
+                    for (int i = 0; i < b.Length; i++) b[i] *= 0.7f + 0.3f * (float)Math.Sin(TwoPi * 110f * i / Rate); // little robotic ring
+                    break;
+                case ElementId.Air: Noise(b, 0f, len * 0.9f, 0.04f, 3000f, 8000f, 0.05f, 0.1f, rng, false); break;
+            }
+        }
 
         /// <summary>Dragon vocalisations for one element (distinct timbre per element, childlike register).</summary>
         public static List<ClipData> DragonVoice(ElementId e, float pitch)
@@ -512,6 +795,14 @@ namespace DragonCompanion
             list.Add(Make("wake", 0.3f, b => Chirp(b, 0, 0.2f, f * 0.9f, f * 1.4f, 0.45f, rough, wave, rng)));
             list.Add(Make("eat", 0.9f, b => { for (int i = 0; i < 3; i++) Noise(b, i * 0.12f, 0.07f, 0.5f, 500f, 4000f, 0.001f, 0.05f, rng, true); Chirp(b, 0.42f, 0.25f, f, f * 1.7f, 0.5f, rough, wave, rng); }));
             list.Add(Make("poof", 0.4f, b => Chirp(b, 0, 0.2f, f * 1.2f, f * 2f, 0.4f, rough, wave, rng)));
+            // First sounds of a hatchling: a sleepy coo, a curious rising chirp and a soft happy trill.
+            list.Add(Make("newborn", 1.35f, b =>
+            {
+                Chirp(b, 0f, 0.34f, f * 0.85f, f * 1.15f, 0.35f, rough * 0.5f, wave, rng);
+                Chirp(b, 0.42f, 0.24f, f * 1.05f, f * 1.65f, 0.45f, rough * 0.5f, wave, rng);
+                for (int i = 0; i < 3; i++) Chirp(b, 0.78f + i * 0.11f, 0.1f, f * (1.5f - i * 0.08f), f * (1.75f - i * 0.1f), 0.32f, 0f, wave, rng);
+                Reverb(b, 0.55f, 0.18f);
+            }));
             return list;
         }
     }

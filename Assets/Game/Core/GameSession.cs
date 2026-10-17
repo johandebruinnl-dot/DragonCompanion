@@ -112,6 +112,7 @@ namespace DragonCompanion
                 string id = n.Def.id;
                 n.Interactable = Interactable.Add(n.gameObject, "npc_" + id, "Talk to", n.Def.displayName, 2.6f, () => TalkTo(id), null, 3);
                 n.Interactable.Icon = "talk";
+                RevealTarget.Add(n.gameObject, 1.0f, 1.2f, 2);
             }
 
             // Doors and services — every named place is reachable and usable.
@@ -246,6 +247,7 @@ namespace DragonCompanion
             PlayerC.Radius = 0.35f;
             PlayerC.HpRegenPerSecond = 2f;
             Player.Combatant = PlayerC;
+            RevealTarget.Add(Player.gameObject, 1.0f, 1.3f, 0);
             Cam.Target = Player.transform;
             Cam.SnapTo(pos);
 
@@ -258,8 +260,13 @@ namespace DragonCompanion
             DragonC = Sim.Register(DragonName, Faction.Player, StarterElement, Progress.Rank, def.stats, Dragon);
             DragonC.Radius = 0.3f;
             Dragon.Combatant = DragonC;
+            RevealTarget.Add(Dragon.gameObject, 0.45f, 0.95f, 1);
             Dragon.Agent.Warp(UnityEngine.AI.NavMesh.SamplePosition(pos + new Vector3(1.0f, 0, -1.0f), out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : pos);
-            Dragon.Vocal += kind => Audio?.PlayDragonVocal(kind, StarterElement, def.voicePitch, Dragon.transform.position);
+            Dragon.Vocal += kind =>
+            {
+                Audio?.PlayDragonVocal(kind, StarterElement, def.voicePitch, Dragon.transform.position);
+                if (kind != "sleepy") Dragon.Rig.Vocalize(kind == "happy" ? 0.7f : 0.45f);
+            };
             _dragonInteract = Interactable.Add(Dragon.gameObject, "dragon", "Pet", DragonName, 1.8f, () => PetOrFeed(), () => !DragonC.Exhausted, -1);
             _dragonInteract.Icon = "heart";
             Player.gameObject.AddComponent<Footsteps>().Human = Player.Rig;
@@ -283,6 +290,7 @@ namespace DragonCompanion
             e.Combatant = Sim.Register(def.displayName, Faction.Enemy, def.Element, def.Rank, def.stats, e, def.id);
             e.Combatant.Radius = 0.42f;
             e.Combatant.HpRegenPerSecond = 0f;
+            RevealTarget.Add(e.gameObject, 0.5f, 1.0f, 2);
             e.PlayerSide = PlayerSideCombatants;
             e.Alerted += OnEnemyAlerted;
             e.Despawned += OnEnemyDespawned;

@@ -45,6 +45,9 @@ namespace DragonCompanion
         /// <summary>Creates the dragon hierarchy and returns its rig (attached to the root).</summary>
         public static DragonRig Create(ElementId element, string name, float scale = 1f, bool statue = false)
         {
+            // An imported image-to-3D model (if present) supplies the look; the procedural rig still animates it.
+            var imported = DragonModelImport.TryCreate(element, name, scale, statue);
+            if (imported != null) return imported;
             var pal = PaletteFor(element);
             if (statue)
             {
@@ -62,145 +65,169 @@ namespace DragonCompanion
             model.localScale = Vector3.one * scale;
             rig.Model = model;
 
-            Material bodyMat = statue ? MaterialLibrary.Toon("statue_stone", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.8f, Rim = new Color(1, 1, 1, 0.15f) })
-                                      : MaterialLibrary.Toon("dragon_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1.1f, Rim = new Color(1f, 0.97f, 0.9f, 0.45f), Spec = new Color(1, 1, 1, 0.25f) });
-            Material glowMat = statue ? bodyMat : MaterialLibrary.Emissive("dragon_glow_" + element, Color.white, pal.Glow * 1.6f, 0f);
-            Material eyeShine = statue ? bodyMat : MaterialLibrary.Emissive("eye_shine", Color.white, Color.white * 1.4f, 0f);
+            Material skinMat = statue
+                ? MaterialLibrary.Toon("statue_skin", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.8f, Rim = new Color(1, 1, 1, 0.15f), Creature = true, Paint = 0.5f })
+                : MaterialLibrary.Toon("dragon_skin", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1.0f, Paint = 0.1f, OutlineTint = 0.4f, Rim = new Color(1f, 0.97f, 0.9f, 0.4f), Spec = new Color(1, 1, 1, 0.16f), Creature = true, Shade = new Color(0.7f, 0.72f, 0.86f) });
+            Material partsMat = statue ? skinMat : MaterialLibrary.Toon("dragon_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0.9f, Paint = 0.15f, OutlineTint = 0.35f, Rim = new Color(1f, 0.97f, 0.9f, 0.4f), Spec = new Color(1, 1, 1, 0.2f) });
+            Material glowMat = statue ? skinMat : MaterialLibrary.Emissive("dragon_glow_" + element, Color.white, pal.Glow * 1.6f, 0f);
+            Material leafMat = MaterialLibrary.Toon("dragon_leaf", new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.LeafBlade(), AlphaClip = true, DoubleSided = true, Outline = 0f, Translucency = 0.45f, Paint = 0.3f,
+                RampSmooth = 0.2f, Shade = new Color(0.62f, 0.76f, 0.7f), Rim = new Color(1f, 0.97f, 0.85f, 0.25f)
+            });
+            Material earMat = MaterialLibrary.Toon("dragon_ear", new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.LeafBlade(), AlphaClip = true, Outline = 0f, Translucency = 0.5f, Paint = 0.1f, RampSmooth = 0.2f, Rim = new Color(1f, 0.9f, 0.85f, 0.3f)
+            });
+            Material wingMat = MaterialLibrary.Toon("dragon_wing_membrane", new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.WingMembrane(), DoubleSided = true, Outline = 0f, Translucency = statue ? 0f : 0.55f, Paint = 0.15f,
+                RampSmooth = 0.28f, Shade = new Color(0.72f, 0.7f, 0.84f), Rim = new Color(1f, 0.9f, 0.85f, 0.25f)
+            });
+            Material lineMat = MaterialLibrary.Toon("dragon_lids", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 0f, Paint = 0f, Rim = new Color(1, 1, 1, 0f) });
 
-            // ---------------------------------------------------------------- body
+            // ---------------------------------------------------------------- skeleton (DragonRig animates these)
             var body = Node("Body", model, new Vector3(0, 0.235f, -0.02f));
             rig.Body = body;
-            var mb = new MeshBuilder();
-            mb.Ellipsoid(Vector3.zero, new Vector3(0.155f, 0.15f, 0.2f), 14, 18, d => BellyBlend(d, pal, 0.0f));
-            // Chubby rump.
-            mb.Ellipsoid(new Vector3(0, -0.01f, -0.09f), new Vector3(0.15f, 0.135f, 0.14f), 10, 14, d => BellyBlend(d, pal, -0.1f));
-            // Neck.
-            mb.Tube(new List<Vector3> { new Vector3(0, 0.06f, 0.11f), new Vector3(0, 0.13f, 0.15f), new Vector3(0, 0.17f, 0.18f) },
-                new List<float> { 0.09f, 0.075f, 0.07f }, 12, (t, a) => Mathf.Abs(a - 0.75f) < 0.2f ? pal.Belly : pal.Body, false, false);
-            AddSpikes(mb, element, pal, true);
-            Attach(body, "BodyMesh", mb, bodyMat);
-            var bodyGlow = new MeshBuilder();
-            AddBodyGlow(bodyGlow, element, pal);
-            if (bodyGlow.VertexCount > 0) Attach(body, "BodyGlow", bodyGlow, glowMat);
-
-            // ---------------------------------------------------------------- head
             var neck = Node("Neck", body, new Vector3(0, 0.17f, 0.18f));
             rig.Neck = neck;
-            var head = Node("Head", neck, new Vector3(0, 0.0f, 0.0f));
+            var head = Node("Head", neck, Vector3.zero);
             rig.Head = head;
-            var hb = new MeshBuilder();
-            Vector3 crown = new Vector3(0, 0.07f, 0.0f);
-            hb.Ellipsoid(crown, new Vector3(0.142f, 0.128f, 0.132f), 16, 20, d => d.y < -0.45f ? pal.Belly : pal.Body);
-            // Snout + jaw.
-            hb.Ellipsoid(new Vector3(0, 0.025f, 0.11f), new Vector3(0.098f, 0.075f, 0.085f), 12, 16,
-                d => d.y < -0.15f ? pal.Belly : pal.Body);
-            // Cheek blush.
-            Color blush = Color.Lerp(pal.Body, ColorUtil.Hex("#FF8FA3"), statue ? 0f : 0.55f);
-            hb.Ellipsoid(new Vector3(0.088f, 0.03f, 0.095f), new Vector3(0.028f, 0.018f, 0.012f), 6, 8, _ => blush);
-            hb.Ellipsoid(new Vector3(-0.088f, 0.03f, 0.095f), new Vector3(0.028f, 0.018f, 0.012f), 6, 8, _ => blush);
-            // Nostrils.
-            Color dark = pal.Body.Darken(0.6f);
-            hb.Ellipsoid(new Vector3(0.026f, 0.058f, 0.188f), new Vector3(0.008f, 0.006f, 0.006f), 4, 6, _ => dark);
-            hb.Ellipsoid(new Vector3(-0.026f, 0.058f, 0.188f), new Vector3(0.008f, 0.006f, 0.006f), 4, 6, _ => dark);
-            // Smile.
-            var smile = new List<Vector3>();
-            var smileR = new List<float>();
-            for (int i = 0; i <= 8; i++)
-            {
-                float t = i / 8f;
-                float x = Mathf.Lerp(-0.05f, 0.05f, t);
-                smile.Add(new Vector3(x, 0.0f + Mathf.Pow(Mathf.Abs(x) / 0.05f, 2f) * 0.018f, 0.183f - Mathf.Abs(x) * 0.55f));
-                smileR.Add(0.0045f);
-            }
-            hb.Tube(smile, smileR, 5, (t, a) => dark);
-            AddHorns(hb, element, pal);
-            AddHeadCrest(hb, element, pal);
-            Attach(head, "HeadMesh", hb, bodyMat);
-            var headGlow = new MeshBuilder();
-            AddHeadGlow(headGlow, element, pal);
-            if (headGlow.VertexCount > 0) Attach(head, "HeadGlow", headGlow, glowMat);
-
-            // Eyes (separate so they can blink).
-            rig.Eyes = new Transform[2];
-            for (int s = 0; s < 2; s++)
-            {
-                float side = s == 0 ? 1f : -1f;
-                var eye = Node(s == 0 ? "EyeL" : "EyeR", head, new Vector3(0.062f * side, 0.085f, 0.105f));
-                eye.localRotation = Quaternion.Euler(0, 14f * side, 0);
-                var eb = new MeshBuilder();
-                Color sclera = statue ? pal.Body : Color.white;
-                eb.Ellipsoid(Vector3.zero, new Vector3(0.047f, 0.056f, 0.03f), 10, 14, _ => sclera);
-                if (!statue)
-                {
-                    Color irisTop = pal.Eye.Darken(0.35f), irisBottom = pal.Eye.Lighten(0.25f);
-                    eb.Ellipsoid(new Vector3(0, -0.004f, 0.019f), new Vector3(0.037f, 0.045f, 0.014f), 10, 14,
-                        d => Color.Lerp(irisBottom, irisTop, d.y * 0.5f + 0.5f));
-                    eb.Ellipsoid(new Vector3(0, -0.004f, 0.029f), new Vector3(0.019f, 0.027f, 0.007f), 8, 10, _ => ColorUtil.Hex("#140A12"));
-                }
-                Attach(eye, "Eye", eb, bodyMat, false);
-                if (!statue)
-                {
-                    var sb = new MeshBuilder();
-                    sb.Sphere(new Vector3(-0.012f * side + 0.004f, 0.017f, 0.034f), 0.0115f, Color.white, 6, 8);
-                    sb.Sphere(new Vector3(0.012f * side, -0.016f, 0.034f), 0.0065f, Color.white, 5, 6);
-                    Attach(eye, "Shine", sb, eyeShine, false);
-                }
-                rig.Eyes[s] = eye;
-            }
-
-            // ---------------------------------------------------------------- legs
+            var jaw = Node("Jaw", head, new Vector3(0, 0.03f, 0.08f));
+            rig.Jaw = jaw;
             rig.Legs = new Transform[4];
             Vector3[] hips =
             {
                 new Vector3(0.1f, 0.0f, 0.1f), new Vector3(-0.1f, 0.0f, 0.1f),
                 new Vector3(0.11f, -0.01f, -0.12f), new Vector3(-0.11f, -0.01f, -0.12f)
             };
-            for (int i = 0; i < 4; i++)
-            {
-                var leg = Node("Leg" + i, body, hips[i]);
-                var lb = new MeshBuilder();
-                bool front = i < 2;
-                float hipY = 0.235f + hips[i].y; // height of hip above ground
-                lb.Ellipsoid(new Vector3(0, -0.02f, 0), new Vector3(0.065f, 0.075f, front ? 0.065f : 0.08f), 8, 10, d => pal.Body);
-                lb.Tube(new List<Vector3> { new Vector3(0, -0.04f, 0), new Vector3(0, -hipY + 0.06f, 0.012f) },
-                    new List<float> { 0.055f, 0.045f }, 10, (t, a) => pal.Body, false, false);
-                lb.Ellipsoid(new Vector3(0, -hipY + 0.028f, 0.03f), new Vector3(0.05f, 0.032f, 0.065f), 8, 10, d => d.y < -0.3f ? pal.Belly : pal.Body);
-                Color claw = statue ? pal.Accent : ColorUtil.Hex("#FFF6E2");
-                for (int c = -1; c <= 1; c++)
-                    lb.Ellipsoid(new Vector3(c * 0.024f, -hipY + 0.012f, 0.09f), new Vector3(0.011f, 0.011f, 0.016f), 4, 6, _ => claw);
-                Attach(leg, "LegMesh", lb, bodyMat);
-                rig.Legs[i] = leg;
-            }
+            for (int i = 0; i < 4; i++) rig.Legs[i] = Node("Leg" + i, body, hips[i]);
             rig.LegLength = 0.2f;
-
-            // ---------------------------------------------------------------- tail chain
-            const int tailSegs = 6;
+            const int tailSegs = DragonSculpt.TailCount;
+            const float segLen = 0.075f;
             rig.Tail = new Transform[tailSegs];
             Transform parent = body;
-            Vector3 localStart = new Vector3(0, -0.03f, -0.2f);
-            float segLen = 0.075f;
             for (int i = 0; i < tailSegs; i++)
             {
-                var seg = Node("Tail" + i, parent, i == 0 ? localStart : new Vector3(0, 0, -segLen));
+                var seg = Node("Tail" + i, parent, i == 0 ? new Vector3(0, -0.03f, -0.2f) : new Vector3(0, 0, -segLen));
                 seg.localRotation = Quaternion.Euler(i == 0 ? 18f : (i < 3 ? 6f : -14f), 0, 0);
+                rig.Tail[i] = seg;
+                parent = seg;
+            }
+            rig.TailTip = rig.Tail[tailSegs - 1];
+
+            // ---------------------------------------------------------------- sculpted, skinned body
+            var bones = new Transform[DragonSculpt.BoneCount];
+            bones[DragonSculpt.Body] = body; bones[DragonSculpt.Neck] = neck; bones[DragonSculpt.Head] = head; bones[DragonSculpt.Jaw] = jaw;
+            for (int i = 0; i < 4; i++) bones[DragonSculpt.Leg0 + i] = rig.Legs[i];
+            for (int i = 0; i < tailSegs; i++) bones[DragonSculpt.Tail0 + i] = rig.Tail[i];
+            var skel = new DragonSculpt.Skeleton();
+            for (int i = 0; i < bones.Length; i++) skel.Pos[i] = model.InverseTransformPoint(bones[i].position);
+            skel.TailEnd = model.InverseTransformPoint(rig.TailTip.TransformPoint(new Vector3(0, 0, -segLen)));
+            var sculpt = DragonSculpt.Get(skel);
+
+            var skinGo = new GameObject("Skin");
+            skinGo.transform.SetParent(model, false);
+            var smr = skinGo.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = SkinMesh(sculpt, pal, element, statue, bones, skinGo.transform);
+            smr.bones = bones;
+            smr.quality = SkinQuality.Bone4;
+            smr.sharedMaterial = skinMat;
+            smr.updateWhenOffscreen = false;
+            var b = smr.sharedMesh.bounds;
+            b.Expand(new Vector3(0.12f, 0.02f, 0.12f));
+            smr.localBounds = b;
+
+            // ---------------------------------------------------------------- rigid detail parts on the bones
+            var bodyDecor = new MeshBuilder();
+            var bodyLeaves = new MeshBuilder();
+            _leafTarget = bodyLeaves;
+            AddSpikes(bodyDecor, element, pal, true);
+            _leafTarget = null;
+            Attach(body, "BodyParts", bodyDecor, partsMat);
+            Attach(body, "BodyLeaves", bodyLeaves, leafMat);
+            var bodyGlow = new MeshBuilder();
+            AddBodyGlow(bodyGlow, element, pal);
+            Attach(body, "BodyGlow", bodyGlow, glowMat);
+
+            var headDecor = new MeshBuilder();
+            var headLeaves = new MeshBuilder();
+            var ears = new MeshBuilder();
+            _leafTarget = headLeaves;
+            AddHorns(headDecor, element, pal);
+            AddHeadCrest(headDecor, element, pal);
+            _leafTarget = null;
+            if (element != ElementId.Mechanical || statue) AddEars(ears, element, pal, statue);
+            AddTeeth(headDecor, statue ? pal.Belly : ColorUtil.Hex("#FFFBF0"), sculpt.HeadPos, model, head);
+            Attach(head, "HeadParts", headDecor, partsMat);
+            Attach(head, "HeadLeaves", headLeaves, leafMat);
+            Attach(head, "Ears", ears, earMat);
+            var headGlow = new MeshBuilder();
+            AddHeadGlow(headGlow, element, pal);
+            Attach(head, "HeadGlow", headGlow, glowMat);
+            var tongue = new MeshBuilder();
+            Vector3 tongueAt = jaw.InverseTransformPoint(model.TransformPoint(sculpt.HeadPos + new Vector3(0, 0.013f, 0.16f)));
+            tongue.Ellipsoid(tongueAt, new Vector3(0.036f, 0.009f, 0.042f), 6, 10, d => statue ? pal.Belly : ColorUtil.Hex("#F07C8C"));
+            Attach(jaw, "Tongue", tongue, partsMat, false);
+
+            // Eyes: glossy iris eyeballs seated in the carved sockets, with a dark lid line and lashes.
+            rig.Eyes = new Transform[2];
+            Material eyeMat = statue ? partsMat : MaterialLibrary.Toon("dragon_eye_" + element, new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.DragonIris(pal.Eye, element.ToString()), Outline = 0f, Paint = 0f, RampSmooth = 0.35f,
+                Spec = new Color(1, 1, 1, 0.5f), Rim = new Color(1, 1, 1, 0.12f), Shade = new Color(0.78f, 0.78f, 0.88f)
+            });
+            for (int s = 0; s < 2; s++)
+            {
+                float side = s == 0 ? 1f : -1f;
+                var eye = Node(s == 0 ? "EyeL" : "EyeR", head, head.InverseTransformPoint(model.TransformPoint(sculpt.EyeCenters[s])));
+                eye.localRotation = Quaternion.Euler(-4f, 16f * side, 0);
+                var eb = new MeshBuilder();
+                EyeBall(eb, new Vector3(0.047f, 0.056f, 0.032f), statue ? pal.Body : Color.white);
+                Attach(eye, "Eye", eb, eyeMat, false);
+                if (!statue)
+                {
+                    var lids = new MeshBuilder();
+                    EyeLids(lids, new Vector3(0.047f, 0.056f, 0.032f), side, ColorUtil.Hex("#24160F"));
+                    Attach(eye, "Lids", lids, lineMat, false);
+                }
+                rig.Eyes[s] = eye;
+            }
+
+            // Leg claws.
+            for (int i = 0; i < 4; i++)
+            {
+                var cb = new MeshBuilder();
+                Color claw = statue ? pal.Accent : ColorUtil.Hex("#F3E6CC");
+                Vector3 hipModel = skel.Pos[DragonSculpt.Leg0 + i];
+                for (int c = -1; c <= 1; c++)
+                {
+                    Vector3 tip = new Vector3(hipModel.x + c * 0.026f, 0.012f, hipModel.z + 0.118f - Mathf.Abs(c) * 0.008f);
+                    Vector3 local = rig.Legs[i].InverseTransformPoint(model.TransformPoint(tip));
+                    cb.Tube(new List<Vector3> { local + new Vector3(0, 0.006f, -0.012f), local + new Vector3(0, 0.002f, 0.004f), local + new Vector3(0, -0.006f, 0.012f) },
+                        new List<float> { 0.009f, 0.007f, 0.001f }, 5, (t, a) => Color.Lerp(claw, claw.Darken(0.15f), t), false, false);
+                }
+                Attach(rig.Legs[i], "Claws", cb, partsMat);
+            }
+
+            // Tail decorations.
+            for (int i = 0; i < tailSegs; i++)
+            {
                 float r0 = Mathf.Lerp(0.075f, 0.016f, i / (float)tailSegs);
-                float r1 = Mathf.Lerp(0.075f, 0.016f, (i + 1) / (float)tailSegs);
                 var tb = new MeshBuilder();
-                tb.Tube(new List<Vector3> { Vector3.zero, new Vector3(0, 0, -segLen * 1.05f) }, new List<float> { r0, r1 }, 10,
-                    (t, a) => Mathf.Abs(a - 0.75f) < 0.18f ? pal.Belly : pal.Body, false, false, Vector3.up);
-                tb.Sphere(Vector3.zero, r0, pal.Body, 6, 10);
+                var tl = new MeshBuilder();
+                _leafTarget = tl;
                 if (i % 2 == 0 && i < tailSegs - 1) AddTailSpike(tb, element, pal, r0);
                 if (i == tailSegs - 1) AddTailTip(tb, element, pal, new Vector3(0, 0, -segLen));
-                Attach(seg, "TailMesh", tb, bodyMat);
+                _leafTarget = null;
+                Attach(rig.Tail[i], "TailParts", tb, partsMat);
+                Attach(rig.Tail[i], "TailLeaves", tl, leafMat);
                 if (i == tailSegs - 1)
                 {
                     var tg = new MeshBuilder();
                     AddTailGlow(tg, element, pal, new Vector3(0, 0, -segLen));
-                    if (tg.VertexCount > 0) Attach(seg, "TailGlow", tg, glowMat);
-                    rig.TailTip = seg;
+                    Attach(rig.Tail[i], "TailGlow", tg, glowMat);
                 }
-                rig.Tail[i] = seg;
-                parent = seg;
             }
 
             // ---------------------------------------------------------------- wings
@@ -210,8 +237,10 @@ namespace DragonCompanion
                 float side = s == 0 ? 1f : -1f;
                 var wing = Node(s == 0 ? "WingL" : "WingR", body, new Vector3(0.09f * side, 0.11f, 0.03f));
                 var wb = new MeshBuilder();
-                BuildWing(wb, element, pal, side);
-                Attach(wing, "WingMesh", wb, bodyMat);
+                var wm = new MeshBuilder();
+                BuildWing(wb, wm, element, pal, side, statue);
+                Attach(wing, "WingBones", wb, partsMat);
+                Attach(wing, "WingMembrane", wm, wingMat);
                 rig.Wings[s] = wing;
             }
 
@@ -220,6 +249,58 @@ namespace DragonCompanion
 
             rig.Initialise();
             return rig;
+        }
+
+        // ------------------------------------------------------------------ sculpted skin
+
+        static readonly Dictionary<string, Mesh> SkinMeshes = new Dictionary<string, Mesh>();
+
+        /// <summary>The shared sculpt with this element's colours baked into vertex colours (cached per element).</summary>
+        static Mesh SkinMesh(DragonSculpt.Result r, Palette pal, ElementId e, bool statue, Transform[] bones, Transform skin)
+        {
+            string key = "dragon_skin_" + e + (statue ? "_statue" : "");
+            if (SkinMeshes.TryGetValue(key, out var cached)) return cached;
+            int n = r.Vertices.Length;
+            var colors = new Color[n];
+            var uv1 = new List<Vector2>(n);
+            var rest = new List<Vector3>(r.Vertices);
+            var restN = new List<Vector3>(r.Normals);
+            Color dorsal = Color.Lerp(pal.Body, pal.Body * 0.72f, 0.9f).WithAlpha(1f);
+            Color muzzle = Color.Lerp(pal.Belly, Color.white, 0.12f);
+            Color blush = statue ? pal.Body : Color.Lerp(pal.Body, ColorUtil.Hex("#FF8FA3"), 0.7f);
+            Color mouth = statue ? pal.Body.Darken(0.3f) : ColorUtil.Hex("#6E2633");
+            Color toe = Color.Lerp(pal.Belly, pal.Body, 0.25f);
+            Color socket = Color.Lerp(pal.Body, pal.Belly, 0.35f);
+            for (int v = 0; v < n; v++)
+            {
+                Color c = Color.Lerp(pal.Body, dorsal, r.Dorsal[v] * 0.55f);
+                float belly = MathUtil.Smooth(0.35f, 0.65f, r.Belly[v]);
+                c = Color.Lerp(c, pal.Belly, belly);
+                c = Color.Lerp(c, muzzle, MathUtil.Smooth(0.3f, 0.75f, r.Muzzle[v]));
+                c = Color.Lerp(c, toe, r.Toes[v] * 0.7f);
+                c = Color.Lerp(c, socket, r.Socket[v] * 0.5f);
+                c = Color.Lerp(c, blush, r.Blush[v] * 0.75f);
+                c = Color.Lerp(c, mouth, r.Mouth[v]);
+                float plate = MathUtil.Smooth(0.45f, 0.75f, r.Belly[v]) * (1f - MathUtil.Smooth(0.3f, 0.6f, r.Muzzle[v])) * (1f - r.Mouth[v]);
+                colors[v] = c.linear.WithAlpha(1f - plate);
+                uv1.Add(new Vector2(r.Smooth[v], r.Band[v]));
+            }
+            var mesh = new Mesh { name = key };
+            if (n > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = r.Vertices;
+            mesh.normals = r.Normals;
+            mesh.colors = colors;
+            mesh.SetUVs(1, uv1);
+            mesh.SetUVs(2, rest);
+            mesh.SetUVs(3, restN);
+            mesh.triangles = r.Triangles;
+            mesh.boneWeights = r.Weights;
+            var bind = new Matrix4x4[bones.Length];
+            for (int i = 0; i < bones.Length; i++) bind[i] = bones[i].worldToLocalMatrix * skin.localToWorldMatrix;
+            mesh.bindposes = bind;
+            mesh.RecalculateBounds();
+            SkinMeshes[key] = mesh;
+            return mesh;
         }
 
         // ------------------------------------------------------------------ helpers
@@ -234,6 +315,7 @@ namespace DragonCompanion
 
         static void Attach(Transform node, string name, MeshBuilder mb, Material mat, bool shadows = true)
         {
+            if (mb.VertexCount == 0) return;
             var go = new GameObject(name);
             go.transform.SetParent(node, false);
             go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh(name);
@@ -290,18 +372,27 @@ namespace DragonCompanion
                     pts = new List<Vector3> { b, b + new Vector3(0.01f * s, 0.04f, -0.04f), b + new Vector3(0.012f * s, 0.055f, -0.09f) };
                     rad = new List<float> { 0.02f, 0.013f, 0.002f };
                 }
+                else if (e == ElementId.Forest)
+                {
+                    // Wooden horns sweeping back, with bark rings and a pale tip.
+                    pts = new List<Vector3>();
+                    rad = new List<float>();
+                    for (int k = 0; k <= 9; k++)
+                    {
+                        float t = k / 9f;
+                        pts.Add(b + new Vector3((0.012f + 0.03f * t) * s, 0.1f * Mathf.Sin(t * 1.9f), -0.17f * t * t - 0.01f * t));
+                        rad.Add(Mathf.Lerp(0.03f, 0.004f, Mathf.Pow(t, 0.9f)) * (1f + 0.12f * Mathf.Sin(k * 2.6f)));
+                    }
+                    Color barkDark = ColorUtil.Hex("#5E3F24"), bark = ColorUtil.Hex("#8A6238"), tipC = ColorUtil.Hex("#D9B98A");
+                    mb.Tube(pts, rad, 10, (t, a) => Color.Lerp(Color.Lerp(barkDark, bark, 0.5f + 0.5f * Mathf.Sin(t * 38f + a * 6f)), tipC, MathUtil.Smooth(0.6f, 1f, t)), true, false);
+                    pts = null;
+                }
                 else
                 {
                     pts = new List<Vector3> { b, b + new Vector3(0.018f * s, 0.06f, -0.035f), b + new Vector3(0.026f * s, 0.095f, -0.095f), b + new Vector3(0.02f * s, 0.105f, -0.145f) };
                     rad = new List<float> { 0.03f, 0.022f, 0.012f, 0.002f };
                 }
-                mb.Tube(pts, rad, 8, (t, a) => Color.Lerp(hc, hc.Lighten(0.25f), t), true, false);
-                // Little ear fins on the side of the head.
-                if (e != ElementId.Mechanical)
-                {
-                    Vector3 ear = new Vector3(0.125f * s, 0.09f, -0.03f);
-                    mb.Triangle(ear, ear + new Vector3(0.06f * s, 0.05f, -0.05f), ear + new Vector3(0.0f, -0.03f, -0.06f), pal.Body, pal.Accent, pal.Body, true);
-                }
+                if (pts != null) mb.Tube(pts, rad, 8, (t, a) => Color.Lerp(hc, hc.Lighten(0.25f), t), true, false);
             }
         }
 
@@ -310,9 +401,16 @@ namespace DragonCompanion
             switch (e)
             {
                 case ElementId.Forest:
-                    for (int i = 0; i < 3; i++)
-                        Leaf(mb, new Vector3((i - 1) * 0.035f, 0.19f - Mathf.Abs(i - 1) * 0.02f, -0.02f - i * 0.02f),
-                            Quaternion.Euler(-35f - i * 10f, (i - 1) * 25f, 0), 0.09f - Mathf.Abs(i - 1) * 0.015f, pal.Spike, pal.Body.Lighten(0.2f));
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float a = Mathf.Lerp(-80f, 80f, i / 8f);
+                        float ar = a * Mathf.Deg2Rad;
+                        Vector3 basePos = new Vector3(Mathf.Sin(ar) * 0.085f, 0.185f - Mathf.Abs(Mathf.Sin(ar)) * 0.03f, -0.035f - Mathf.Cos(ar) * 0.035f);
+                        float len = Mathf.Lerp(0.11f, 0.075f, Mathf.Abs(a) / 80f);
+                        Leaf(mb, basePos, Quaternion.Euler(-58f + Mathf.Abs(a) * 0.15f, a * 0.85f, -a * 0.25f), len, Color.Lerp(pal.Spike, pal.Body, 0.25f), pal.Body.Lighten(0.3f));
+                    }
+                    for (int i = -1; i <= 1; i += 2)
+                        Leaf(mb, new Vector3(i * 0.022f, 0.2f, 0.035f), Quaternion.Euler(-12f, i * 20f, -i * 18f), 0.07f, pal.Body.Lighten(0.15f), pal.Body.Lighten(0.35f));
                     // Tiny flower behind the right horn.
                     for (int p = 0; p < 5; p++)
                     {
@@ -485,38 +583,34 @@ namespace DragonCompanion
             }
         }
 
-        static void BuildWing(MeshBuilder mb, ElementId e, Palette pal, float side)
+        static void BuildWing(MeshBuilder mb, MeshBuilder membrane, ElementId e, Palette pal, float side, bool statue)
         {
             // Bones: shoulder → elbow → three fingers. Folded "rest" shape; DragonRig rotates the whole wing.
             Vector3 shoulder = Vector3.zero;
-            Vector3 elbow = new Vector3(0.1f * side, 0.09f, -0.04f);
+            Vector3 elbow = new Vector3(0.1f * side, 0.1f, -0.04f);
             Vector3[] tips =
             {
-                new Vector3(0.24f * side, 0.15f, -0.1f),
-                new Vector3(0.22f * side, 0.06f, -0.17f),
-                new Vector3(0.14f * side, -0.01f, -0.19f)
+                new Vector3(0.26f * side, 0.17f, -0.1f),
+                new Vector3(0.24f * side, 0.065f, -0.18f),
+                new Vector3(0.15f * side, -0.01f, -0.2f)
             };
             Color bone = e == ElementId.Mechanical ? pal.Spike : pal.Body;
-            mb.Tube(new List<Vector3> { shoulder, elbow }, new List<float> { 0.024f, 0.017f }, 6, (t, a) => bone);
+            mb.Tube(new List<Vector3> { shoulder, Vector3.Lerp(shoulder, elbow, 0.5f) + new Vector3(0, 0.01f, 0), elbow }, new List<float> { 0.026f, 0.02f, 0.017f }, 8, (t, a) => bone);
             foreach (var tp in tips)
-                mb.Tube(new List<Vector3> { elbow, tp }, new List<float> { 0.012f, 0.004f }, 5, (t, a) => bone);
-            mb.Sphere(elbow, 0.018f, bone, 5, 6);
-            // Thumb claw.
-            mb.Ellipsoid(elbow + new Vector3(0.01f * side, 0.02f, 0.01f), new Vector3(0.008f, 0.012f, 0.008f), 4, 5, _ => ColorUtil.Hex("#FFF6E2"));
+                mb.Tube(new List<Vector3> { elbow, Vector3.Lerp(elbow, tp, 0.55f) + new Vector3(0, 0.008f, 0), tp }, new List<float> { 0.012f, 0.008f, 0.003f }, 6, (t, a) => Color.Lerp(bone, bone.Lighten(0.15f), t));
+            mb.Sphere(elbow, 0.019f, bone, 6, 8);
+            mb.Ellipsoid(elbow + new Vector3(0.012f * side, 0.022f, 0.012f), new Vector3(0.008f, 0.013f, 0.008f), 4, 5, _ => statue ? pal.Accent : ColorUtil.Hex("#F3E6CC"));
 
-            Color mem = pal.Wing;
-            Color memEdge = e == ElementId.Air ? Color.white : pal.Wing.Lighten(0.2f);
-            Vector3 root = new Vector3(0.02f * side, -0.02f, -0.06f);
-            // Membrane panels with a scalloped trailing edge.
-            Vector3 prev = elbow;
-            for (int i = 0; i < tips.Length; i++)
-            {
-                Vector3 next = tips[i];
-                mb.Triangle(prev, next, root, i == 0 ? mem : memEdge, memEdge, mem, true);
-                prev = next;
-            }
-            mb.Triangle(shoulder, elbow, root, mem, mem, mem, true);
-            mb.Triangle(prev, root + new Vector3(0.02f * side, 0, -0.08f), root, memEdge, mem, mem, true);
+            // Membrane: a fan of panels from the elbow, each with a scalloped trailing edge.
+            Color inner = e == ElementId.Forest ? ColorUtil.Hex("#B9C86C") : Color.Lerp(pal.Wing, pal.Body, 0.25f);
+            Color outer = e == ElementId.Forest ? ColorUtil.Hex("#EFA7A3") : e == ElementId.Air ? Color.white : pal.Wing.Lighten(0.2f);
+            if (statue) { inner = pal.Wing; outer = pal.Wing.Lighten(0.1f); }
+            Vector3 root = new Vector3(0.02f * side, -0.025f, -0.07f);
+            var edge = new List<Vector3> { tips[0], tips[1], tips[2], root + new Vector3(0.03f * side, 0, -0.08f), root };
+            for (int pnl = 0; pnl < edge.Count - 1; pnl++)
+                MembranePanel(membrane, elbow, edge[pnl], edge[pnl + 1], inner, outer, side, pnl < 3 ? 0.16f : 0.08f);
+            MembranePanel(membrane, elbow, root, shoulder, inner, Color.Lerp(inner, outer, 0.5f), side, 0.04f);
+
             if (e == ElementId.Air)
             {
                 // Feathered trailing edge.
@@ -534,10 +628,42 @@ namespace DragonCompanion
             }
         }
 
+        static void MembranePanel(MeshBuilder mb, Vector3 apex, Vector3 a, Vector3 b, Color inner, Color outer, float side, float scallop)
+        {
+            const int slices = 8, steps = 5;
+            var idx = new int[slices + 1, steps + 1];
+            Vector3 n = Vector3.Cross(a - apex, b - apex).normalized;
+            if (n.y < 0f) n = -n;
+            for (int i = 0; i <= slices; i++)
+            {
+                float u = i / (float)slices;
+                Vector3 rim = Vector3.Lerp(a, b, u);
+                rim = Vector3.Lerp(rim, apex, Mathf.Sin(u * Mathf.PI) * scallop);
+                for (int j = 0; j <= steps; j++)
+                {
+                    float v = j / (float)steps;
+                    Vector3 p = Vector3.Lerp(apex, rim, v);
+                    p += n * Mathf.Sin(u * Mathf.PI) * Mathf.Sin(v * Mathf.PI) * 0.012f; // slight billow
+                    Color c = Color.Lerp(inner, outer, MathUtil.Smooth(0.15f, 1f, v));
+                    idx[i, j] = mb.AddVertex(p, n, c, new Vector2(u, v));
+                }
+            }
+            for (int i = 0; i < slices; i++)
+            for (int j = 0; j < steps; j++)
+            {
+                mb.AddTriangle(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1]);
+                mb.AddTriangle(idx[i, j], idx[i + 1, j + 1], idx[i, j + 1]);
+            }
+        }
+
         // ------------------------------------------------------------------ decoration shapes
+
+        /// <summary>When set, Leaf() writes textured leaf cards here (rendered with the alpha-cut leaf material).</summary>
+        static MeshBuilder _leafTarget;
 
         static void Leaf(MeshBuilder mb, Vector3 pos, Quaternion rot, float length, Color c, Color vein, bool unused = false)
         {
+            if (_leafTarget != null) { LeafCard(_leafTarget, pos, rot, length, length * 0.5f, c, vein, 0.12f); return; }
             // Leaf blade lying along local +Y.
             int n = 6;
             var left = new Vector3[n + 1];
@@ -559,6 +685,106 @@ namespace DragonCompanion
                 m1 += rot * new Vector3(0, 0, length * 0.03f);
                 mb.Quad(left[i], left[i + 1], m1, m0, c, true);
                 mb.Quad(m0, m1, right[i + 1], right[i], Color.Lerp(c, vein, 0.25f), true);
+            }
+        }
+
+        /// <summary>A curled card along local +Y (normal +Z) with UVs for the leaf-blade texture.</summary>
+        static void LeafCard(MeshBuilder mb, Vector3 pos, Quaternion rot, float length, float width, Color baseC, Color tipC, float curl, bool flip = false)
+        {
+            const int n = 6;
+            int prevL = -1, prevR = -1;
+            for (int i = 0; i <= n; i++)
+            {
+                float t = i / (float)n;
+                float bend = Mathf.Sin(t * Mathf.PI * 0.85f) * curl * length;
+                float cup = width * 0.12f;
+                Vector3 l = pos + rot * new Vector3(-width * 0.5f, t * length, bend + cup);
+                Vector3 r = pos + rot * new Vector3(width * 0.5f, t * length, bend + cup);
+                Vector3 nrm = rot * new Vector3(0, -Mathf.Cos(t * Mathf.PI * 0.85f) * curl * 1.5f, 1f).normalized * (flip ? -1f : 1f);
+                Color col = Color.Lerp(baseC, tipC, MathUtil.Smooth(0.1f, 1f, t));
+                int il = mb.AddVertex(l, nrm, col, new Vector2(0f, t));
+                int ir = mb.AddVertex(r, nrm, col, new Vector2(1f, t));
+                if (i > 0)
+                {
+                    if (flip) { mb.AddTriangle(prevL, ir, il); mb.AddTriangle(prevL, prevR, ir); }
+                    else { mb.AddTriangle(prevL, il, ir); mb.AddTriangle(prevL, ir, prevR); }
+                }
+                prevL = il; prevR = ir;
+            }
+        }
+
+        /// <summary>Leaf-shaped ears: an inner card (pink for most elements) and an outer card in the body colour.</summary>
+        static void AddEars(MeshBuilder mb, ElementId e, Palette pal, bool statue)
+        {
+            Color inner = statue ? pal.Belly : e == ElementId.Ghost ? ColorUtil.Hex("#B98AE0") : e == ElementId.Rock ? Color.Lerp(pal.Belly, ColorUtil.Hex("#E8A4A0"), 0.5f) : ColorUtil.Hex("#EE9C9C");
+            Color outer = pal.Body;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Vector3 basePos = new Vector3(0.118f * s, 0.12f, -0.04f);
+                Quaternion rot = Quaternion.LookRotation(new Vector3(0.5f * s, 0.15f, 0.85f), new Vector3(0.75f * s, 0.6f, -0.35f));
+                LeafCard(mb, basePos, rot, 0.11f, 0.075f, Color.Lerp(outer, inner, 0.6f), inner, 0.18f);
+                LeafCard(mb, basePos - rot * new Vector3(0, 0, 0.004f), rot, 0.112f, 0.078f, outer, outer.Lighten(0.1f), 0.18f, true);
+            }
+        }
+
+        /// <summary>Two little fangs peeking over the lower lip.</summary>
+        static void AddTeeth(MeshBuilder mb, Color tooth, Vector3 headModel, Transform model, Transform head)
+        {
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x = 0.03f * s;
+                Vector3 top = headModel + new Vector3(x, DragonSculpt.SlitY(x) - headModel.y + 0.01f, 0.198f);
+                Vector3 tip = top + new Vector3(0, -0.014f, 0.004f);
+                Vector3 a = head.InverseTransformPoint(model.TransformPoint(top));
+                Vector3 b = head.InverseTransformPoint(model.TransformPoint(tip));
+                mb.Tube(new List<Vector3> { a, Vector3.Lerp(a, b, 0.5f), b }, new List<float> { 0.0056f, 0.0045f, 0.0008f }, 6, (t, aa) => tooth, false, false);
+            }
+        }
+
+        /// <summary>Eyeball with the iris texture planar-mapped onto its front.</summary>
+        static void EyeBall(MeshBuilder mb, Vector3 r, Color tint)
+        {
+            const int rings = 14, segs = 20;
+            var idx = new int[rings + 1, segs + 1];
+            for (int i = 0; i <= rings; i++)
+            for (int j = 0; j <= segs; j++)
+            {
+                float phi = Mathf.PI * i / rings - Mathf.PI * 0.5f;
+                float th = Mathf.PI * 2f * j / segs;
+                Vector3 d = new Vector3(Mathf.Cos(phi) * Mathf.Cos(th), Mathf.Sin(phi), Mathf.Cos(phi) * Mathf.Sin(th));
+                Vector3 p = Vector3.Scale(d, r);
+                Vector3 n = new Vector3(d.x / r.x, d.y / r.y, d.z / r.z).normalized;
+                Vector2 uv = d.z > 0f ? new Vector2(0.5f + d.x * 0.5f, 0.5f + d.y * 0.5f) : new Vector2(0.5f + Mathf.Sign(d.x) * 0.5f, 0.5f);
+                idx[i, j] = mb.AddVertex(p, n, tint, uv);
+            }
+            for (int i = 0; i < rings; i++)
+            for (int j = 0; j < segs; j++)
+            {
+                mb.AddTriangle(idx[i, j], idx[i + 1, j + 1], idx[i, j + 1]);
+                mb.AddTriangle(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1]);
+            }
+        }
+
+        /// <summary>Dark lid line round the front of the eye (heavier on top) and three lashes at the outer corner.</summary>
+        static void EyeLids(MeshBuilder mb, Vector3 r, float side, Color c)
+        {
+            var pts = new List<Vector3>();
+            var rad = new List<float>();
+            for (int i = 0; i <= 28; i++)
+            {
+                float a = i / 28f * Mathf.PI * 2f;
+                float x = Mathf.Cos(a), y = Mathf.Sin(a);
+                pts.Add(new Vector3(x * r.x * 1.02f, y * r.y * 1.02f, r.z * 0.22f));
+                rad.Add(Mathf.Lerp(0.0022f, 0.0062f, MathUtil.Smooth(-0.2f, 0.8f, y)));
+            }
+            mb.Tube(pts, rad, 5, (t, a) => c, false, false);
+            for (int k = 0; k < 3; k++)
+            {
+                float a = (35f + k * 17f) * Mathf.Deg2Rad;
+                Vector3 b0 = new Vector3(Mathf.Cos(a) * r.x * side, Mathf.Sin(a) * r.y, r.z * 0.25f);
+                Vector3 outDir = new Vector3(Mathf.Cos(a) * side, Mathf.Sin(a) + 0.35f, 0.15f).normalized;
+                mb.Tube(new List<Vector3> { b0, b0 + outDir * 0.011f + new Vector3(0, 0.002f, 0), b0 + outDir * 0.02f + new Vector3(0.003f * side, 0.006f, -0.002f) },
+                    new List<float> { 0.0028f, 0.0018f, 0.0004f }, 4, (t, aa) => c, false, false);
             }
         }
 

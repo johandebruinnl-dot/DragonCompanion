@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 namespace DragonCompanion
 {
     /// <summary>
-    /// Controlled angled 3/4 camera (about 48° down, north-up) that follows the player — the readable
+    /// Controlled angled 3/4 camera (about 42° down, north-up; the brief asks for 35–45°) that follows the player — the readable
     /// "isometric-like" framing from the design doc, rendered in real 3D with a narrow field of view.
     /// No free orbit: only zoom, plus scripted framing for menus and cut-ins.
     /// </summary>
@@ -12,7 +12,7 @@ namespace DragonCompanion
     {
         public Camera Camera { get; private set; }
         public Transform Target;
-        public float Pitch = 48f;
+        public float Pitch = 42f;
         public float Yaw = 0f;
         public float Distance = 14f;
         public float MinDistance = 9f, MaxDistance = 30f;
@@ -46,6 +46,7 @@ namespace DragonCompanion
             data.antialiasingQuality = AntialiasingQuality.High;
             data.renderShadows = true;
             rig.Camera = cam;
+            go.AddComponent<OcclusionReveal>();
             return rig;
         }
 
@@ -95,6 +96,13 @@ namespace DragonCompanion
                 _shake = Mathf.MoveTowards(_shake, 0f, dt * 3f);
             }
             Camera.transform.SetPositionAndRotation(pos, rot);
+            var dof = EnvironmentBuilder.Dof;
+            if (dof != null)
+            {
+                // Only blur what lies well behind the framed subject (far isles, cloud sea), at any zoom.
+                dof.gaussianStart.value = dist + 26f;
+                dof.gaussianEnd.value = dist + 140f;
+            }
         }
 
         /// <summary>Movement basis for screen-relative input (flattened camera axes).</summary>

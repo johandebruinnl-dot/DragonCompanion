@@ -29,7 +29,7 @@ namespace DragonCompanion
 
         static Material BrickMat(Color c)
         {
-            var m = MaterialLibrary.Toon("bricks_" + ColorUtility.ToHtmlStringRGB(c), new MaterialLibrary.ToonOptions { Color = c, Texture = TextureFactory.StoneBricks(), Outline = 0.9f });
+            var m = MaterialLibrary.Toon("bricks_" + ColorUtility.ToHtmlStringRGB(c), new MaterialLibrary.ToonOptions { Color = c, Texture = TextureFactory.StoneBricks(), Outline = 0.9f, Grime = 1.1f, Paint = 0.8f });
             m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.67f));
             return m;
         }
@@ -155,7 +155,10 @@ namespace DragonCompanion
             float hw = width * 0.5f, hd = depth * 0.5f, top = baseH + wallH;
             plaster.Triangle(new Vector3(-hw, top, -hd), new Vector3(-hw, top, hd), new Vector3(-hw, top + roofH, 0), wall, wall, wall, true);
             plaster.Triangle(new Vector3(hw, top, hd), new Vector3(hw, top, -hd), new Vector3(hw, top + roofH, 0), wall, wall, wall, true);
-            Part("Walls", t, plaster, MaterialLibrary.VertexToon(0.9f));
+            Part("Walls", t, plaster, MaterialLibrary.Toon("plaster_walls", new MaterialLibrary.ToonOptions
+            {
+                Color = Color.white, Texture = TextureFactory.Plaster(), Triplanar = true, WorldUV = 0.32f, Outline = 0.9f, Grime = 0.9f, Paint = 0.7f
+            }));
 
             var frame = new MeshBuilder();
             var glass = new MeshBuilder();

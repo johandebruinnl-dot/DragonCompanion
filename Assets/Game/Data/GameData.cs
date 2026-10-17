@@ -59,6 +59,9 @@ namespace DragonCompanion
         public string basicAbility;
         public string skillAbility;
         public float voicePitch = 1f;
+        public string hatchLine;   // [PROPOSED] newborn's first words in the hatching scene
+        public string acceptLine;  // reply when the tamer accepts
+        public string waitLine;    // reply to "Not yet, little one"
         public StatBlock stats = new StatBlock();
         public ElementId Element => GameData.ParseElement(element);
     }
@@ -249,7 +252,19 @@ namespace DragonCompanion
     // ------------------------------------------------------------------ file wrappers
 
     [Serializable] class ElementsFile { public ElementDef[] elements; public MatchupDef[] matchups; public float defaultMultiplier = 1f; }
-    [Serializable] class DragonsFile { public DragonDef[] dragons; }
+    [Serializable] class DragonsFile { public DragonDef[] dragons; public HatchingTexts hatching; }
+
+    /// <summary>[PROPOSED] hatching-scene UI text ({dragon} / {element} are replaced at runtime).</summary>
+    [Serializable]
+    public class HatchingTexts
+    {
+        public string acceptChoice = "Yes! Let's be friends forever!";
+        public string declineChoice = "Not yet, little one.";
+        public string hatchedTitle = "{dragon} hatched!";
+        public string hatchedSubtitle = "A baby {element} Dragon";
+        public string skipHint = "Esc  Skip";
+        public string returnLine = "*wakes up and wiggles* You came back for me!";
+    }
     [Serializable] class AbilitiesFile { public AbilityDef[] abilities; }
     [Serializable] class ItemsFile { public ItemDef[] items; }
     [Serializable] class EnemiesFile { public EnemyDef[] enemies; }
@@ -266,6 +281,7 @@ namespace DragonCompanion
     {
         public static readonly Dictionary<ElementId, ElementDef> Elements = new Dictionary<ElementId, ElementDef>();
         public static readonly Dictionary<ElementId, DragonDef> Dragons = new Dictionary<ElementId, DragonDef>();
+        public static HatchingTexts Hatching { get; private set; } = new HatchingTexts();
         public static readonly Dictionary<string, AbilityDef> Abilities = new Dictionary<string, AbilityDef>();
         public static readonly Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>();
         public static readonly Dictionary<string, EnemyDef> Enemies = new Dictionary<string, EnemyDef>();
@@ -296,7 +312,9 @@ namespace DragonCompanion
             Matrix = new ElementMatrix(ef.defaultMultiplier);
             foreach (var m in ef.matchups) Matrix.Set(ParseElement(m.attacker), ParseElement(m.defender), m.multiplier);
 
-            foreach (var d in Read<DragonsFile>("dragons").dragons) Dragons[d.Element] = d;
+            var dragonsFile = Read<DragonsFile>("dragons");
+            foreach (var d in dragonsFile.dragons) Dragons[d.Element] = d;
+            Hatching = dragonsFile.hatching ?? new HatchingTexts();
             foreach (var a in Read<AbilitiesFile>("abilities").abilities) AddUnique(Abilities, a.id, a, "ability");
             foreach (var i in Read<ItemsFile>("items").items) AddUnique(Items, i.id, i, "item");
             foreach (var e in Read<EnemiesFile>("enemies").enemies) AddUnique(Enemies, e.id, e, "enemy");

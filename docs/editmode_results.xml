@@ -1,196 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="27" result="Passed" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.1489294">
-  <test-suite type="TestSuite" id="1000" name="Dragon Companion - The Lost Isles" fullname="Dragon Companion - The Lost Isles" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.148929" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="27" result="Passed" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.1120471">
+  <test-suite type="TestSuite" id="1000" name="Dragon Companion - The Lost Isles" fullname="Dragon Companion - The Lost Isles" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.112047" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
-    <test-suite type="Assembly" id="1034" name="DragonCompanion.Tests.EditMode.dll" fullname="D:/ClaudeCode/MMORPG/Library/ScriptAssemblies/DragonCompanion.Tests.EditMode.dll" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.140118" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1034" name="DragonCompanion.Tests.EditMode.dll" fullname="D:/ClaudeCode/MMORPG/Library/ScriptAssemblies/DragonCompanion.Tests.EditMode.dll" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.105497" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="28532" />
+        <property name="_PID" value="11360" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestSuite" id="1035" name="DragonCompanion" fullname="DragonCompanion" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.139301" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1035" name="DragonCompanion" fullname="DragonCompanion" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.104975" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1036" name="Tests" fullname="DragonCompanion.Tests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.138773" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1036" name="Tests" fullname="DragonCompanion.Tests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.104650" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1021" name="CombatTests" fullname="DragonCompanion.Tests.CombatTests" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.050190" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1021" name="CombatTests" fullname="DragonCompanion.Tests.CombatTests" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.036759" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1027" name="DefeatRaisesEventOnce" fullname="DragonCompanion.Tests.CombatTests.DefeatRaisesEventOnce" methodname="DefeatRaisesEventOnce" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="691934577" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.022355" asserts="0">
+            <test-case id="1027" name="DefeatRaisesEventOnce" fullname="DragonCompanion.Tests.CombatTests.DefeatRaisesEventOnce" methodname="DefeatRaisesEventOnce" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="1682455783" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.015989" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1026" name="ElementMatrixMultipliesDamage" fullname="DragonCompanion.Tests.CombatTests.ElementMatrixMultipliesDamage" methodname="ElementMatrixMultipliesDamage" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="392681429" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.004609" asserts="0">
+            <test-case id="1026" name="ElementMatrixMultipliesDamage" fullname="DragonCompanion.Tests.CombatTests.ElementMatrixMultipliesDamage" methodname="ElementMatrixMultipliesDamage" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="719696322" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.003598" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1022" name="MeleeDamageAppliesAfterWindupAndRespectsCooldown" fullname="DragonCompanion.Tests.CombatTests.MeleeDamageAppliesAfterWindupAndRespectsCooldown" methodname="MeleeDamageAppliesAfterWindupAndRespectsCooldown" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="82568011" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.001953" asserts="0">
+            <test-case id="1022" name="MeleeDamageAppliesAfterWindupAndRespectsCooldown" fullname="DragonCompanion.Tests.CombatTests.MeleeDamageAppliesAfterWindupAndRespectsCooldown" methodname="MeleeDamageAppliesAfterWindupAndRespectsCooldown" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="861915172" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.001071" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1023" name="OutOfRangeAndFriendlyTargetsAreRejected" fullname="DragonCompanion.Tests.CombatTests.OutOfRangeAndFriendlyTargetsAreRejected" methodname="OutOfRangeAndFriendlyTargetsAreRejected" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="400331493" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000447" asserts="0">
+            <test-case id="1023" name="OutOfRangeAndFriendlyTargetsAreRejected" fullname="DragonCompanion.Tests.CombatTests.OutOfRangeAndFriendlyTargetsAreRejected" methodname="OutOfRangeAndFriendlyTargetsAreRejected" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="2106488275" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000299" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1024" name="ProjectileTravelsAndHits" fullname="DragonCompanion.Tests.CombatTests.ProjectileTravelsAndHits" methodname="ProjectileTravelsAndHits" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="349724126" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.002575" asserts="0">
+            <test-case id="1024" name="ProjectileTravelsAndHits" fullname="DragonCompanion.Tests.CombatTests.ProjectileTravelsAndHits" methodname="ProjectileTravelsAndHits" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="855361746" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.002175" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1025" name="TelegraphedAreaCanBeDodgedByMovingOut" fullname="DragonCompanion.Tests.CombatTests.TelegraphedAreaCanBeDodgedByMovingOut" methodname="TelegraphedAreaCanBeDodgedByMovingOut" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="1419364426" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000473" asserts="0">
+            <test-case id="1025" name="TelegraphedAreaCanBeDodgedByMovingOut" fullname="DragonCompanion.Tests.CombatTests.TelegraphedAreaCanBeDodgedByMovingOut" methodname="TelegraphedAreaCanBeDodgedByMovingOut" classname="DragonCompanion.Tests.CombatTests" runstate="Runnable" seed="834397441" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000337" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1032" name="DataTests" fullname="DragonCompanion.Tests.DataTests" classname="DragonCompanion.Tests.DataTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.023978" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1032" name="DataTests" fullname="DragonCompanion.Tests.DataTests" classname="DragonCompanion.Tests.DataTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.018615" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1033" name="GameDataLoadsWithoutWarnings" fullname="DragonCompanion.Tests.DataTests.GameDataLoadsWithoutWarnings" methodname="GameDataLoadsWithoutWarnings" classname="DragonCompanion.Tests.DataTests" runstate="Runnable" seed="8821081" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.022995" asserts="0">
+            <test-case id="1033" name="GameDataLoadsWithoutWarnings" fullname="DragonCompanion.Tests.DataTests.GameDataLoadsWithoutWarnings" methodname="GameDataLoadsWithoutWarnings" classname="DragonCompanion.Tests.DataTests" runstate="Runnable" seed="268004273" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.017691" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1001" name="InventoryTests" fullname="DragonCompanion.Tests.InventoryTests" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.007270" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1001" name="InventoryTests" fullname="DragonCompanion.Tests.InventoryTests" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.005949" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1006" name="FullRingReportsOverflowAndTryAddAllIsAtomic" fullname="DragonCompanion.Tests.InventoryTests.FullRingReportsOverflowAndTryAddAllIsAtomic" methodname="FullRingReportsOverflowAndTryAddAllIsAtomic" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="321262217" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.001319" asserts="0">
+            <test-case id="1006" name="FullRingReportsOverflowAndTryAddAllIsAtomic" fullname="DragonCompanion.Tests.InventoryTests.FullRingReportsOverflowAndTryAddAllIsAtomic" methodname="FullRingReportsOverflowAndTryAddAllIsAtomic" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="261709882" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.001192" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1010" name="MoveMergesSwapsAndMovesIntoEmpty" fullname="DragonCompanion.Tests.InventoryTests.MoveMergesSwapsAndMovesIntoEmpty" methodname="MoveMergesSwapsAndMovesIntoEmpty" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1824067295" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000790" asserts="0">
+            <test-case id="1010" name="MoveMergesSwapsAndMovesIntoEmpty" fullname="DragonCompanion.Tests.InventoryTests.MoveMergesSwapsAndMovesIntoEmpty" methodname="MoveMergesSwapsAndMovesIntoEmpty" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="113818399" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000592" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1005" name="NonStackablesUseOneSlotEach" fullname="DragonCompanion.Tests.InventoryTests.NonStackablesUseOneSlotEach" methodname="NonStackablesUseOneSlotEach" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1293584146" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000228" asserts="0">
+            <test-case id="1005" name="NonStackablesUseOneSlotEach" fullname="DragonCompanion.Tests.InventoryTests.NonStackablesUseOneSlotEach" methodname="NonStackablesUseOneSlotEach" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="150179998" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000150" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1009" name="RemoveAllChecksEveryRequirementFirst" fullname="DragonCompanion.Tests.InventoryTests.RemoveAllChecksEveryRequirementFirst" methodname="RemoveAllChecksEveryRequirementFirst" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="676102237" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000910" asserts="0">
+            <test-case id="1009" name="RemoveAllChecksEveryRequirementFirst" fullname="DragonCompanion.Tests.InventoryTests.RemoveAllChecksEveryRequirementFirst" methodname="RemoveAllChecksEveryRequirementFirst" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1544019900" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000664" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1008" name="RemoveIsAllOrNothing" fullname="DragonCompanion.Tests.InventoryTests.RemoveIsAllOrNothing" methodname="RemoveIsAllOrNothing" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1401176908" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000333" asserts="0">
+            <test-case id="1008" name="RemoveIsAllOrNothing" fullname="DragonCompanion.Tests.InventoryTests.RemoveIsAllOrNothing" methodname="RemoveIsAllOrNothing" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1099612422" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000245" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1002" name="RingHasExactlyTwentySlots" fullname="DragonCompanion.Tests.InventoryTests.RingHasExactlyTwentySlots" methodname="RingHasExactlyTwentySlots" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1885409474" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000140" asserts="0">
+            <test-case id="1002" name="RingHasExactlyTwentySlots" fullname="DragonCompanion.Tests.InventoryTests.RingHasExactlyTwentySlots" methodname="RingHasExactlyTwentySlots" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1723184380" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000128" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1012" name="SaveRoundTripDropsInvalidEntries" fullname="DragonCompanion.Tests.InventoryTests.SaveRoundTripDropsInvalidEntries" methodname="SaveRoundTripDropsInvalidEntries" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1370454564" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000849" asserts="0">
+            <test-case id="1012" name="SaveRoundTripDropsInvalidEntries" fullname="DragonCompanion.Tests.InventoryTests.SaveRoundTripDropsInvalidEntries" methodname="SaveRoundTripDropsInvalidEntries" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="316273641" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000695" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1011" name="SplitNeedsFreeSlot" fullname="DragonCompanion.Tests.InventoryTests.SplitNeedsFreeSlot" methodname="SplitNeedsFreeSlot" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1623408" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000302" asserts="0">
+            <test-case id="1011" name="SplitNeedsFreeSlot" fullname="DragonCompanion.Tests.InventoryTests.SplitNeedsFreeSlot" methodname="SplitNeedsFreeSlot" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1641955333" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000254" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1004" name="StackLimitAboveTwentyIsClamped" fullname="DragonCompanion.Tests.InventoryTests.StackLimitAboveTwentyIsClamped" methodname="StackLimitAboveTwentyIsClamped" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1437033756" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000120" asserts="0">
+            <test-case id="1004" name="StackLimitAboveTwentyIsClamped" fullname="DragonCompanion.Tests.InventoryTests.StackLimitAboveTwentyIsClamped" methodname="StackLimitAboveTwentyIsClamped" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="841713911" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000108" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1003" name="StacksCapAtTwentyAndOverflowIntoNewSlots" fullname="DragonCompanion.Tests.InventoryTests.StacksCapAtTwentyAndOverflowIntoNewSlots" methodname="StacksCapAtTwentyAndOverflowIntoNewSlots" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1028550320" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000164" asserts="0">
+            <test-case id="1003" name="StacksCapAtTwentyAndOverflowIntoNewSlots" fullname="DragonCompanion.Tests.InventoryTests.StacksCapAtTwentyAndOverflowIntoNewSlots" methodname="StacksCapAtTwentyAndOverflowIntoNewSlots" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="762727311" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000142" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1007" name="UnknownItemsAreRejected" fullname="DragonCompanion.Tests.InventoryTests.UnknownItemsAreRejected" methodname="UnknownItemsAreRejected" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="1461994361" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000108" asserts="0">
+            <test-case id="1007" name="UnknownItemsAreRejected" fullname="DragonCompanion.Tests.InventoryTests.UnknownItemsAreRejected" methodname="UnknownItemsAreRejected" classname="DragonCompanion.Tests.InventoryTests" runstate="Runnable" seed="793982654" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000104" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1013" name="ProgressionTests" fullname="DragonCompanion.Tests.ProgressionTests" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.004024" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1013" name="ProgressionTests" fullname="DragonCompanion.Tests.ProgressionTests" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.003291" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1016" name="MissingGuardianBlocksPromotion" fullname="DragonCompanion.Tests.ProgressionTests.MissingGuardianBlocksPromotion" methodname="MissingGuardianBlocksPromotion" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="121463363" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.001933" asserts="0">
+            <test-case id="1016" name="MissingGuardianBlocksPromotion" fullname="DragonCompanion.Tests.ProgressionTests.MissingGuardianBlocksPromotion" methodname="MissingGuardianBlocksPromotion" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="538067651" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.001649" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1015" name="PromotionNeedsEveryRequirement" fullname="DragonCompanion.Tests.ProgressionTests.PromotionNeedsEveryRequirement" methodname="PromotionNeedsEveryRequirement" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="1557924049" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000647" asserts="0">
+            <test-case id="1015" name="PromotionNeedsEveryRequirement" fullname="DragonCompanion.Tests.ProgressionTests.PromotionNeedsEveryRequirement" methodname="PromotionNeedsEveryRequirement" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="1847760527" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000548" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1017" name="RankLadderHasTenTiers" fullname="DragonCompanion.Tests.ProgressionTests.RankLadderHasTenTiers" methodname="RankLadderHasTenTiers" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="2091324092" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000260" asserts="0">
+            <test-case id="1017" name="RankLadderHasTenTiers" fullname="DragonCompanion.Tests.ProgressionTests.RankLadderHasTenTiers" methodname="RankLadderHasTenTiers" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="47183343" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000150" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1014" name="WeakerOpponentsDoNotCountAsSameRankWins" fullname="DragonCompanion.Tests.ProgressionTests.WeakerOpponentsDoNotCountAsSameRankWins" methodname="WeakerOpponentsDoNotCountAsSameRankWins" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="283285368" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000203" asserts="0">
+            <test-case id="1014" name="WeakerOpponentsDoNotCountAsSameRankWins" fullname="DragonCompanion.Tests.ProgressionTests.WeakerOpponentsDoNotCountAsSameRankWins" methodname="WeakerOpponentsDoNotCountAsSameRankWins" classname="DragonCompanion.Tests.ProgressionTests" runstate="Runnable" seed="600489157" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000136" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1018" name="QuestTests" fullname="DragonCompanion.Tests.QuestTests" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.003920" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1018" name="QuestTests" fullname="DragonCompanion.Tests.QuestTests" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.003294" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1019" name="ObjectivesAdvanceTurnInAndChain" fullname="DragonCompanion.Tests.QuestTests.ObjectivesAdvanceTurnInAndChain" methodname="ObjectivesAdvanceTurnInAndChain" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" seed="1774686943" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.002172" asserts="0">
+            <test-case id="1019" name="ObjectivesAdvanceTurnInAndChain" fullname="DragonCompanion.Tests.QuestTests.ObjectivesAdvanceTurnInAndChain" methodname="ObjectivesAdvanceTurnInAndChain" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" seed="1266940006" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.001730" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1020" name="SaveAndLoadQuestState" fullname="DragonCompanion.Tests.QuestTests.SaveAndLoadQuestState" methodname="SaveAndLoadQuestState" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" seed="441383274" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000986" asserts="0">
+            <test-case id="1020" name="SaveAndLoadQuestState" fullname="DragonCompanion.Tests.QuestTests.SaveAndLoadQuestState" methodname="SaveAndLoadQuestState" classname="DragonCompanion.Tests.QuestTests" runstate="Runnable" seed="1279111657" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.001024" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1028" name="SaveTests" fullname="DragonCompanion.Tests.SaveTests" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.047466" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1028" name="SaveTests" fullname="DragonCompanion.Tests.SaveTests" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.035258" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1030" name="CorruptMainSaveFallsBackToBackup" fullname="DragonCompanion.Tests.SaveTests.CorruptMainSaveFallsBackToBackup" methodname="CorruptMainSaveFallsBackToBackup" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="2021721552" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.032930" asserts="0">
+            <test-case id="1030" name="CorruptMainSaveFallsBackToBackup" fullname="DragonCompanion.Tests.SaveTests.CorruptMainSaveFallsBackToBackup" methodname="CorruptMainSaveFallsBackToBackup" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="1091033094" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.023774" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
-              <output><![CDATA[[SaveService] Could not read C:\Users\admin\AppData\Local\Temp\dc_save_test_bb14b73a30554417a59a34249f804101\save_slot1.json: JSON parse error: Missing a name for object member.
+              <output><![CDATA[[SaveService] Could not read C:\Users\admin\AppData\Local\Temp\dc_save_test_5233496dc0f84f0a9f6fb6f7b4a385ae\save_slot1.json: JSON parse error: Missing a name for object member.
 ]]></output>
             </test-case>
-            <test-case id="1031" name="MigratesVersionOneSaves" fullname="DragonCompanion.Tests.SaveTests.MigratesVersionOneSaves" methodname="MigratesVersionOneSaves" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="1067757832" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.000761" asserts="0">
+            <test-case id="1031" name="MigratesVersionOneSaves" fullname="DragonCompanion.Tests.SaveTests.MigratesVersionOneSaves" methodname="MigratesVersionOneSaves" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="379485095" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.000692" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1029" name="SaveLoadRoundTripAndBackup" fullname="DragonCompanion.Tests.SaveTests.SaveLoadRoundTripAndBackup" methodname="SaveLoadRoundTripAndBackup" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="1701899780" result="Passed" start-time="2026-10-17 10:16:05Z" end-time="2026-10-17 10:16:05Z" duration="0.012073" asserts="0">
+            <test-case id="1029" name="SaveLoadRoundTripAndBackup" fullname="DragonCompanion.Tests.SaveTests.SaveLoadRoundTripAndBackup" methodname="SaveLoadRoundTripAndBackup" classname="DragonCompanion.Tests.SaveTests" runstate="Runnable" seed="1367113337" result="Passed" start-time="2026-10-17 13:23:49Z" end-time="2026-10-17 13:23:49Z" duration="0.009289" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />

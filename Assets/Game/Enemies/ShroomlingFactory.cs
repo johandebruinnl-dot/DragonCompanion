@@ -16,7 +16,7 @@ namespace DragonCompanion
             var model = new GameObject("Model").transform;
             model.SetParent(root.transform, false);
             rig.Model = model;
-            var mat = MaterialLibrary.Toon("shroom_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1.1f, Rim = new Color(1, 0.95f, 0.9f, 0.4f), Spec = new Color(1, 1, 1, 0.2f) });
+            var mat = MaterialLibrary.Toon("shroom_body", new MaterialLibrary.ToonOptions { Color = Color.white, Outline = 1.1f, Paint = 0.15f, OutlineTint = 0.35f, Rim = new Color(1, 0.95f, 0.9f, 0.4f), Spec = new Color(1, 1, 1, 0.2f) });
             var shine = MaterialLibrary.Emissive("eye_shine", Color.white, Color.white * 1.4f);
 
             Color stem = ColorUtil.Hex("#F6E7C8"), stemShade = ColorUtil.Hex("#E2CDA6");

@@ -21,8 +21,10 @@ namespace DragonCompanion
         public CameraRig Cam { get; private set; }
         public TitleScreen Title { get; private set; }
         public StarterSelectScreen Starter { get; private set; }
+        public HatchingScene Hatching { get; private set; }
         public IslandBuildResult Island { get; private set; }
         public bool WorldReady { get; private set; }
+        bool _hatchStarting;
 
         public static string Arg(string name)
         {
@@ -79,8 +81,10 @@ namespace DragonCompanion
             Title.OnQuit = () => Application.Quit();
             Starter = Ui.ScreenLayer.gameObject.AddComponent<StarterSelectScreen>();
             Starter.Build(Ui.ScreenLayer, Cam);
-            Starter.OnChosen = el => StartCoroutine(BeginWithDragon(el));
+            Starter.OnChosen = el => StartCoroutine(HatchFlow(el));
             Starter.OnBack = () => { Starter.Hide(); ShowTitle(); };
+            Hatching = Ui.ScreenLayer.gameObject.AddComponent<HatchingScene>();
+            Hatching.Build(Ui.ScreenLayer, Cam, Island.Nest);
 
             WorldReady = true;
             yield return null;
@@ -94,6 +98,7 @@ namespace DragonCompanion
 
         public void ShowTitle()
         {
+            Hatching?.End();
             Session.EndSession();
             Ui.SetGameplayVisible(false);
             Ui.ModalScreenOpen = true;
@@ -112,9 +117,37 @@ namespace DragonCompanion
             yield return Ui.Fader.FadeTo(0f, 0.4f);
         }
 
+        /// <summary>
+        /// Starter chosen → its egg hatches in the Hatching Nest → the newborn asks to be your companion.
+        /// Accept starts the adventure; "Not yet, little one" returns to the starter choice (the hatchling waits).
+        /// </summary>
+        public IEnumerator HatchFlow(ElementId element)
+        {
+            if (Hatching.IsPlaying || _hatchStarting) yield break;
+            _hatchStarting = true;
+            yield return Ui.Fader.FadeTo(1f, 0.5f);
+            Starter.Hide();
+            bool? accepted = null;
+            Hatching.Begin(element, a => accepted = a);
+            _hatchStarting = false;
+            yield return Ui.Fader.FadeTo(0f, 0.7f);
+            while (accepted == null) yield return null;
+            if (accepted.Value)
+            {
+                yield return BeginWithDragon(element);
+                yield break;
+            }
+            yield return Ui.Fader.FadeTo(1f, 0.5f);
+            Hatching.End();
+            Starter.Show();
+            Starter.SelectElement(element);
+            yield return Ui.Fader.FadeTo(0f, 0.5f);
+        }
+
         public IEnumerator BeginWithDragon(ElementId element)
         {
             yield return Ui.Fader.FadeTo(1f, 0.5f);
+            Hatching.End();
             Starter.Hide();
             Cam.ClearOverride();
             Session.StartNew(element);

@@ -78,9 +78,9 @@ Shader "DragonCompanion/Water"
                 float spec = pow(saturate(dot(N, H)), 80.0) * 2.5;
                 float foamLines = smoothstep(0.72, 0.8, ripple) * _Flow.w;
                 // Vertex colour alpha < 1 marks basin edges: more foam there.
-                float edgeFoam = saturate((1.0 - i.color.a) * 1.6) * (0.6 + 0.4 * n1);
+                float edgeFoam = saturate((0.42 - i.color.a) * 3.0) * (0.6 + 0.4 * n1);
                 float foam = saturate(foamLines + edgeFoam);
-                float3 rgb = col.rgb * (0.65 + 0.35 * ml.color) + fresnel * 0.35 + spec * ml.color;
+                float3 rgb = col.rgb * (0.65 + 0.35 * ml.color) + fresnel * 0.22 + spec * ml.color;
                 rgb = lerp(rgb, _FoamColor.rgb, foam);
                 rgb += col.rgb * _Emission;
                 float a = saturate(col.a + fresnel * 0.2 + foam * 0.5);
