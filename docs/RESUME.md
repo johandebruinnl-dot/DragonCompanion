@@ -40,9 +40,9 @@ Cleanup done on 2026-10-18 (owner OK):
   history, so nothing was lost;
 - `_logs` keeps only the final verification run (`merge_auto3` plus the `merge_*3` logs).
 
-Leftover from the Image-to-3D session (not touched): a Bash loop waiting for `biped_art2.log` and a `tail -f`
-on `biped_build1.log`. Both logs are gone, so they will never finish. Stop them, or archive that session, when
-convenient.
+On 2026-10-18 the owner also had the three older sessions archived (installation verification, hatching scene,
+Image-to-3D import). Their work is in `master` (1b6cb44, 6a9fe3c), and their leftover log watchers are stopped.
+Only this session remains in the sidebar.
 
 ## To do next (in order)
 
