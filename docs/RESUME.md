@@ -25,37 +25,33 @@ Last verified on bafd02a (quiet machine):
 - Game size: the Windows build is **110 MB** (55 MB game data, 37 MB Unity player). Everything is generated in
   code, so the 8 isles added almost nothing.
 
-Disk use on D: (development only, not the game):
+Cleanup done on 2026-10-18 (owner OK):
+- the four parallel sessions are archived;
+- their worktrees and the old `_logs` runs were moved to the Recycle Bin (about 12 GB; the space returns when
+  the bin is emptied);
+- the branches `isle-fire-ice`, `isle-ghost-rock`, `isle-mech-lightning-air` and `mother-island` stay in git;
+- `_logs` keeps only the final verification run (`merge_auto3` plus the `merge_*3` logs).
 
-| Folder | Size |
-|---|---|
-| Main folder | 7.2 GB (of which 6.0 GB is the Unity cache, `Library`) |
-| Four merged worktrees | 7.6 GB |
-| Test logs and screenshots (`_logs`) | 5.5 GB |
-
-The worktrees and old logs can be removed now that the branches are merged (owner OK first).
+Leftover from the Image-to-3D session (not touched): a Bash loop waiting for `biped_art2.log` and a `tail -f`
+on `biped_build1.log`. Both logs are gone, so they will never finish. Stop them, or archive that session, when
+convenient.
 
 ## To do next (in order)
 
-1. **Clean up (owner OK first):**
-   - archive the four finished sessions;
-   - remove their worktrees (`git worktree remove`, about 7.6 GB);
-   - prune old `_logs` runs (keep `merge_auto3`).
-   - The branches stay in git.
-2. **Android build compiles**: the one plan verification item not yet done.
-3. **Creature polish:** these still read as smooth one-colour blobs, as Rock did before its polish:
+1. **Android build compiles**: the one plan verification item not yet done.
+2. **Creature polish:** these still read as smooth one-colour blobs, as Rock did before its polish:
    - Storm Elemental: cloud body, crackling arcs;
    - Ember Fox: fur tufts, flame tail tip;
    - Clockwork Wolf: metal plates, rivets, wind-up key;
    - Forest guardian and boarlet: toy-like.
-4. **Close-up camera:** it sits too near big creatures (Sky Ray, Ember Fox fill the frame). Pull back by the
+3. **Close-up camera:** it sits too near big creatures (Sky Ray, Ember Fox fill the frame). Pull back by the
    creature's size.
-5. **Small fixes found in the art tour:**
+4. **Small fixes found in the art tour:**
    - Inside a rift the arrival banner says "Mother Island / Home, sweet home." The rift pocket isn't in
      `GameData.Isle`, so `TravelRoutine` falls back to the Mother Island name.
    - On Market Row, NPC name labels overlap the district label ("Ember" over "Market Row").
    - Isle arrival shots show only plaza paving; frame them to show a bit of the isle.
-6. **Shared mesh guard:** the flat-shading helper gives near-zero-area triangles NaN normals, which bloom blows
+5. **Shared mesh guard:** the flat-shading helper gives near-zero-area triangles NaN normals, which bloom blows
    up into white blobs (found by the Rock polish). Skip or repair degenerate triangles.
 
 ## Backlog
