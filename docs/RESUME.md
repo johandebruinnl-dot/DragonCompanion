@@ -9,7 +9,7 @@ session first.
   as `origin/master` (owner, 2026-10-18, via GitHub Desktop).
 - **Pushing:** the CLI git has no GitHub login, so push with GitHub Desktop ("Push origin") unless the owner runs
   `gh auth login`.
-- `world-expansion` still exists locally as an old name for the same history.
+- `master` is the only branch; `world-expansion` was deleted after checking `master` contains it.
 
 **All four parallel branches are merged.** The game now has all 8 elemental isles, the full Mother Island
 (districts, Bank, Auction House, 7 element shops, Portal Terrace, Sanctuary) and rifts.
