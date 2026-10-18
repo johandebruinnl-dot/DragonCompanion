@@ -1,9 +1,15 @@
-# Resume notes (updated 2026-10-17, late evening)
+# Resume notes (updated 2026-10-18)
 
 Desktop shortcut **Resume Dragon Companion** resumes this conversation in the Claude Code CLI. Close the desktop-app
-session first. The CLI cannot message the parallel sessions, but it can check their branches with git.
+session first.
 
-## Main branch: `world-expansion` (D:\ClaudeCode\MMORPG), nothing pushed
+## Main branch: `master` (D:\ClaudeCode\MMORPG), on GitHub
+
+- **Commit to `master`.** It is published to the private repo https://github.com/johandebruinnl-dot/DragonCompanion
+  as `origin/master` (owner, 2026-10-18, via GitHub Desktop).
+- **Pushing:** the CLI git has no GitHub login, so push with GitHub Desktop ("Push origin") unless the owner runs
+  `gh auth login`.
+- `world-expansion` still exists locally as an old name for the same history.
 
 **All four parallel branches are merged.** The game now has all 8 elemental isles, the full Mother Island
 (districts, Bank, Auction House, 7 element shops, Portal Terrace, Sanctuary) and rifts.
@@ -29,7 +35,9 @@ Cleanup done on 2026-10-18 (owner OK):
 - the four parallel sessions are archived;
 - their worktrees and the old `_logs` runs were moved to the Recycle Bin (about 12 GB; the space returns when
   the bin is emptied);
-- the branches `isle-fire-ice`, `isle-ghost-rock`, `isle-mech-lightning-air` and `mother-island` stay in git;
+- the branches `isle-fire-ice`, `isle-ghost-rock`, `isle-mech-lightning-air` and `mother-island` were later
+  deleted when `master` was published. Their tips (5cea63e, 2ef927c, d7b0acb, a253ade) are all in `master`'s
+  history, so nothing was lost;
 - `_logs` keeps only the final verification run (`merge_auto3` plus the `merge_*3` logs).
 
 Leftover from the Image-to-3D session (not touched): a Bash loop waiting for `biped_art2.log` and a `tail -f`
